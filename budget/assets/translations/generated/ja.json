@@ -1187,5 +1187,13 @@
   "icon-white": "ホワイト",
   "icon-black": "ブラック（OLED）",
   "icon-style-rings": "Rings",
-  "icon-style-ledger": "Ledger"
+  "icon-style-ledger": "Ledger",
+  "auto-backup": "自動バックアップ",
+  "auto-backup-description": "選択したフォルダにデータのコピーを保存します。最新の3件のバックアップを保持します。",
+  "backup-folder": "バックアップフォルダ",
+  "backup-folder-not-set": "フォルダが選択されていません",
+  "back-up-now": "今すぐバックアップ",
+  "last-backup": "前回のバックアップ",
+  "backup-failed": "バックアップに失敗しました。フォルダを確認して、もう一度お試しください。",
+  "choose-backup-folder-first": "先にバックアップフォルダを選択してください"
 }

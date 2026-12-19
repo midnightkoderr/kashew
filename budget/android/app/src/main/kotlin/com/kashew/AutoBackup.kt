@@ -1,0 +1,154 @@
+package com.kashew
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.util.Log
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Scheduled local backups: copies the app database to a folder the user picked
+ * (Storage Access Framework, so no storage permission is needed) and keeps only the
+ * most recent copies. The copy is the same raw database file the manual export saves,
+ * so it can be restored with "Import data file".
+ */
+object AutoBackup {
+    private const val TAG = "KashewAutoBackup"
+    private const val PREFS = "kashew_auto_backup"
+    private const val DB_NAME = "db.sqlite"
+    private const val FILE_PREFIX = "kashew-backup-"
+    private const val FILE_SUFFIX = ".sql"
+    private const val KEEP = 3
+    private const val ALARM_REQUEST_CODE = 4711
+
+    fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun isEnabled(context: Context) = prefs(context).getBoolean("enabled", false)
+    fun treeUri(context: Context): Uri? = prefs(context).getString("treeUri", null)?.let { Uri.parse(it) }
+    fun intervalDays(context: Context) = prefs(context).getInt("intervalDays", 1)
+
+    /** Folder name to show the user, e.g. "Documents/Kashew" */
+    fun folderLabel(uri: Uri?): String? {
+        if (uri == null) return null
+        return try {
+            Uri.decode(DocumentsContract.getTreeDocumentId(uri)).substringAfter(":", "").ifEmpty { "/" }
+        } catch (e: Exception) {
+            uri.lastPathSegment
+        }
+    }
+
+    private fun hasWritePermission(context: Context, uri: Uri): Boolean =
+        context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission }
+
+    // ---- scheduling ----------------------------------------------------------------
+
+    private fun alarmIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        ALARM_REQUEST_CODE,
+        Intent(context, AutoBackupReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** (Re)creates the repeating alarm, or removes it when backups are off. Safe to call any time. */
+    fun schedule(context: Context) {
+        val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarms.cancel(alarmIntent(context))
+        if (!isEnabled(context) || treeUri(context) == null) return
+        val interval = intervalDays(context) * AlarmManager.INTERVAL_DAY
+        // Inexact on purpose: no special permission and it is friendlier to the battery
+        alarms.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP,
+            System.currentTimeMillis() + interval,
+            interval,
+            alarmIntent(context),
+        )
+    }
+
+    // ---- the backup itself -----------------------------------------------------------
+
+    /** Returns true when a new backup file was written. Never throws. */
+    @Synchronized
+    fun runBackup(context: Context): Boolean {
+        val prefs = prefs(context)
+        try {
+            val tree = treeUri(context) ?: throw IllegalStateException("No backup folder selected")
+            if (!hasWritePermission(context, tree)) throw IllegalStateException("No access to the backup folder")
+            val dbFile = File(context.getDir("flutter", Context.MODE_PRIVATE), DB_NAME)
+            if (!dbFile.exists()) throw IllegalStateException("No database to back up yet")
+
+            val resolver = context.contentResolver
+            val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
+            val name = "$FILE_PREFIX$stamp$FILE_SUFFIX"
+            val target = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
+                ?: throw IllegalStateException("Could not create the backup file")
+            val out = resolver.openOutputStream(target, "w")
+                ?: throw IllegalStateException("Could not write the backup file")
+            out.use { stream -> dbFile.inputStream().use { input -> input.copyTo(stream) } }
+
+            trimOldBackups(context, tree)
+        } catch (e: Exception) {
+            Log.e(TAG, "Backup failed", e)
+            saveResult(prefs, false, e.message ?: "error")
+            return false
+        }
+        saveResult(prefs, true, "ok")
+        return true
+    }
+
+    private fun saveResult(prefs: android.content.SharedPreferences, ok: Boolean, result: String) {
+        val editor = prefs.edit()
+        editor.putString("lastResult", result)
+        if (ok) editor.putLong("lastBackupMillis", System.currentTimeMillis())
+        editor.apply()
+    }
+
+    /** Keeps the KEEP newest backup files (names sort by their timestamp) and deletes the rest. */
+    private fun trimOldBackups(context: Context, tree: Uri) {
+        val resolver = context.contentResolver
+        val treeId = DocumentsContract.getTreeDocumentId(tree)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId)
+        val backups = ArrayList<Pair<String, String>>() // display name to document id
+        resolver.query(
+            children,
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            null, null, null,
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val id = cursor.getString(0) ?: continue
+                val name = cursor.getString(1) ?: continue
+                if (name.startsWith(FILE_PREFIX) && name.endsWith(FILE_SUFFIX)) backups.add(name to id)
+            }
+        }
+        backups.sortByDescending { it.first }
+        for ((name, id) in backups.drop(KEEP)) {
+            try {
+                DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not delete old backup $name", e)
+            }
+        }
+    }
+}
+
+/** Fired by the repeating alarm */
+class AutoBackupReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!AutoBackup.isEnabled(context)) return
+        val pending = goAsync()
+        Thread {
+            try {
+                AutoBackup.runBackup(context.applicationContext)
+            } finally {
+                pending.finish()
+            }
+        }.start()
+    }
+}

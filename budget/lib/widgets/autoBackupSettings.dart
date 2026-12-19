@@ -1,0 +1,215 @@
+import 'package:budget/functions.dart';
+import 'package:budget/struct/settings.dart';
+import 'package:budget/widgets/globalSnackbar.dart';
+import 'package:budget/widgets/openSnackbar.dart';
+import 'package:budget/widgets/settingsContainers.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' as intl;
+
+// Scheduled local backups (Android). The native side (AutoBackup.kt) copies the database
+// to a folder the user picked on a schedule and keeps only the 3 most recent copies.
+const MethodChannel _autoBackupChannel = MethodChannel('com.kashew/auto_backup');
+
+bool get _autoBackupSupported =>
+    getPlatform(ignoreEmulation: true) == PlatformOS.isAndroid;
+
+Future<Map<String, dynamic>?> _getAutoBackupStatus() async {
+  try {
+    final result = await _autoBackupChannel.invokeMapMethod<String, dynamic>('getStatus');
+    return result;
+  } catch (e) {
+    print("Could not read the auto backup status: " + e.toString());
+    return null;
+  }
+}
+
+// The settings (accent color, wallets selection, ...) live in shared preferences and are
+// stored inside the database copy by backupSettings(). Write them fresh before a backup
+// is made, and whenever the app goes to the background so scheduled backups stay current.
+class AutoBackupSettingsSync with WidgetsBindingObserver {
+  static final AutoBackupSettingsSync _instance = AutoBackupSettingsSync._();
+  AutoBackupSettingsSync._();
+
+  static DateTime? _lastSync;
+
+  static void init() {
+    if (!_autoBackupSupported) return;
+    WidgetsBinding.instance.addObserver(_instance);
+  }
+
+  static Future<void> sync() async {
+    try {
+      await backupSettings();
+      _lastSync = DateTime.now();
+    } catch (e) {
+      print("Could not store the settings for the backup: " + e.toString());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused) return;
+    // At most every 10 minutes
+    if (_lastSync != null &&
+        DateTime.now().difference(_lastSync!) < const Duration(minutes: 10)) {
+      return;
+    }
+    () async {
+      final status = await _getAutoBackupStatus();
+      if (status?["enabled"] == true) await sync();
+    }();
+  }
+}
+
+class AutoBackupSetting extends StatefulWidget {
+  const AutoBackupSetting({super.key});
+
+  @override
+  State<AutoBackupSetting> createState() => _AutoBackupSettingState();
+}
+
+class _AutoBackupSettingState extends State<AutoBackupSetting> {
+  Map<String, dynamic>? status;
+  bool backingUp = false;
+  // Bumped to put the switch back off when picking a folder is cancelled
+  int switchReset = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    refresh();
+  }
+
+  Future<void> refresh() async {
+    final newStatus = await _getAutoBackupStatus();
+    if (mounted) setState(() => status = newStatus);
+  }
+
+  Future<bool> pickFolder() async {
+    try {
+      final result = await _autoBackupChannel
+          .invokeMapMethod<String, dynamic>('pickFolder');
+      if (result == null) return false; // cancelled
+      if (mounted) setState(() => status = result);
+      return true;
+    } catch (e) {
+      print("Could not pick the backup folder: " + e.toString());
+      return false;
+    }
+  }
+
+  Future<void> backupNow() async {
+    if (backingUp) return;
+    setState(() => backingUp = true);
+    await AutoBackupSettingsSync.sync();
+    bool success = false;
+    try {
+      success = await _autoBackupChannel.invokeMethod<bool>('backupNow') ?? false;
+    } catch (e) {
+      print("Backup failed: " + e.toString());
+    }
+    await refresh();
+    if (mounted) setState(() => backingUp = false);
+    openSnackbar(SnackbarMessage(
+      title: success ? "backup-created".tr() : "backup-failed".tr(),
+      icon: success
+          ? (appStateSettings["outlinedIcons"]
+              ? Icons.check_circle_outline
+              : Icons.check_circle_rounded)
+          : (appStateSettings["outlinedIcons"]
+              ? Icons.warning_outlined
+              : Icons.warning_rounded),
+    ));
+  }
+
+  String lastBackupText() {
+    final int millis = (status?["lastBackupMillis"] as int?) ?? 0;
+    if (millis <= 0) return "never".tr().capitalizeFirst;
+    return intl.DateFormat.yMMMd()
+        .add_jm()
+        .format(DateTime.fromMillisecondsSinceEpoch(millis));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_autoBackupSupported || status == null) return const SizedBox.shrink();
+    final bool enabled = status!["enabled"] == true;
+    final String? folder = status!["folder"] as String?;
+    final int days = (status!["intervalDays"] as int?) ?? 1;
+    final bool lastFailed = status!["lastResult"] != null &&
+        status!["lastResult"] != "ok" &&
+        enabled;
+
+    return Column(
+      children: [
+        SettingsContainerSwitch(
+          key: ValueKey("auto-backup-switch-" + switchReset.toString()),
+          title: "auto-backup".tr(),
+          description: "auto-backup-description".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.backup_outlined
+              : Icons.backup_rounded,
+          initialValue: enabled,
+          onSwitched: (value) async {
+            if (value && folder == null) {
+              final picked = await pickFolder();
+              if (!picked) {
+                if (mounted) setState(() => switchReset++); // switch back off
+                return;
+              }
+            }
+            final newStatus = await _autoBackupChannel
+                .invokeMapMethod<String, dynamic>('setEnabled', {"enabled": value});
+            if (mounted) setState(() => status = newStatus);
+            if (value) await backupNow();
+          },
+        ),
+        if (enabled || folder != null) ...[
+          SettingsContainer(
+            title: "backup-folder".tr(),
+            description: folder ?? "backup-folder-not-set".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.folder_outlined
+                : Icons.folder_rounded,
+            onTap: () async {
+              await pickFolder();
+            },
+          ),
+          SettingsContainerDropdown(
+            title: "backup-frequency".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.schedule_outlined
+                : Icons.schedule_rounded,
+            initial: days >= 7 ? "weekly" : "daily",
+            items: const ["daily", "weekly"],
+            getLabel: (item) => item.toString().tr(),
+            onChanged: (value) async {
+              final newStatus = await _autoBackupChannel
+                  .invokeMapMethod<String, dynamic>(
+                      'setInterval', {"days": value == "weekly" ? 7 : 1});
+              if (mounted) setState(() => status = newStatus);
+            },
+          ),
+          SettingsContainer(
+            title: "back-up-now".tr(),
+            description: lastFailed
+                ? "backup-failed".tr()
+                : "last-backup".tr() + ": " + lastBackupText(),
+            descriptionColor:
+                lastFailed ? Theme.of(context).colorScheme.error : null,
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.save_outlined
+                : Icons.save_rounded,
+            onTap: folder == null
+                ? () => openSnackbar(SnackbarMessage(
+                      title: "choose-backup-folder-first".tr(),
+                    ))
+                : backupNow,
+          ),
+        ],
+      ],
+    );
+  }
+}

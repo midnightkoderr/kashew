@@ -15,6 +15,9 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     private val notificationChannel = "com.kashew/notification_listener"
     private val appIconChannel = "com.kashew/app_icon"
+    private val autoBackupChannel = "com.kashew/auto_backup"
+    private val requestBackupFolder = 4712
+    private var pendingFolderResult: MethodChannel.Result? = null
     // Launcher aliases declared in AndroidManifest.xml, keyed by the name used in Dart
     private val iconAliases = mapOf(
         "white" to "IconWhite",
@@ -49,6 +52,65 @@ class MainActivity : FlutterFragmentActivity() {
     private fun pushPayloadToDart(payload: String) {
         val messenger = binaryMessenger ?: return
         MethodChannel(messenger, notificationChannel).invokeMethod("onTransactionPayload", payload)
+    }
+
+    private fun autoBackupStatus(): Map<String, Any?> {
+        val uri = AutoBackup.treeUri(this)
+        val prefs = AutoBackup.prefs(this)
+        return mapOf(
+            "enabled" to AutoBackup.isEnabled(this),
+            "folder" to AutoBackup.folderLabel(uri),
+            "intervalDays" to AutoBackup.intervalDays(this),
+            "lastBackupMillis" to prefs.getLong("lastBackupMillis", 0L),
+            "lastResult" to prefs.getString("lastResult", null),
+        )
+    }
+
+    private fun pickBackupFolder(result: MethodChannel.Result) {
+        if (pendingFolderResult != null) {
+            result.error("busy", "A folder is already being picked", null)
+            return
+        }
+        pendingFolderResult = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
+            )
+        }
+        startActivityForResult(intent, requestBackupFolder)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != requestBackupFolder) return
+        val result = pendingFolderResult ?: return
+        pendingFolderResult = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            result.success(null) // cancelled
+            return
+        }
+        try {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            contentResolver.takePersistableUriPermission(uri, flags)
+            // Release the previous folder so the app does not keep access it no longer needs
+            val old = AutoBackup.treeUri(this)
+            if (old != null && old != uri) {
+                try {
+                    contentResolver.releasePersistableUriPermission(old, flags)
+                } catch (e: Exception) {
+                }
+            }
+            AutoBackup.prefs(this).edit().putString("treeUri", uri.toString()).apply()
+            AutoBackup.schedule(this)
+            result.success(autoBackupStatus())
+        } catch (e: Exception) {
+            Log.e("KashewAutoBackup", "Could not keep access to the folder", e)
+            result.error("no_access", e.message, null)
+        }
     }
 
     private fun aliasComponent(alias: String) = ComponentName(packageName, "$packageName.$alias")
@@ -90,6 +152,35 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            autoBackupChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getStatus" -> result.success(autoBackupStatus())
+                "pickFolder" -> pickBackupFolder(result)
+                "setEnabled" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    AutoBackup.prefs(this).edit().putBoolean("enabled", enabled).apply()
+                    AutoBackup.schedule(this)
+                    result.success(autoBackupStatus())
+                }
+                "setInterval" -> {
+                    val days = call.argument<Int>("days") ?: 1
+                    AutoBackup.prefs(this).edit().putInt("intervalDays", if (days >= 7) 7 else 1).apply()
+                    AutoBackup.schedule(this)
+                    result.success(autoBackupStatus())
+                }
+                "backupNow" -> {
+                    Thread {
+                        val ok = AutoBackup.runBackup(applicationContext)
+                        runOnUiThread { result.success(ok) }
+                    }.start()
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             appIconChannel,
