@@ -52,6 +52,57 @@ jobs:
       - name: Test
         run: flutter test
 
-      # Catches Kotlin, manifest and resource errors that analyze can't see
-      - name: Build debug APK
+      # Same version rules as the release build, so a build from a pull request is a
+      # normal update of the installed app (not a downgrade)
+      - name: Read version
+        run: |
+          VERSION="$(grep -m1 '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*//; s/\+.*//')"
+          IFS=. read -r MAJOR MINOR PATCH <<< "${VERSION}"
+          echo "VERSION=${VERSION}" >> "${GITHUB_ENV}"
+          echo "BUILD_NUMBER=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))" >> "${GITHUB_ENV}"
+
+      # Pull requests from this repository can read the signing secrets. Dependabot and
+      # forks can't, so for them the check only compiles (see the debug step below).
+      - name: Decode keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "signed=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "${KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/key.jks"
+          echo "signed=true" >> "${GITHUB_OUTPUT}"
+
+      # Catches Kotlin, manifest and resource errors that analyze can't see, and
+      # produces a normal signed APK (arm64-v8a only) to try on a phone
+      - name: Build signed release APK
+        if: steps.keystore.outputs.signed == 'true'
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          flutter build apk --release --split-per-abi --target-platform android-arm64 \
+            --build-name="${VERSION}" --build-number="${BUILD_NUMBER}"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+            "kashew-${VERSION}-pr${PR_NUMBER}-arm64-v8a.apk"
+
+      - name: Build debug APK (no signing secrets)
+        if: steps.keystore.outputs.signed != 'true'
         run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Upload APK
+        if: steps.keystore.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kashew-pr-apk
+          path: budget/kashew-*.apk
+          retention-days: 1
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/key.jks"
