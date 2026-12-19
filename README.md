@@ -20,7 +20,7 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 
 ## Install
 
-Download the latest APK from the [Releases](../../releases) page: `arm64-v8a` for most phones, `armeabi-v7a` for older 32-bit phones. Android may ask you to allow installing apps from your browser or file manager.
+Download the latest APK from the [Releases](../../releases) page: The APK is built for 64-bit (`arm64-v8a`) phones, which is nearly every phone from the last several years; older 32-bit phones are not supported. Android may ask you to allow installing apps from your browser or file manager.
 
 ## Privacy
 
