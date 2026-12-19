@@ -621,5 +621,6 @@
   "choose-backup-folder-first": "Choose a backup folder first",
   "repeat-transfer": "Repeat",
   "does-not-repeat": "Does not repeat",
-  "repeating-transfer": "Repeating transfer"
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }

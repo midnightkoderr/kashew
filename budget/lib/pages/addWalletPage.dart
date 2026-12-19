@@ -1083,6 +1083,39 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
 
   // null: a one-time transfer. Otherwise the transfer repeats on this schedule.
   BudgetReoccurence? repeat;
+  // Optional last day a repeating transfer can happen. null: never ends.
+  DateTime? repeatEndDate;
+
+  // The next date after `from` for the chosen repeat
+  DateTime nextRepeatDate(DateTime from) {
+    return DateTime(
+      from.year + (repeat == BudgetReoccurence.yearly ? 1 : 0),
+      from.month + (repeat == BudgetReoccurence.monthly ? 1 : 0),
+      from.day + (repeat == BudgetReoccurence.weekly ? 7 : 0),
+      from.hour,
+      from.minute,
+    );
+  }
+
+  // Unless a date was picked, the first transfer is one period from now
+  DateTime get firstTransferDate =>
+      selectedDateTime ??
+      (repeat == null ? DateTime.now() : nextRepeatDate(DateTime.now()));
+
+  Future<void> pickRepeatEndDate() async {
+    DateTime first = firstTransferDate;
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: repeatEndDate ?? first.add(Duration(days: 365)),
+      firstDate: first,
+      lastDate: DateTime(first.year + 50),
+    );
+    if (picked != null) {
+      setState(() {
+        repeatEndDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      });
+    }
+  }
 
   String get repeatLabel => repeat == null
       ? "does-not-repeat".tr()
@@ -1094,6 +1127,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
 
   void cycleRepeat() {
     setState(() {
+      if (repeat == BudgetReoccurence.yearly) repeatEndDate = null;
       repeat = repeat == null
           ? BudgetReoccurence.weekly
           : repeat == BudgetReoccurence.weekly
@@ -1213,7 +1247,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     String note = "transferred-balance".tr() + "\n" + transferString;
 
     // Want these times to be the same so we know the pairing of balance corrections
-    DateTime selectedDateTimeSetToNow = selectedDateTime ?? DateTime.now();
+    DateTime selectedDateTimeSetToNow = firstTransferDate;
 
     String? transactionPk = await createCorrectionTransaction(
       enteredAmount *
@@ -1229,6 +1263,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
       type: repeat == null ? null : TransactionSpecialType.subscription,
       reoccurrence: repeat,
       periodLength: repeat == null ? null : 1,
+      endDate: repeat == null ? null : repeatEndDate,
     );
 
     await createCorrectionTransaction(
@@ -1247,6 +1282,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
       type: repeat == null ? null : TransactionSpecialType.subscription,
       reoccurrence: repeat,
       periodLength: repeat == null ? null : 1,
+      endDate: repeat == null ? null : repeatEndDate,
     );
     // Deal with transfer fee
     // if (transferFee != 0) {
@@ -1550,7 +1586,15 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
                     ),
                     SizedBox(width: 8),
                     TextFont(
-                      text: "repeat-transfer".tr() + ": " + repeatLabel,
+                      text: "repeat-transfer".tr() +
+                          ": " +
+                          repeatLabel +
+                          (repeat == null
+                              ? ""
+                              : " · " +
+                                  getWordedDateShort(firstTransferDate,
+                                      includeYear: firstTransferDate.year !=
+                                          DateTime.now().year)),
                       fontSize: 15,
                     ),
                   ],
@@ -1558,6 +1602,46 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               ),
             ),
           ),
+          if (repeat != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Tappable(
+                    color: dynamicPastel(
+                      context,
+                      Theme.of(context)
+                          .colorScheme
+                          .secondaryContainer
+                          .withOpacity(0.5),
+                      inverse: true,
+                    ),
+                    borderRadius: 100,
+                    onTap: pickRepeatEndDate,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: TextFont(
+                        text: "end-date".tr() +
+                            ": " +
+                            (repeatEndDate == null
+                                ? "never".tr()
+                                : getWordedDateShort(repeatEndDate!,
+                                    includeYear: repeatEndDate!.year !=
+                                        DateTime.now().year)),
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                  if (repeatEndDate != null)
+                    IconButton(
+                      icon: Icon(Icons.close_rounded),
+                      onPressed: () => setState(() => repeatEndDate = null),
+                    ),
+                ],
+              ),
+            ),
           Row(
             children: [
               // Padding(

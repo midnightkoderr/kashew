@@ -1226,5 +1226,6 @@
   "choose-backup-folder-first": "請先選擇備份資料夾",
   "repeat-transfer": "Repeat",
   "does-not-repeat": "Does not repeat",
-  "repeating-transfer": "Repeating transfer"
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }
