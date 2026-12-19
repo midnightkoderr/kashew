@@ -45,7 +45,7 @@ There is currently no fix for these issues.
 
 ## Releasing
 
-1. Bump `version:` in `budget/pubspec.yaml` (semantic, e.g. `2.1.0+20100`; the number after `+` is `MAJOR*10000 + MINOR*100 + PATCH`).
+1. Bump `version:` in `budget/pubspec.yaml` to the next semantic version, e.g. `2.1.0`. Releases are built by the workflow, which also sets the Android version code from it, so nothing after the version is needed.
 2. Add a `< 2.1.0` entry at the top of `getChangelogString()` in `budget/lib/widgets/showChangelog.dart`.
 3. Merge to `main`, then run the **Kashew** workflow from `main`. It creates the `v2.1.0` tag and a GitHub Release with the APKs. It stops with a clear message if the version was already released or has no changelog entry.
 

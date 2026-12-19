@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.0.1
+    Monthly and daily widgets now update by themselves while the app is closed, including at midnight
+
     < 2.0.0
     New Refund tab when adding a transaction: the amount is added to the chosen account
     Refund button on an expense: opens a refund pre-filled and dated like the purchase
