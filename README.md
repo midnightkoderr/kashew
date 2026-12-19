@@ -10,7 +10,7 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 
 ## Features
 
-- **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts.
+- **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts. A transfer can **repeat** weekly, monthly or yearly with an optional end date, for example to save toward a trip. A repeating budget can **carry over** the money you didn't spend into the next period.
 - **Every kind of transaction:** expenses, income, upcoming, subscriptions, repeating, lent and borrowed money, and **refunds**. A refund goes back to the account you choose and reduces that category's spending instead of counting as income.
 - **Detects transactions from notifications:** bank and payment app notifications can be turned into transactions in one tap (needs notification access).
 - **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
@@ -55,6 +55,11 @@ This project's modifications, including the code changes, translations and docum
 4. **Fixed language display bugs**: Resolved mixed-up or broken translations in some languages, so UI text is accurate and properly laid out.
 5. **Simplified UI**: Removed non-essential auxiliary buttons and streamlined the layout to focus on core expense tracking.
 6. **Changed category icon selection**: Category icons now match the transaction type (income or expense).
+7. **Refunds**: a Refund tab and a Refund button on expenses. The money goes back to the account you choose and reduces that category's and budget's spending, without counting as income.
+8. **Automatic local backups**: scheduled backups (daily or weekly) to a folder you choose, keeping the 3 most recent copies.
+9. **Repeating transfers**: transfers between accounts can repeat weekly, monthly or yearly, starting one period from now, with an optional end date. Kashew records the transfer; it can't move money at your bank.
+10. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
+11. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
 
 ## Known Issues
 
