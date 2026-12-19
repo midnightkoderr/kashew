@@ -1195,5 +1195,9 @@
   "back-up-now": "Esegui backup ora",
   "last-backup": "Ultimo backup",
   "backup-failed": "Backup non riuscito. Controlla la cartella e riprova.",
-  "choose-backup-folder-first": "Scegli prima una cartella di backup"
+  "choose-backup-folder-first": "Scegli prima una cartella di backup",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }

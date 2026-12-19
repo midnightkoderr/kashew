@@ -1195,5 +1195,9 @@
   "back-up-now": "Fazer backup agora",
   "last-backup": "Último backup",
   "backup-failed": "Falha no backup. Verifique a pasta e tente novamente.",
-  "choose-backup-folder-first": "Escolha primeiro uma pasta de backup"
+  "choose-backup-folder-first": "Escolha primeiro uma pasta de backup",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }

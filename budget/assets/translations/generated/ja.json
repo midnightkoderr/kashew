@@ -1195,5 +1195,9 @@
   "back-up-now": "今すぐバックアップ",
   "last-backup": "前回のバックアップ",
   "backup-failed": "バックアップに失敗しました。フォルダを確認して、もう一度お試しください。",
-  "choose-backup-folder-first": "先にバックアップフォルダを選択してください"
+  "choose-backup-folder-first": "先にバックアップフォルダを選択してください",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }

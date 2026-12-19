@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.4.0
+    Transfers can now repeat: choose Repeat in the Transfer popup for a weekly, monthly or yearly transfer between accounts, starting one period from now, with an optional end date
+
     < 2.3.0
     Monthly and daily widgets now update by themselves while the app is closed, including at midnight
 

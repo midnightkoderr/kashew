@@ -1195,5 +1195,9 @@
   "back-up-now": "Создать копию сейчас",
   "last-backup": "Последняя копия",
   "backup-failed": "Не удалось создать копию. Проверьте папку и повторите попытку.",
-  "choose-backup-folder-first": "Сначала выберите папку для копий"
+  "choose-backup-folder-first": "Сначала выберите папку для копий",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }

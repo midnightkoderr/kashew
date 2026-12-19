@@ -1195,5 +1195,9 @@
   "back-up-now": "Jetzt sichern",
   "last-backup": "Letzte Sicherung",
   "backup-failed": "Sicherung fehlgeschlagen. Prüfe den Ordner und versuche es erneut.",
-  "choose-backup-folder-first": "Wähle zuerst einen Sicherungsordner"
+  "choose-backup-folder-first": "Wähle zuerst einen Sicherungsordner",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer",
+  "end-date": "End date"
 }
