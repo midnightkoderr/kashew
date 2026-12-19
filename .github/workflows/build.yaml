@@ -1,7 +1,8 @@
 name: Kashew
 
 # Run it manually from the Actions tab.
-# - Run from main: publishes a GitHub Release (tag v<version> from pubspec.yaml)
+# - Run from main: publishes a GitHub Release and creates the tag v<version> from the
+#   version in budget/pubspec.yaml. Do not create release tags by hand.
 # - Run from any other branch: only uploads the APKs as a workflow artifact
 on:
   workflow_dispatch:
@@ -70,6 +71,21 @@ jobs:
           IFS=. read -r MAJOR MINOR PATCH <<< "${VERSION}"
           echo "VERSION=${VERSION}" >> "${GITHUB_ENV}"
           echo "BUILD_NUMBER=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))" >> "${GITHUB_ENV}"
+
+      # The release tag is created from the version in pubspec.yaml, so releasing needs
+      # no manual tag. Stop early when that version was already released or the in-app
+      # changelog has no entry for it, so the version never gets out of sync.
+      - name: Check the version is new and has a changelog entry
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null 2>&1; then
+            echo "::error::Version ${VERSION} is already released (tag v${VERSION} exists). Bump 'version:' in budget/pubspec.yaml."
+            exit 1
+          fi
+          if ! grep -qx "    < ${VERSION}" budget/lib/widgets/showChangelog.dart; then
+            echo "::error::No changelog entry for ${VERSION}. Add '< ${VERSION}' to getChangelogString() in budget/lib/widgets/showChangelog.dart."
+            exit 1
+          fi
 
       # One build, one APK per ABI: arm64-v8a (v8) and armeabi-v7a (v7)
       - name: Build signed release APKs (arm64-v8a and armeabi-v7a)
