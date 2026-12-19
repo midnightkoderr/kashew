@@ -1195,5 +1195,8 @@
   "back-up-now": "Sauvegarder maintenant",
   "last-backup": "Dernière sauvegarde",
   "backup-failed": "Échec de la sauvegarde. Vérifiez le dossier et réessayez.",
-  "choose-backup-folder-first": "Choisissez d'abord un dossier de sauvegarde"
+  "choose-backup-folder-first": "Choisissez d'abord un dossier de sauvegarde",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer"
 }

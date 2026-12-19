@@ -1272,5 +1272,8 @@
   "back-up-now": "立即备份",
   "last-backup": "上次备份",
   "backup-failed": "备份失败，请检查文件夹后重试。",
-  "choose-backup-folder-first": "请先选择备份文件夹"
+  "choose-backup-folder-first": "请先选择备份文件夹",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer"
 }

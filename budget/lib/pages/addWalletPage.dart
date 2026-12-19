@@ -994,6 +994,12 @@ Future<String?> createCorrectionTransaction(
   String? title,
   String? pairedTransactionFk,
   String? objectiveLoanPk,
+  // Set these to create a repeating transfer: both halves start unpaid
+  // and the existing repeat code pays them together and creates the next pair
+  TransactionSpecialType? type,
+  BudgetReoccurence? reoccurrence,
+  int? periodLength,
+  DateTime? endDate,
 }) async {
   await initializeBalanceCorrectionCategory();
 
@@ -1010,9 +1016,13 @@ Future<String?> createCorrectionTransaction(
       walletFk: wallet.walletPk,
       dateCreated: dateTime ?? DateTime.now(),
       income: amount > 0,
-      paid: true,
+      paid: type == null,
       skipPaid: false,
       objectiveLoanFk: objectiveLoanPk,
+      type: type,
+      reoccurrence: reoccurrence,
+      periodLength: periodLength,
+      endDate: endDate,
     ),
   );
   if (rowId != null) {
@@ -1070,6 +1080,29 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               .indexedByPk[appStateSettings["selectedWalletPk"]];
 
   // double transferFee = 0;
+
+  // null: a one-time transfer. Otherwise the transfer repeats on this schedule.
+  BudgetReoccurence? repeat;
+
+  String get repeatLabel => repeat == null
+      ? "does-not-repeat".tr()
+      : repeat == BudgetReoccurence.weekly
+          ? "weekly".tr()
+          : repeat == BudgetReoccurence.monthly
+              ? "monthly".tr()
+              : "yearly".tr();
+
+  void cycleRepeat() {
+    setState(() {
+      repeat = repeat == null
+          ? BudgetReoccurence.weekly
+          : repeat == BudgetReoccurence.weekly
+              ? BudgetReoccurence.monthly
+              : repeat == BudgetReoccurence.monthly
+                  ? BudgetReoccurence.yearly
+                  : null;
+    });
+  }
 
   @override
   void initState() {
@@ -1193,6 +1226,9 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               " " +
               (isNegative ? "transfer-out".tr() : "transfer-in".tr()))
           : selectedTitle,
+      type: repeat == null ? null : TransactionSpecialType.subscription,
+      reoccurrence: repeat,
+      periodLength: repeat == null ? null : 1,
     );
 
     await createCorrectionTransaction(
@@ -1208,6 +1244,9 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               " " +
               (isNegative == false ? "transfer-out".tr() : "transfer-in".tr()))
           : selectedTitle,
+      type: repeat == null ? null : TransactionSpecialType.subscription,
+      reoccurrence: repeat,
+      periodLength: repeat == null ? null : 1,
     );
     // Deal with transfer fee
     // if (transferFee != 0) {
@@ -1236,8 +1275,12 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
 
     openSnackbar(
       SnackbarMessage(
-        title: "transferred-balance".tr(),
-        description: transferString,
+        title: repeat == null
+            ? "transferred-balance".tr()
+            : "repeating-transfer".tr(),
+        description: repeat == null
+            ? transferString
+            : transferString + " · " + repeatLabel,
         icon: appStateSettings["outlinedIcons"]
             ? Icons.compare_arrows_outlined
             : Icons.compare_arrows_rounded,
@@ -1482,6 +1525,38 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               });
             },
             allowZero: true,
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: 10),
+            child: Tappable(
+              color: dynamicPastel(
+                context,
+                Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.5),
+                inverse: true,
+              ),
+              borderRadius: 100,
+              onTap: cycleRepeat,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 16, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      appStateSettings["outlinedIcons"]
+                          ? Icons.event_repeat_outlined
+                          : Icons.event_repeat_rounded,
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    TextFont(
+                      text: "repeat-transfer".tr() + ": " + repeatLabel,
+                      fontSize: 15,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           Row(
             children: [

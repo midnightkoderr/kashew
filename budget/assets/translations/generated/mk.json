@@ -245,5 +245,8 @@
   "back-up-now": "Back Up Now",
   "last-backup": "Last backup",
   "backup-failed": "Backup failed. Check the folder and try again.",
-  "choose-backup-folder-first": "Choose a backup folder first"
+  "choose-backup-folder-first": "Choose a backup folder first",
+  "repeat-transfer": "Repeat",
+  "does-not-repeat": "Does not repeat",
+  "repeating-transfer": "Repeating transfer"
 }
