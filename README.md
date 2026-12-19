@@ -51,14 +51,14 @@ This project's modifications, including the code changes, translations and docum
 
 1. **Removed cloud services**: Google sign-in, Firebase sync/backup, Google Drive backup and every other feature that depends on third-party cloud services are disabled. Data is stored only on the local device, for privacy.
 2. **Notification-based transaction detection**: Listens to and parses notifications from banks, payment apps and similar sources. It extracts the amount, transaction type and other key details to create transaction records quickly (requires notification access permission).
-3. **New native Android widgets**: Current-month expenses, current-month income, current-day expenses and current-day income.
+3. **New native Android widgets**: Current-month expenses, current-month income, current-day expenses and current-day income. They update by themselves (about every 30 minutes and at midnight), even when Kashew is closed.
 4. **Fixed language display bugs**: Resolved mixed-up or broken translations in some languages, so UI text is accurate and properly laid out.
 5. **Simplified UI**: Removed non-essential auxiliary buttons and streamlined the layout to focus on core expense tracking.
 6. **Changed category icon selection**: Category icons now match the transaction type (income or expense).
 
 ## Known Issues
 
-1. **Widgets:** the monthly and daily expense/income widgets refresh on their own (about every 30 minutes and at midnight), even when Kashew is closed. After a fresh install or update they show empty or old numbers until Kashew has been opened once. The net worth, add and transfer widgets only refresh when Kashew is opened.
+1. **Other widgets:** the net worth, add and transfer widgets only refresh when Kashew is opened. The monthly and daily widgets show empty numbers on a fresh install until Kashew has been opened once, because there is no data yet.
 2. **Notification detection:** after an install, an update, a restart or a force-stop, Android may not start the detection service until Kashew is opened once. On some phones (Xiaomi, Oppo and similar) it also stops in the background unless battery optimization is turned off and autostart is allowed for Kashew.
 
 ## Releasing
