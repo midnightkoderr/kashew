@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:budget/database/tables.dart';
+import 'package:budget/struct/budgetCarryOver.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:flutter/material.dart';
@@ -17,10 +18,13 @@ class WatchAllWallets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamProvider<AllWallets>.value(
-      initialData: AllWallets(list: [], indexedByPk: {}),
-      value: database.watchAllWalletsIndexed(),
-      child: child,
+    return ChangeNotifierProvider<BudgetCarryOver>.value(
+      value: BudgetCarryOver.instance,
+      child: StreamProvider<AllWallets>.value(
+        initialData: AllWallets(list: [], indexedByPk: {}),
+        value: database.watchAllWalletsIndexed(),
+        child: child,
+      ),
     );
   }
 }

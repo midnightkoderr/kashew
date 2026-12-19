@@ -1,4 +1,5 @@
 import 'package:budget/database/tables.dart';
+import 'package:budget/struct/budgetCarryOver.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/addWalletPage.dart';
@@ -880,6 +881,27 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                     ),
                   ),
           ),
+          if (widget.budget != null &&
+              selectedIncome == false &&
+              BudgetCarryOver.canCarryOver(widget.budget!))
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                    start: 24, end: 24, bottom: 15),
+                child: SettingsContainerSwitch(
+                  title: "carry-over-unspent".tr(),
+                  description: "carry-over-unspent-description".tr(),
+                  initialValue: BudgetCarryOver.isEnabled(widget.budget!),
+                  onSwitched: (value) {
+                    BudgetCarryOver.setEnabled(widget.budget!, value);
+                  },
+                  enableBorderRadius: true,
+                  icon: appStateSettings["outlinedIcons"]
+                      ? Icons.savings_outlined
+                      : Icons.savings_rounded,
+                ),
+              ),
+            ),
           SliverToBoxAdapter(
             child: Container(
               height: 65,

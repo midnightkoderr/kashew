@@ -2,6 +2,9 @@ import 'package:budget/struct/settings.dart';
 import 'dart:convert';
 import 'package:budget/database/tables.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:budget/struct/budgetCarryOver.dart';
 
 Map<String, dynamic> currenciesJSON = {};
 
@@ -107,9 +110,16 @@ double getCurrencyExchangeRate(
   }
 }
 
-double budgetAmountToPrimaryCurrency(AllWallets allWallets, Budget budget) {
-  return budget.amount *
+// Pass `forDate` (a date in the period being shown) to include the carry-over from
+// earlier periods, when the budget has carry-over turned on. Pass the `context` too
+// so the screen redraws once the carry-over has been worked out.
+double budgetAmountToPrimaryCurrency(AllWallets allWallets, Budget budget,
+    {DateTime? forDate, BuildContext? context}) {
+  double amount = budget.amount *
       (amountRatioToPrimaryCurrencyGivenPk(allWallets, budget.walletFk));
+  if (forDate == null) return amount;
+  if (context != null) Provider.of<BudgetCarryOver>(context);
+  return amount + budgetCarryOverAmount(budget, forDate);
 }
 
 double objectiveAmountToPrimaryCurrency(

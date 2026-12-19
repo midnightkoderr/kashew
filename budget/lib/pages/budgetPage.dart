@@ -221,7 +221,8 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
   @override
   Widget build(BuildContext context) {
     double budgetAmount = budgetAmountToPrimaryCurrency(
-        Provider.of<AllWallets>(context, listen: true), widget.budget);
+        Provider.of<AllWallets>(context, listen: true), widget.budget,
+        forDate: dateForRange, context: context);
     DateTimeRange budgetRange = getBudgetDate(widget.budget, dateForRange);
     String pageId = budgetRange.start.millisecondsSinceEpoch.toString() +
         widget.budget.name +
@@ -296,6 +297,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
               return TotalSpent(
                 budget: widget.budget,
                 totalSpent: totalSpent,
+                dateForRange: dateForRange,
               );
             } else {
               return SizedBox.shrink();
@@ -1132,7 +1134,8 @@ class _BudgetLineGraphState extends State<BudgetLineGraph> {
   @override
   Widget build(BuildContext context) {
     double budgetAmount = budgetAmountToPrimaryCurrency(
-        Provider.of<AllWallets>(context, listen: true), widget.budget);
+        Provider.of<AllWallets>(context, listen: true), widget.budget,
+        forDate: widget.dateForRange ?? DateTime.now(), context: context);
 
     return StreamBuilder<List<List<Transaction>>>(
       stream: mergedStreamsPastSpendingTotals,
@@ -1289,10 +1292,12 @@ class TotalSpent extends StatefulWidget {
     super.key,
     required this.totalSpent,
     required this.budget,
+    this.dateForRange,
   });
 
   final double totalSpent;
   final Budget budget;
+  final DateTime? dateForRange;
 
   @override
   State<TotalSpent> createState() => _TotalSpentState();
@@ -1312,7 +1317,8 @@ class _TotalSpentState extends State<TotalSpent> {
   @override
   Widget build(BuildContext context) {
     double budgetAmount = budgetAmountToPrimaryCurrency(
-        Provider.of<AllWallets>(context, listen: true), widget.budget);
+        Provider.of<AllWallets>(context, listen: true), widget.budget,
+        forDate: widget.dateForRange ?? DateTime.now(), context: context);
 
     return GestureDetector(
       onTap: () {
