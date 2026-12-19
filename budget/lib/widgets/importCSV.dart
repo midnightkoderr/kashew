@@ -30,7 +30,6 @@ import 'package:csv/csv.dart';
 import 'package:flutter_charset_detector/flutter_charset_detector.dart';
 import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:provider/provider.dart';
-import 'package:http/http.dart' as http;
 
 class ImportCSV extends StatefulWidget {
   const ImportCSV({Key? key}) : super(key: key);
@@ -508,73 +507,6 @@ class _ImportCSVState extends State<ImportCSV> {
       return "~None~";
     }
     return "";
-  }
-
-  _enterGoogleSheetURL() {
-    // print(DateTime.now().toString());
-    openBottomSheet(
-      context,
-      popupWithKeyboard: true,
-      PopupFramework(
-        title: "enter-google-sheet-url".tr(),
-        subtitle: "enter-google-sheet-url-description".tr(),
-        child: SelectText(
-          buttonLabel: "import".tr(),
-          icon: appStateSettings["outlinedIcons"]
-              ? Icons.link_outlined
-              : Icons.link_rounded,
-          setSelectedText: (_) {},
-          nextWithInput: (url) async {
-            String? csvString;
-            await openLoadingPopupTryCatch(() async {
-              String? csvURL = convertGoogleSheetsUrlToCsvUrl(url);
-              csvString = await fetchDataFromCsvUrl(csvURL);
-            }, onError: (e) {
-              openPopup(
-                context,
-                title: "csv-error".tr(),
-                description: "consider-csv-template".tr() + "\n" + e.toString(),
-                onCancelWithBoxContext: (BuildContext boxContext) async {
-                  await saveSampleCSV(boxContext: boxContext);
-                  popRoute(context);
-                },
-                onCancelLabel: "get-template".tr(),
-                icon: appStateSettings["outlinedIcons"]
-                    ? Icons.error_outlined
-                    : Icons.error_rounded,
-                onSubmitLabel: "ok".tr(),
-                onSubmit: () {
-                  popRoute(context);
-                },
-                barrierDismissible: false,
-              );
-            });
-            if (csvString != null) {
-              _assignColumns(csvString!, importFromSheets: true);
-            }
-          },
-          placeholder:
-              "https://docs.google.com/spreadsheets/d/1Eiib2fiaC8SNdau8T8TBQql-wyWXVYOLJY-7Ycuky4I/edit?usp=sharing",
-          autoFocus: true,
-        ),
-      ),
-    );
-  }
-
-  String? convertGoogleSheetsUrlToCsvUrl(String googleSheetsUrl) {
-    List<String> parts = googleSheetsUrl.split("/");
-    int index = parts.indexOf("d");
-    if (index != -1 && index + 1 < parts.length) {
-      String spreadsheetId = parts[index + 1];
-      String csvUrl =
-          "https://docs.google.com/spreadsheets/d/$spreadsheetId/gviz/tq?tqx=out:csv";
-      return csvUrl;
-    }
-    throw ("Error parsing URL");
-  }
-
-  Future<String?> fetchDataFromCsvUrl(String? csvUrl) async {
-    throw ("Importing CSV from a URL is disabled");
   }
 
   @override
