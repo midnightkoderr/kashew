@@ -60,11 +60,11 @@ jobs:
       - name: Name debug APK
         run: |
           STAMP=$(date -u +%Y%m%d-%H%M%S)
-          cp budget/build/app/outputs/flutter-apk/app-debug.apk "kashew-debug-${STAMP}.apk"
+          cp build/app/outputs/flutter-apk/app-debug.apk "kashew-debug-${STAMP}.apk"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: kashew-debug-apk
-          path: kashew-debug-*.apk
+          path: budget/kashew-debug-*.apk
           retention-days: 1
