@@ -38,10 +38,8 @@ This project's modifications, including the code changes, translations and docum
 
 ## Known Issues
 
-1. Only the monthly and daily expense/income widgets update by themselves while Kashew is closed (about every 30 minutes and at midnight). The other widgets (net worth, add, transfer) still update only after Kashew is opened.
-2. Notification-based transaction detection only takes effect after Kashew has been opened manually once.
-
-There is currently no fix for these issues.
+1. **Widgets:** the monthly and daily expense/income widgets refresh on their own (about every 30 minutes and at midnight), even when Kashew is closed. After a fresh install or update they show empty or old numbers until Kashew has been opened once. The net worth, add and transfer widgets only refresh when Kashew is opened.
+2. **Notification detection:** after an install, an update, a restart or a force-stop, Android may not start the detection service until Kashew is opened once. On some phones (Xiaomi, Oppo and similar) it also stops in the background unless battery optimization is turned off and autostart is allowed for Kashew.
 
 ## Releasing
 
