@@ -38,7 +38,7 @@ This project's modifications, including the code changes, translations and docum
 
 ## Known Issues
 
-1. Widget data only updates after Kashew is opened manually.
+1. Only the monthly and daily expense/income widgets update by themselves while Kashew is closed (about every 30 minutes and at midnight). The other widgets (net worth, add, transfer) still update only after Kashew is opened.
 2. Notification-based transaction detection only takes effect after Kashew has been opened manually once.
 
 There is currently no fix for these issues.
