@@ -1187,5 +1187,13 @@
   "icon-white": "Weiß",
   "icon-black": "Schwarz (OLED)",
   "icon-style-rings": "Rings",
-  "icon-style-ledger": "Ledger"
+  "icon-style-ledger": "Ledger",
+  "auto-backup": "Automatische Sicherung",
+  "auto-backup-description": "Speichert eine Kopie deiner Daten in einem Ordner deiner Wahl. Die 3 neuesten Sicherungen bleiben erhalten.",
+  "backup-folder": "Sicherungsordner",
+  "backup-folder-not-set": "Kein Ordner ausgewählt",
+  "back-up-now": "Jetzt sichern",
+  "last-backup": "Letzte Sicherung",
+  "backup-failed": "Sicherung fehlgeschlagen. Prüfe den Ordner und versuche es erneut.",
+  "choose-backup-folder-first": "Wähle zuerst einen Sicherungsordner"
 }

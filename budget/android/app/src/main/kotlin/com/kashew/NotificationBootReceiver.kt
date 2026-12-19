@@ -16,6 +16,9 @@ class NotificationBootReceiver : BroadcastReceiver() {
             return
         }
 
+        // Alarms are cleared by a reboot or an app update, so schedule the backups again
+        AutoBackup.schedule(context)
+
         // Chinese-vendor ROMs often do not rebind NotificationListenerService automatically after boot/app update.
         // Actively request one rebind here; requestRebind only triggers binding and does not alter "Notification access",
         // so it avoids the problem of "rebinding via disable -> enable component loses the permission".

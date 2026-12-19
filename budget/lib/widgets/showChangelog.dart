@@ -26,6 +26,10 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.2.0
+    New automatic backups: Settings > Backups > Automatic Backup saves a copy of your data to a folder you choose, daily or weekly
+    Keeps the 3 most recent backups; restore them with Import data file
+
     < 2.0.0
     New Refund tab when adding a transaction: the amount is added to the chosen account
     Refund button on an expense: opens a refund pre-filled and dated like the purchase

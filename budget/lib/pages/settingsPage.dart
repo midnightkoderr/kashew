@@ -1,3 +1,4 @@
+import 'package:budget/widgets/autoBackupSettings.dart';
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart' hide AppSettings;
 import 'package:budget/pages/addTransactionPage.dart';
@@ -547,6 +548,8 @@ class SettingsPageContent extends StatelessWidget {
         ExportDB(),
 
         ImportDB(),
+
+        AutoBackupSetting(),
       ],
     );
   }

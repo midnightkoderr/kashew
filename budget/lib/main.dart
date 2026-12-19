@@ -1,3 +1,4 @@
+import 'package:budget/widgets/autoBackupSettings.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/accountsPage.dart';
 import 'package:budget/pages/autoTransactionsPageEmail.dart';
@@ -55,6 +56,7 @@ void main() async {
     await loadCurrencyJSON();
     await loadLanguageNamesJSON();
     await initializeSettings();
+    AutoBackupSettingsSync.init();
     
     tz.initializeTimeZones();
     final String? locationName = await FlutterTimezone.getLocalTimezone();
