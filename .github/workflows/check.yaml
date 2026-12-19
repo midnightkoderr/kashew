@@ -10,7 +10,7 @@ on:
       - '**.md'
       - 'LICENSE'
       - 'branding/**'
-      - '.github/dependabot.yml'
+      - '.github/dependabot.yaml'
 
 concurrency:
   group: check-${{ github.ref }}
