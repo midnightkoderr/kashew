@@ -26,6 +26,14 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.0.0
+    New Refund tab when adding a transaction: the amount is added to the chosen account
+    Refund button on an expense: opens a refund pre-filled and dated like the purchase
+    Refunds reduce category and budget spending and are not counted as income
+    New app icons, Rings and Ledger, each in white and black (OLED)
+    Switch the app icon in More > Style > App icon
+    The Expense, Income, Refund and Transfer row now scrolls sideways on small screens
+
     < 1.0.0
     First release of Kashew, a fork of Cashew
     Removed cloud services: Google sign-in, Firebase sync and backups
