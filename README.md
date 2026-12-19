@@ -47,19 +47,26 @@ Kashew is licensed under the [GNU General Public License v3.0](LICENSE), the sam
 
 This project's modifications, including the code changes, translations and documentation, were built and edited with the help of AI tools. The code may contain mistakes, and its readability may vary. Please review it yourself before relying on it, and always keep backups of your data.
 
-## Main Changes
+## Changes in Kashew
+
+What this fork adds on top of [ADAIBLOG/Cashew](https://github.com/ADAIBLOG/Cashew):
+
+1. **Refunds**: a Refund tab and a Refund button on expenses. The money goes back to the account you choose and reduces that category's and budget's spending, without counting as income.
+2. **Automatic local backups**: scheduled backups (daily or weekly) to a folder you choose, keeping the 3 most recent copies.
+3. **Repeating transfers**: transfers between accounts can repeat weekly, monthly or yearly, starting one period from now, with an optional end date. Kashew records the transfer; it can't move money at your bank.
+4. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
+5. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
+
+## Changes inherited from ADAIBLOG/Cashew
+
+These were made by ADAIBLOG in their fork of Cashew, and Kashew keeps them:
 
 1. **Removed cloud services**: Google sign-in, Firebase sync/backup, Google Drive backup and every other feature that depends on third-party cloud services are disabled. Data is stored only on the local device, for privacy.
 2. **Notification-based transaction detection**: Listens to and parses notifications from banks, payment apps and similar sources. It extracts the amount, transaction type and other key details to create transaction records quickly (requires notification access permission).
-3. **New native Android widgets**: Current-month expenses, current-month income, current-day expenses and current-day income. They update by themselves (about every 30 minutes and at midnight), even when Kashew is closed.
+3. **New native Android widgets**: Current-month expenses, current-month income, current-day expenses and current-day income.
 4. **Fixed language display bugs**: Resolved mixed-up or broken translations in some languages, so UI text is accurate and properly laid out.
 5. **Simplified UI**: Removed non-essential auxiliary buttons and streamlined the layout to focus on core expense tracking.
 6. **Changed category icon selection**: Category icons now match the transaction type (income or expense).
-7. **Refunds**: a Refund tab and a Refund button on expenses. The money goes back to the account you choose and reduces that category's and budget's spending, without counting as income.
-8. **Automatic local backups**: scheduled backups (daily or weekly) to a folder you choose, keeping the 3 most recent copies.
-9. **Repeating transfers**: transfers between accounts can repeat weekly, monthly or yearly, starting one period from now, with an optional end date. Kashew records the transfer; it can't move money at your bank.
-10. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
-11. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
 
 ## Known Issues
 
