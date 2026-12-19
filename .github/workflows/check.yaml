@@ -5,6 +5,8 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    # ready_for_review starts the check when a draft is marked ready
+    types: [opened, synchronize, reopened, ready_for_review]
     # Documentation-only changes can't break the build
     paths-ignore:
       - '**.md'
@@ -18,6 +20,8 @@ concurrency:
 
 jobs:
   check:
+    # Draft pull requests are skipped until they are marked ready for review
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     defaults:
       run:
