@@ -113,7 +113,7 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    private fun aliasComponent(alias: String) = ComponentName(packageName, "$packageName.$alias")
+    private fun aliasComponent(alias: String) = ComponentName(packageName, "com.kashew.$alias")
 
     private fun getCurrentAppIcon(): String {
         for ((name, alias) in iconAliases) {

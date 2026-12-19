@@ -198,7 +198,7 @@ class TransactionScannerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
         // Filter out this app's own notifications to avoid listening loops
-        if (sbn.packageName == OWN_PACKAGE) return
+        if (sbn.packageName == OWN_PACKAGE || sbn.packageName == applicationContext.packageName) return
         // After the listener rebinds, the system may replay active notifications in the shade;
         // skip old notifications posted more than 60 seconds ago to avoid a flood of prompts on recovery
         val postedAt = sbn.notification?.`when` ?: 0L

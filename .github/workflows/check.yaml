@@ -55,3 +55,16 @@ jobs:
       # Catches Kotlin, manifest and resource errors that analyze can't see
       - name: Build debug APK
         run: flutter build apk --debug --target-platform android-arm64
+
+      # Lets you try the change on a phone without a separate build run
+      - name: Name debug APK
+        run: |
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          cp budget/build/app/outputs/flutter-apk/app-debug.apk "kashew-debug-${STAMP}.apk"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kashew-debug-apk
+          path: kashew-debug-*.apk
+          retention-days: 1
