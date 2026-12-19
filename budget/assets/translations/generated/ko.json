@@ -1187,5 +1187,13 @@
   "icon-white": "화이트",
   "icon-black": "블랙 (OLED)",
   "icon-style-rings": "Rings",
-  "icon-style-ledger": "Ledger"
+  "icon-style-ledger": "Ledger",
+  "auto-backup": "Automatic Backup",
+  "auto-backup-description": "Saves a copy of your data to a folder you choose. Keeps the 3 most recent backups.",
+  "backup-folder": "Backup Folder",
+  "backup-folder-not-set": "No folder selected",
+  "back-up-now": "Back Up Now",
+  "last-backup": "Last backup",
+  "backup-failed": "Backup failed. Check the folder and try again.",
+  "choose-backup-folder-first": "Choose a backup folder first"
 }

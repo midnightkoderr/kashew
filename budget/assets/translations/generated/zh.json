@@ -1264,5 +1264,13 @@
   "icon-white": "白色",
   "icon-black": "黑色（OLED）",
   "icon-style-rings": "圆环",
-  "icon-style-ledger": "账本"
+  "icon-style-ledger": "账本",
+  "auto-backup": "自动备份",
+  "auto-backup-description": "定期将数据副本保存到你选择的文件夹，仅保留最近 3 份备份。",
+  "backup-folder": "备份文件夹",
+  "backup-folder-not-set": "未选择文件夹",
+  "back-up-now": "立即备份",
+  "last-backup": "上次备份",
+  "backup-failed": "备份失败，请检查文件夹后重试。",
+  "choose-backup-folder-first": "请先选择备份文件夹"
 }

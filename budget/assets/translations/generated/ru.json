@@ -1187,5 +1187,13 @@
   "icon-white": "Белый",
   "icon-black": "Чёрный (OLED)",
   "icon-style-rings": "Rings",
-  "icon-style-ledger": "Ledger"
+  "icon-style-ledger": "Ledger",
+  "auto-backup": "Автоматическое резервное копирование",
+  "auto-backup-description": "Сохраняет копию ваших данных в выбранную папку. Хранятся 3 последние копии.",
+  "backup-folder": "Папка для копий",
+  "backup-folder-not-set": "Папка не выбрана",
+  "back-up-now": "Создать копию сейчас",
+  "last-backup": "Последняя копия",
+  "backup-failed": "Не удалось создать копию. Проверьте папку и повторите попытку.",
+  "choose-backup-folder-first": "Сначала выберите папку для копий"
 }

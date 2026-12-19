@@ -1215,5 +1215,13 @@
   "icon-white": "白色",
   "icon-black": "黑色（OLED）",
   "icon-style-rings": "圓環",
-  "icon-style-ledger": "帳本"
+  "icon-style-ledger": "帳本",
+  "auto-backup": "自動備份",
+  "auto-backup-description": "定期將資料副本儲存到你選擇的資料夾，僅保留最近 3 份備份。",
+  "backup-folder": "備份資料夾",
+  "backup-folder-not-set": "未選擇資料夾",
+  "back-up-now": "立即備份",
+  "last-backup": "上次備份",
+  "backup-failed": "備份失敗，請檢查資料夾後重試。",
+  "choose-backup-folder-first": "請先選擇備份資料夾"
 }

@@ -1187,5 +1187,13 @@
   "icon-white": "Blanc",
   "icon-black": "Noir (OLED)",
   "icon-style-rings": "Rings",
-  "icon-style-ledger": "Ledger"
+  "icon-style-ledger": "Ledger",
+  "auto-backup": "Sauvegarde automatique",
+  "auto-backup-description": "Enregistre une copie de vos données dans un dossier de votre choix. Conserve les 3 sauvegardes les plus récentes.",
+  "backup-folder": "Dossier de sauvegarde",
+  "backup-folder-not-set": "Aucun dossier sélectionné",
+  "back-up-now": "Sauvegarder maintenant",
+  "last-backup": "Dernière sauvegarde",
+  "backup-failed": "Échec de la sauvegarde. Vérifiez le dossier et réessayez.",
+  "choose-backup-folder-first": "Choisissez d'abord un dossier de sauvegarde"
 }
