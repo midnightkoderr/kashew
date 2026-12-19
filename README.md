@@ -56,6 +56,7 @@ What this fork adds on top of [ADAIBLOG/Cashew](https://github.com/ADAIBLOG/Cash
 3. **Repeating transfers**: transfers between accounts can repeat weekly, monthly or yearly, starting one period from now, with an optional end date. Kashew records the transfer; it can't move money at your bank.
 4. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
 5. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
+6. **Widgets update on their own**: the monthly and daily expense and income widgets now refresh by themselves, about every 30 minutes and at midnight, even when Kashew is closed.
 
 ## Changes inherited from ADAIBLOG/Cashew
 
