@@ -6,6 +6,26 @@
 
 <br />
 
+Kashew is a private, offline expense tracker for Android. Your data stays on your phone.
+
+## Features
+
+- **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts.
+- **Every kind of transaction:** expenses, income, upcoming, subscriptions, repeating, lent and borrowed money, and **refunds**. A refund goes back to the account you choose and reduces that category's spending instead of counting as income.
+- **Detects transactions from notifications:** bank and payment app notifications can be turned into transactions in one tap (needs notification access).
+- **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
+- **Backups you control:** export and import your data, plus automatic backups to a folder you choose that keep the 3 most recent copies.
+- **Your look:** light, dark and Material You themes, and four app icons (Rings and Ledger, each in white and in pure black for OLED screens), switchable in Settings.
+- **Many languages**, CSV import and export.
+
+## Install
+
+Download the latest APK from the [Releases](../../releases) page: `arm64-v8a` for most phones, `armeabi-v7a` for older 32-bit phones. Android may ask you to allow installing apps from your browser or file manager.
+
+## Privacy
+
+Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. Because nothing is online, exchange rates are not refreshed automatically.
+
 ## Attribution
 
 **Kashew** is a rebranded, modified fork of a chain of open-source projects:
@@ -54,7 +74,6 @@ Runs from any other branch only upload the APKs as a workflow artifact.
 ## Notes
 
 1. AI was used to build and edit this project (see [AI Disclosure](#ai-disclosure)).
-2. With cloud services disabled, data is stored only on the local device. Uninstalling the app or clearing app data will delete your records, so please keep your own local backups.
-3. The only network feature in use is syncing exchange-rate data.
-4. Notification detection relies on system notification permission. Some apps' notification formats may not be parsed correctly, so treat it as an assistive entry method only.
-5. All modifications are released under GPL-3.0, as required by the original project's license.
+2. With cloud services disabled, data is stored only on the local device. Uninstalling the app or clearing app data will delete your records, so turn on automatic backups or export your data regularly.
+3. Notification detection relies on system notification permission. Some apps' notification formats may not be parsed correctly, so treat it as an assistive entry method only.
+4. All modifications are released under GPL-3.0, as required by the original project's license.
