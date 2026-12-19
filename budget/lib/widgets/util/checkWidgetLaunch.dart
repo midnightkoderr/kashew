@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/pages/walletDetailsPage.dart';
+import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
@@ -209,6 +211,59 @@ Future updateWidgetColorsAndText(BuildContext context) async {
   return;
 }
 
+// The monthly/daily widgets compute their totals natively from the database, so they
+// stay current while the app is closed (see WidgetTotals.kt). This saves what the native
+// side needs to do that: per-account currency conversion and number formatting.
+class WidgetNativeConfigSync extends StatelessWidget {
+  const WidgetNativeConfigSync({super.key});
+
+  static String _lastSaved = "";
+
+  @override
+  Widget build(BuildContext context) {
+    final AllWallets allWallets = Provider.of<AllWallets>(context);
+    if (getPlatform(ignoreEmulation: true) == PlatformOS.isAndroid) {
+      final Map<String, double> ratios = {
+        for (final TransactionWallet wallet in allWallets.list)
+          wallet.walletPk: amountRatioToPrimaryCurrency(
+              allWallets, wallet.currency),
+      };
+      final Map<String, String> config = {
+        'widgetWalletRatios': json.encode(ratios),
+        'widgetCurrencySymbol': getCurrencyString(allWallets),
+        'widgetDecimals': (allWallets
+                    .indexedByPk[appStateSettings["selectedWalletPk"]]
+                    ?.decimals ??
+                2)
+            .toString(),
+        'widgetCustomNumberFormat':
+            (appStateSettings["customNumberFormat"] == true).toString(),
+        'widgetTransactionWord': "transaction".tr().toLowerCase(),
+        'widgetTransactionsWord': "transactions".tr().toLowerCase(),
+      };
+      final String signature = json.encode(config);
+      if (signature != _lastSaved) {
+        _lastSaved = signature;
+        Future.delayed(Duration.zero, () async {
+          for (final MapEntry<String, String> entry in config.entries) {
+            await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
+          }
+          // Refresh now so the widgets pick up the new settings
+          for (final String name in [
+            'MonthlyExpenseWidgetProvider',
+            'MonthlyIncomeWidgetProvider',
+            'DailyExpenseWidgetProvider',
+            'DailyIncomeWidgetProvider',
+          ]) {
+            await HomeWidget.updateWidget(name: name);
+          }
+        });
+      }
+    }
+    return const SizedBox.shrink();
+  }
+}
+
 class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
   @override
   void initState() {
@@ -233,6 +288,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
             appStateSettings["netWorthAllWallets"] == true) walletPks = null;
         return Column(
           children: [
+            WidgetNativeConfigSync(),
             // Net worth widget data update
             StreamBuilder<TotalWithCount?>(
               stream: database.watchTotalWithCountOfWallet(

@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.3.0
+    Monthly and daily widgets now update by themselves while the app is closed, including at midnight
+
     < 2.2.0
     New automatic backups: Settings > Backups > Automatic Backup saves a copy of your data to a folder you choose, daily or weekly
     Keeps the 3 most recent backups; restore them with Import data file
