@@ -5,6 +5,12 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    # Documentation-only changes can't break the build
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'branding/**'
+      - '.github/dependabot.yml'
 
 concurrency:
   group: check-${{ github.ref }}
@@ -31,6 +37,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          cache: gradle
 
       - name: Install dependencies
         run: flutter pub get
