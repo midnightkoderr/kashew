@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # Flutter/Dart packages. Monthly and limited, since big jumps can need code changes
+  - package-ecosystem: "pub"
+    directory: "/budget"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+
+  # Android build (Gradle plugins and libraries)
+  - package-ecosystem: "gradle"
+    directory: "/budget/android"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+
+  # Versions of the actions used in the workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels: ["dependencies"]
