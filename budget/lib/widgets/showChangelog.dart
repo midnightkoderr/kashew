@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.5.0
+    New carry-over for repeating budgets: turn on "Carry over unspent money" when editing a budget and what you don't spend is added to the next period (overspending is not carried)
+
     < 2.4.0
     Transfers can now repeat: choose Repeat in the Transfer popup for a weekly, monthly or yearly transfer between accounts, starting one period from now, with an optional end date
 

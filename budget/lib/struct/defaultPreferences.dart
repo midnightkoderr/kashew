@@ -113,6 +113,8 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "customNavBarShortcut1": "transactions",
     "customNavBarShortcut2": "budgets",
     "showTotalSpentForBudget": false,
+    // Budgets that carry unspent money into the next period: {budgetPk: startMs}
+    "budgetCarryOver": {},
     "showTotalSpentForObjective": true,
     "showCumulativeSpending": true,
     "removeZeroTransactionEntries": true,

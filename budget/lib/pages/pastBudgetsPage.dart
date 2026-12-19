@@ -269,7 +269,8 @@ class __PastBudgetsPageContentState extends State<_PastBudgetsPageContent> {
                     amount: 0.92)
                 : Theme.of(context).colorScheme.background;
     double budgetAmount = budgetAmountToPrimaryCurrency(
-        Provider.of<AllWallets>(context, listen: true), widget.budget);
+        Provider.of<AllWallets>(context, listen: true), widget.budget,
+        forDate: DateTime.now(), context: context);
 
     return PageFramework(
       backgroundColor: pageBackgroundColor,
@@ -962,10 +963,11 @@ class PastBudgetContainer extends StatelessWidget {
     Color progressBackgroundColor =
         Theme.of(context).colorScheme.secondaryContainer;
     Color progressOverageColor = Theme.of(context).colorScheme.tertiary;
-    double budgetAmount = budgetAmountToPrimaryCurrency(
-        Provider.of<AllWallets>(context, listen: true), budget);
     DateTime dateForRangeLocal =
         dateForRange == null ? DateTime.now() : dateForRange!;
+    double budgetAmount = budgetAmountToPrimaryCurrency(
+        Provider.of<AllWallets>(context, listen: true), budget,
+        forDate: dateForRangeLocal, context: context);
     DateTimeRange budgetRange = getBudgetDate(budget, dateForRangeLocal);
     var widget = StreamBuilder<List<CategoryWithTotal>>(
       stream: database.watchTotalSpentInEachCategoryInTimeRangeFromCategories(
