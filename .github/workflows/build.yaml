@@ -1,12 +1,8 @@
 name: Kashew
 
-# Runs automatically when a change to the app (budget/) is merged into main, and can also
-# be run manually from the Actions tab. Docs-only pushes to main do not trigger it.
-# - Run from main: publishes a GitHub Release and creates the tag v<version> from the
-#   version in budget/pubspec.yaml. Do not create release tags by hand.
-# - Run from any other branch: only uploads the APKs as a workflow artifact
-# The build and the release are separate jobs, so if publishing the release fails,
-# "Re-run failed jobs" only repeats the release and reuses the APKs that were built.
+# Runs when a change under budget/ is merged into main, or manually from the Actions tab.
+# - From main: publishes a GitHub Release and creates the tag v<version> from budget/pubspec.yaml.
+# - From any other branch: only uploads the APKs as a workflow artifact.
 on:
   push:
     branches: [main]
@@ -59,8 +55,6 @@ jobs:
           cd budget
           dart run build_runner build --delete-conflicting-outputs
 
-      # Gradle's signer needs a keystore file on disk, so decode the secret into
-      # the runner's temp dir (outside the workspace, never uploaded or committed).
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -72,8 +66,6 @@ jobs:
           echo "${KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/key.jks"
           echo "KEYSTORE_PATH=${RUNNER_TEMP}/key.jks" >> "${GITHUB_ENV}"
 
-      # Semantic version: name comes from pubspec.yaml (MAJOR.MINOR.PATCH), and the
-      # Android versionCode is derived from it so it always increases with the version.
       - name: Read version
         id: version
         run: |
@@ -83,9 +75,6 @@ jobs:
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
           echo "BUILD_NUMBER=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))" >> "${GITHUB_ENV}"
 
-      # The release tag is created from the version in pubspec.yaml, so releasing needs
-      # no manual tag. Stop early when that version was already released or the in-app
-      # changelog has no entry for it, so the version never gets out of sync.
       - name: Check the version is new and has a changelog entry
         if: github.ref == 'refs/heads/main'
         run: |
@@ -98,7 +87,6 @@ jobs:
             exit 1
           fi
 
-      # arm64-v8a only (64-bit phones); 32-bit armeabi-v7a is no longer built
       - name: Build signed release APK (arm64-v8a)
         run: |
           cd budget
@@ -126,13 +114,13 @@ jobs:
         if: always()
         run: rm -f "${RUNNER_TEMP}/key.jks"
 
-  # Only when run from main. Uses the APKs built above, so re-running it does not rebuild.
+  # Separate from build, so re-running a failed release does not rebuild the APKs.
   release:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # needed to create the GitHub Release
+      contents: write
     steps:
       - name: Download the built APKs
         uses: actions/download-artifact@v4
