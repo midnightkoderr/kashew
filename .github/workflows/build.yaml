@@ -1,10 +1,15 @@
 name: Kashew
 
-# Run it manually from the Actions tab.
+# Runs automatically when a change to the app (budget/) is merged into main, and can also
+# be run manually from the Actions tab. Docs-only pushes to main do not trigger it.
 # - Run from main: publishes a GitHub Release and creates the tag v<version> from the
 #   version in budget/pubspec.yaml. Do not create release tags by hand.
 # - Run from any other branch: only uploads the APKs as a workflow artifact
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'budget/**'
   workflow_dispatch:
     inputs:
       reason:
