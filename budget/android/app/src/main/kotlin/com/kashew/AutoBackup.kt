@@ -10,6 +10,7 @@ import android.provider.DocumentsContract
 import android.util.Log
 import java.io.File
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -26,6 +27,7 @@ object AutoBackup {
     private const val FILE_PREFIX = "kashew-backup-"
     private const val FILE_SUFFIX = ".sql"
     private const val KEEP = 3
+    private const val BACKUP_HOUR = 2 // nightly backups run at 2 AM local time
     private const val ALARM_REQUEST_CODE = 4711
 
     fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -56,19 +58,52 @@ object AutoBackup {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    /** (Re)creates the repeating alarm, or removes it when backups are off. Safe to call any time. */
+    private fun intervalMillis(context: Context) = intervalDays(context) * AlarmManager.INTERVAL_DAY
+
+    private fun lastBackupMillis(context: Context) = prefs(context).getLong("lastBackupMillis", 0L)
+
+    /**
+     * When the next backup is due: the first 02:00 (local time) that is at least one interval, minus a
+     * small margin, after the last successful backup. So a nightly backup stays at 2 AM instead of
+     * drifting, and one made late in the evening is followed by the 2 AM of the day after next.
+     */
+    private fun nextDueMillis(context: Context): Long {
+        val earliest = lastBackupMillis(context) + intervalMillis(context) - 3 * 60 * 60_000L
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = earliest
+        cal.set(Calendar.HOUR_OF_DAY, BACKUP_HOUR)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        if (cal.timeInMillis < earliest) cal.add(Calendar.DAY_OF_YEAR, 1)
+        return cal.timeInMillis
+    }
+
+    /**
+     * Schedules the next backup as a one-shot alarm for 2 AM (see nextDueMillis).
+     * It is chained: the receiver schedules the next one after every run. A repeating inexact alarm was
+     * deferred for hours (or dropped) by Doze and battery savers, so backups silently stopped.
+     * Removes the alarm when backups are off. Safe to call any time.
+     */
     fun schedule(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarms.cancel(alarmIntent(context))
         if (!isEnabled(context) || treeUri(context) == null) return
-        val interval = intervalDays(context) * AlarmManager.INTERVAL_DAY
-        // Inexact on purpose: no special permission and it is friendlier to the battery
-        alarms.setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            System.currentTimeMillis() + interval,
-            interval,
-            alarmIntent(context),
-        )
+        val now = System.currentTimeMillis()
+        val due = nextDueMillis(context)
+        val triggerAt = if (due <= now) now + 60_000L else due
+        // Allowed while idle, so Doze cannot hold it back for hours; no special permission needed
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, alarmIntent(context))
+    }
+
+    /**
+     * Runs a backup right away when one is overdue (alarms can be missed when the phone was off or the app
+     * was force-stopped), then schedules the next one. Call from app start and boot. Blocks on the backup.
+     */
+    fun catchUp(context: Context) {
+        if (!isEnabled(context) || treeUri(context) == null) return
+        if (nextDueMillis(context) <= System.currentTimeMillis()) runBackup(context)
+        schedule(context)
     }
 
     // ---- the backup itself -----------------------------------------------------------
@@ -146,6 +181,7 @@ class AutoBackupReceiver : BroadcastReceiver() {
         Thread {
             try {
                 AutoBackup.runBackup(context.applicationContext)
+                AutoBackup.schedule(context.applicationContext)
             } finally {
                 pending.finish()
             }

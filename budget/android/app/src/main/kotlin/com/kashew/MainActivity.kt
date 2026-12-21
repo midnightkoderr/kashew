@@ -37,6 +37,9 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         // Cold start: only record the pending payload; Dart pulls it actively later
         pendingTransactionPayload = intent.getStringExtra("transaction_payload")
+        // Make up for a missed scheduled backup and make sure the next alarm exists
+        val appContext = applicationContext
+        Thread { AutoBackup.catchUp(appContext) }.start()
     }
 
     override fun onNewIntent(intent: Intent) {
