@@ -91,7 +91,9 @@ These were made by ADAIBLOG in their fork of Cashew, and Kashew keeps them:
 
 1. Bump `version:` in `budget/pubspec.yaml` to the next semantic version, e.g. `2.1.0`. Releases are built by the workflow, which also sets the Android version code from it, so nothing after the version is needed.
 2. Add a `< 2.1.0` entry at the top of `getChangelogString()` in `budget/lib/widgets/showChangelog.dart`.
-3. Merge to `main`, then run the **Kashew** workflow from `main`. It creates the `v2.1.0` tag and a GitHub Release with the APKs. It stops with a clear message if the version was already released or has no changelog entry.
+3. Merge to `main`. When the merge changes anything under `budget/`, the **Kashew** workflow starts by itself, creates the `v2.1.0` tag and publishes a GitHub Release with the APKs. It stops with a clear message if the version was already released or has no changelog entry. Pushes that only touch docs or `.github/` don't start it; run the workflow by hand from the Actions tab on `main` if you need a release from one of those.
+
+The release is published by a separate job from the build, so if publishing fails, "Re-run failed jobs" repeats only the release and reuses the built APKs.
 
 Runs from any other branch only upload the APKs as a workflow artifact.
 
