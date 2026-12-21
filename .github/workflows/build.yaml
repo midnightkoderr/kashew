@@ -128,12 +128,9 @@ jobs:
           name: kashew-apks
           path: apks
 
-      # GH_DEBUG=api prints every request and response with its headers, so a 403 shows
-      # which permission GitHub wanted (X-Accepted-Github-Permissions) and any other detail.
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_DEBUG: api
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           gh release create "v${VERSION}" apks/kashew-*.apk \
