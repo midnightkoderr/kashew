@@ -52,11 +52,24 @@ This project's modifications, including the code changes, translations and docum
 What this fork adds on top of [ADAIBLOG/Cashew](https://github.com/ADAIBLOG/Cashew):
 
 1. **Refunds**: a Refund tab and a Refund button on expenses. The money goes back to the account you choose and reduces that category's and budget's spending, without counting as income.
-2. **Automatic local backups**: scheduled backups (daily or weekly) to a folder you choose, keeping the 3 most recent copies.
+2. **Automatic local backups**: scheduled backups (daily or weekly) to a folder you choose, keeping the 3 most recent copies. Details are in [Automatic backups](#automatic-backups) below.
 3. **Repeating transfers**: transfers between accounts can repeat weekly, monthly or yearly, starting one period from now, with an optional end date. Kashew records the transfer; it can't move money at your bank.
 4. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
 5. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
 6. **Widgets update on their own**: the monthly and daily expense and income widgets now refresh by themselves, about every 30 minutes and at midnight, even when Kashew is closed.
+
+## Automatic backups
+
+Turn them on in the backup settings: pick a folder, then choose daily or weekly.
+
+- **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
+- **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
+- **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup.
+- **When:** at 2 AM local time. Daily means the next 2 AM at least a day after the last backup, and weekly means about a week after. The first backup runs about a minute after you turn it on or pick a folder.
+- **Missed backups:** Kashew runs an overdue backup the next time you open the app or the phone restarts, then goes back to 2 AM.
+- **Reliability:** each backup sets up the next one as a single alarm that is allowed to run while the phone is idle, so battery saving doesn't hold it back for hours. Some phones (Xiaomi, Oppo and similar) still stop apps they consider battery-hungry. If backups have gaps, exempt Kashew from battery optimization.
+- **Backup now:** a button in the same settings makes a backup straight away. The settings also show the folder and the time of the last backup.
+- **Changes in the app don't trigger a backup.** Edits made after the last backup are only saved by the next one, so export your data by hand before something risky.
 
 ## Changes inherited from ADAIBLOG/Cashew
 
