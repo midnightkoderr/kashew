@@ -56,19 +56,38 @@ object AutoBackup {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    /** (Re)creates the repeating alarm, or removes it when backups are off. Safe to call any time. */
+    private fun intervalMillis(context: Context) = intervalDays(context) * AlarmManager.INTERVAL_DAY
+
+    private fun lastBackupMillis(context: Context) = prefs(context).getLong("lastBackupMillis", 0L)
+
+    /**
+     * Schedules the next backup as a one-shot alarm, due one interval after the last successful backup.
+     * It is chained: the receiver schedules the next one after every run. A repeating inexact alarm was
+     * deferred for hours (or dropped) by Doze and battery savers, so backups silently stopped.
+     * Removes the alarm when backups are off. Safe to call any time.
+     */
     fun schedule(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarms.cancel(alarmIntent(context))
         if (!isEnabled(context) || treeUri(context) == null) return
-        val interval = intervalDays(context) * AlarmManager.INTERVAL_DAY
-        // Inexact on purpose: no special permission and it is friendlier to the battery
-        alarms.setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            System.currentTimeMillis() + interval,
-            interval,
-            alarmIntent(context),
-        )
+        val now = System.currentTimeMillis()
+        val due = lastBackupMillis(context) + intervalMillis(context)
+        val triggerAt = if (due <= now) now + 60_000L else due
+        // Allowed while idle, so Doze cannot hold it back for a whole day; no special permission needed
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, alarmIntent(context))
+    }
+
+    /**
+     * Runs a backup right away when one is overdue (alarms can be missed when the phone was off or the app
+     * was force-stopped), then schedules the next one. Call from app start and boot. Blocks on the backup.
+     */
+    fun catchUp(context: Context) {
+        if (!isEnabled(context) || treeUri(context) == null) return
+        // Small margin so an alarm that fires slightly early is not skipped
+        if (System.currentTimeMillis() - lastBackupMillis(context) >= intervalMillis(context) - 30 * 60_000L) {
+            runBackup(context)
+        }
+        schedule(context)
     }
 
     // ---- the backup itself -----------------------------------------------------------
@@ -146,6 +165,7 @@ class AutoBackupReceiver : BroadcastReceiver() {
         Thread {
             try {
                 AutoBackup.runBackup(context.applicationContext)
+                AutoBackup.schedule(context.applicationContext)
             } finally {
                 pending.finish()
             }

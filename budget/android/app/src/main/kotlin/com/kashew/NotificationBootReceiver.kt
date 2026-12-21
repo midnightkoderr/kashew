@@ -17,7 +17,16 @@ class NotificationBootReceiver : BroadcastReceiver() {
         }
 
         // Alarms are cleared by a reboot or an app update, so schedule the backups again
-        AutoBackup.schedule(context)
+        // A backup may also have been missed while the phone was off
+        val pending = goAsync()
+        val appContext = context.applicationContext
+        Thread {
+            try {
+                AutoBackup.catchUp(appContext)
+            } finally {
+                pending.finish()
+            }
+        }.start()
 
         // Chinese-vendor ROMs often do not rebind NotificationListenerService automatically after boot/app update.
         // Actively request one rebind here; requestRebind only triggers binding and does not alter "Notification access",
