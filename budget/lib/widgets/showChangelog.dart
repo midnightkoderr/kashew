@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.6.0
+    Fixed automatic backups not running every day: they now run at 2 AM, and a missed backup is made when you open the app or restart the phone
+
     < 2.5.0
     New carry-over for repeating budgets: turn on "Carry over unspent money" when editing a budget and what you don't spend is added to the next period (overspending is not carried)
 
