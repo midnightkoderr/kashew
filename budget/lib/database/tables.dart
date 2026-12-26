@@ -3929,6 +3929,21 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
+  // Every transaction from the start of `start`'s minute to the end of `end`'s
+  // minute, used to find rows of a CSV file that are already saved
+  Future<List<Transaction>> getTransactionsBetween(
+      DateTime start, DateTime end) {
+    DateTime from =
+        DateTime(start.year, start.month, start.day, start.hour, start.minute);
+    DateTime to =
+        DateTime(end.year, end.month, end.day, end.hour, end.minute + 1);
+    return (select(transactions)
+          ..where((tbl) =>
+              tbl.dateCreated.isBiggerOrEqualValue(from) &
+              tbl.dateCreated.isSmallerThanValue(to)))
+        .get();
+  }
+
   Future<List<Transaction>> getAllTransactionsBelongingToObjective(
       String objectivePk) {
     return (select(transactions)

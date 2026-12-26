@@ -19,6 +19,7 @@ import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/struct/commonDateFormats.dart';
+import 'package:budget/struct/csvDuplicates.dart';
 import 'package:budget/widgets/viewAllTransactionsButton.dart';
 import 'package:drift/drift.dart' hide Column, Table;
 import 'package:easy_localization/easy_localization.dart';
@@ -455,7 +456,7 @@ class _ImportCSVState extends State<ImportCSV> {
         dateFormat: dateFormat,
         assignedColumns: assignedColumns,
         fileContents: fileContents,
-        next: (numberOfErrors) {
+        next: (numberOfErrors, numberOfDuplicates) {
           popRoute(context);
           openPopup(
             context,
@@ -466,11 +467,21 @@ class _ImportCSVState extends State<ImportCSV> {
             description: "successfully-imported".tr().capitalizeFirst +
                 " " +
                 // Subtract one, since we don't count the header of the CSV as an entry
-                (fileContents.length - firstEntryIndex - numberOfErrors)
+                (fileContents.length -
+                        firstEntryIndex -
+                        numberOfErrors -
+                        numberOfDuplicates)
                     .toString() +
                 " " +
                 "transactions".tr().toLowerCase() +
                 "." +
+                (numberOfDuplicates > 0
+                    ? (" " +
+                        "duplicates-skipped".tr() +
+                        ": " +
+                        numberOfDuplicates.toString() +
+                        ".")
+                    : "") +
                 (numberOfErrors > 0
                     ? (" " +
                         "errors".tr().capitalizeFirst +
@@ -742,7 +753,7 @@ class ImportingEntriesPopup extends StatefulWidget {
   final Map<String, Map<String, dynamic>> assignedColumns;
   final String dateFormat;
   final List<List<String>> fileContents;
-  final Function(int numberOfErrors) next;
+  final Function(int numberOfErrors, int numberOfDuplicates) next;
 
   @override
   State<ImportingEntriesPopup> createState() => _ImportingEntriesPopupState();
@@ -1001,7 +1012,9 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
   Future<void> _importEntries(Map<String, Map<String, dynamic>> assignedColumns,
       String dateFormat, List<List<String>> fileContents) async {
     List<String> skippedError = [];
+    int numberOfDuplicates = 0;
     try {
+      List<ImportingTransactionAndTitle> parsedRows = [];
       List<TransactionsCompanion> transactionsInserting = [];
       List<AssociatedTitlesCompanion> titlesInserting = [];
 
@@ -1047,7 +1060,34 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
               .add("Skipping row #" + i.toString() + "\n" + e.toString());
         }
         if (transactionAndTitle == null) continue;
+        parsedRows.add(transactionAndTitle);
+      }
 
+      // Leave out rows that are already saved, such as when the same file
+      // is imported twice
+      List<ImportingTransactionAndTitle> rowsToImport = parsedRows;
+      if (parsedRows.isNotEmpty) {
+        List<DateTime> dates =
+            parsedRows.map((row) => row.transaction.dateCreated).toList();
+        DateTime earliest = dates.reduce((a, b) => a.isBefore(b) ? a : b);
+        DateTime latest = dates.reduce((a, b) => a.isAfter(b) ? a : b);
+        List<Transaction> saved =
+            await database.getTransactionsBetween(earliest, latest);
+        String keyOf(Transaction transaction) => CsvDuplicates.key(
+              walletFk: transaction.walletFk,
+              date: transaction.dateCreated,
+              amount: transaction.amount,
+              name: transaction.name,
+            );
+        List<int> indexes = CsvDuplicates.indexesToImport(
+          saved.map(keyOf),
+          parsedRows.map((row) => keyOf(row.transaction)).toList(),
+        );
+        rowsToImport = indexes.map((i) => parsedRows[i]).toList();
+        numberOfDuplicates = parsedRows.length - rowsToImport.length;
+      }
+
+      for (ImportingTransactionAndTitle transactionAndTitle in rowsToImport) {
         // Use auto generated ID when inserting
         TransactionsCompanion companionTransactionToInsert =
             transactionAndTitle.transaction.toCompanion(true);
@@ -1104,7 +1144,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
         );
       }
 
-      widget.next(skippedError.length);
+      widget.next(skippedError.length, numberOfDuplicates);
     } catch (e) {
       openPopup(
         context,
