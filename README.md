@@ -10,13 +10,13 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 
 ## Features
 
-- **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts. A transfer can **repeat** weekly, monthly or yearly with an optional end date, for example to save toward a trip. A repeating budget can **carry over** the money you didn't spend into the next period.
+- **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts. A transfer can **repeat** weekly, monthly or yearly with an optional end date, for example to save toward a trip. A repeating budget can **carry over** the money you didn't spend into the next period. A savings goal with an end date works as a **sinking fund**: it shows how much to put aside each month and can set up that monthly transfer for you.
 - **Every kind of transaction:** expenses, income, upcoming, subscriptions, repeating, lent and borrowed money, and **refunds**. A refund goes back to the account you choose and reduces that category's spending instead of counting as income.
 - **Detects transactions from notifications:** bank and payment app notifications can be turned into transactions in one tap (needs notification access).
 - **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
 - **Backups you control:** export and import your data, plus automatic backups to a folder you choose that keep the 3 most recent copies.
 - **Your look:** light, dark and Material You themes, and four app icons (Rings and Ledger, each in white and in pure black for OLED screens), switchable in Settings.
-- **Many languages**, CSV import and export.
+- **Many languages**, CSV import and export. Importing a CSV skips rows that are already in Kashew, so importing the same file twice doesn't add everything again.
 
 ## Install
 
@@ -24,7 +24,7 @@ Download the latest APK from the [Releases](../../releases) page: The APK is bui
 
 ## Privacy
 
-Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. Because nothing is online, exchange rates are not refreshed automatically.
+Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). Because nothing is online, exchange rates are not refreshed automatically.
 
 ## Attribution
 
@@ -57,6 +57,7 @@ What this fork adds on top of [ADAIBLOG/Cashew](https://github.com/ADAIBLOG/Cash
 4. **Carry-over budgets**: turn on "Carry over unspent money" for a repeating expense budget and what you don't spend is added to the next period. Only unspent money carries, and overspending never lowers the next period. It starts from the period you turn it on in.
 5. **App icons and releases**: four app icons switchable in Settings, and arm64-v8a release builds with semantic versioning created from `pubspec.yaml`.
 6. **Widgets update on their own**: the monthly and daily expense and income widgets now refresh by themselves, about every 30 minutes and at midnight, even when Kashew is closed.
+7. **Sinking funds**: open a savings goal that has an end date to see "Save X/month for N months", which is what's left of the goal split equally over the months until the end date, counting this month. "Set up monthly transfer" opens a transfer filled in with that amount, repeating monthly from today until the end date. Choose the account to save into, for example a "PPF Reserve" account. The money that arrives there counts toward the goal. Once the transfer is set up, the goal shows the next scheduled one instead. On the due date, move the money out with a normal transfer. Example: a ₹1,50,000 PPF deposit on 2 April, set up on 26 December, is ₹37,500 a month for 4 months.
 
 ## Automatic backups
 

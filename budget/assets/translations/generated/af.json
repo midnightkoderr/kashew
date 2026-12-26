@@ -624,5 +624,14 @@
   "repeating-transfer": "Repeating transfer",
   "end-date": "End date",
   "carry-over-unspent": "Carry over unspent money",
-  "carry-over-unspent-description": "Money you don't spend in a period is added to the next one. Overspending doesn't lower the next period. Carrying starts now, not from past periods."
+  "carry-over-unspent-description": "Money you don't spend in a period is added to the next one. Overspending doesn't lower the next period. Carrying starts now, not from past periods.",
+  "set-up-monthly-transfer": "Set up monthly transfer",
+  "duplicates-skipped": "Already in Kashew, skipped",
+  "lock-again-after": "Lock again after",
+  "lock-again-after-description": "How long Kashew can be in the background before it asks to unlock again",
+  "relock-immediately": "Immediately",
+  "relock-1-minute": "1 minute",
+  "relock-5-minutes": "5 minutes",
+  "relock-15-minutes": "15 minutes",
+  "relock-only-at-start": "Only when Kashew starts"
 }

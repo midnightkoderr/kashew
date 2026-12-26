@@ -2,11 +2,14 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addObjectivePage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/pages/addWalletPage.dart';
 import 'package:budget/pages/objectivesListPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/defaultPreferences.dart';
 import 'package:budget/struct/settings.dart';
+import 'package:budget/struct/currencyFunctions.dart';
+import 'package:budget/struct/sinkingFund.dart';
 import 'package:budget/widgets/animatedCircularProgress.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/categoryIcon.dart';
@@ -78,6 +81,10 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
 
   bool showTotalSpent = appStateSettings["showTotalSpentForObjective"];
 
+  late final Stream<List<Transaction>> upcomingRepeatingOfObjective = database
+      .watchUpcomingRepeatingTransactionsOfObjective(
+          widget.objective.objectivePk);
+
   _swapTotalSpentDisplay() {
     setState(() {
       showTotalSpent = !showTotalSpent;
@@ -143,6 +150,141 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
         ),
       ),
       showScrollbar: true,
+    );
+  }
+
+  // A savings goal with a due date can be reached by putting the same amount
+  // aside every month, starting today, then paying it all on the due date
+  Widget buildSinkingFund({
+    required double objectiveAmount,
+    required double totalAmount,
+  }) {
+    Objective objective = widget.objective;
+    if (objective.type != ObjectiveType.goal ||
+        objective.income == false ||
+        objective.endDate == null) return SizedBox.shrink();
+    return StreamBuilder<List<Transaction>>(
+      stream: upcomingRepeatingOfObjective,
+      builder: (context, snapshot) {
+        if (snapshot.hasData == false) return SizedBox.shrink();
+        Transaction? next = snapshot.data!.firstOrNull;
+        // Already saving with a repeating transaction: show when the next one
+        // is due instead of offering to set up another
+        if (next != null) {
+          AllWallets allWallets = Provider.of<AllWallets>(context);
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(top: 12),
+            child: TextFont(
+              text: "scheduled".tr() +
+                  ": " +
+                  convertToMoney(
+                    allWallets,
+                    next.amount.abs(),
+                    currencyKey:
+                        allWallets.indexedByPk[next.walletFk]?.currency,
+                  ) +
+                  " · " +
+                  getWordedDateShort(next.dateCreated,
+                      includeYear:
+                          next.dateCreated.year != DateTime.now().year),
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              fontSize: 16,
+            ),
+          );
+        }
+        return buildSinkingFundPlan(
+          objectiveAmount: objectiveAmount,
+          totalAmount: totalAmount,
+        );
+      },
+    );
+  }
+
+  Widget buildSinkingFundPlan({
+    required double objectiveAmount,
+    required double totalAmount,
+  }) {
+    Objective objective = widget.objective;
+    DateTime firstTransfer = DateTime.now();
+    SinkingFundPlan? plan = SinkingFundPlan.plan(
+      target: objectiveAmount,
+      saved: totalAmount,
+      dueDate: objective.endDate!,
+      firstTransfer: firstTransfer,
+    );
+    if (plan == null) return SizedBox.shrink();
+    AllWallets allWallets = Provider.of<AllWallets>(context);
+    String planText = "save".tr() +
+        " " +
+        convertToMoney(allWallets, plan.perMonth) +
+        "/" +
+        "month".tr().toLowerCase() +
+        " " +
+        "for".tr() +
+        " " +
+        plan.months.toString() +
+        " " +
+        (plan.months == 1
+            ? "month".tr().toLowerCase()
+            : "months".tr().toLowerCase());
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 12),
+      child: Column(
+        children: [
+          TextFont(
+            text: planText,
+            maxLines: 3,
+            textAlign: TextAlign.center,
+            fontSize: 16,
+          ),
+          SizedBox(height: 12),
+          ExtraInfoButton(
+            onTap: () {
+              // The popup takes the amount in the selected account's currency
+              double ratio = amountRatioToPrimaryCurrencyGivenPk(
+                  allWallets, appStateSettings["selectedWalletPk"]);
+              openBottomSheet(
+                context,
+                fullSnap: true,
+                TransferBalancePopup(
+                  wallet: null,
+                  allowEditWallet: true,
+                  initialAmount:
+                      ratio == 0 ? plan.perMonth : plan.perMonth / ratio,
+                  initialDate: firstTransfer,
+                  initialTitle: objective.name,
+                  initialRepeat: BudgetReoccurence.monthly,
+                  initialRepeatEndDate:
+                      SinkingFundPlan.endOfDay(objective.endDate!),
+                  objectivePk: objective.objectivePk,
+                ),
+              );
+            },
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.event_repeat_outlined
+                : Icons.event_repeat_rounded,
+            text: "set-up-monthly-transfer".tr(),
+            color: dynamicPastel(
+              context,
+              Theme.of(context).colorScheme.secondaryContainer,
+              amountLight: appStateSettings["materialYou"] ? 0.25 : 0.4,
+              amountDark: appStateSettings["materialYou"] ? 0.4 : 0.55,
+            ),
+            buttonIconColor: dynamicPastel(
+                context,
+                HexColor(objective.colour,
+                    defaultColor: Theme.of(context).colorScheme.primary),
+                amount: 0.5),
+            buttonIconColorIcon: dynamicPastel(
+                context,
+                HexColor(objective.colour,
+                    defaultColor: Theme.of(context).colorScheme.primary),
+                amount: 0.7,
+                inverse: true),
+          ),
+        ],
+      ),
     );
   }
 
@@ -552,6 +694,10 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
                                         fontSize: 16,
                                       ),
                                     ),
+                                  buildSinkingFund(
+                                    objectiveAmount: objectiveAmount,
+                                    totalAmount: totalAmount,
+                                  ),
                                 ],
                               ),
                             ),

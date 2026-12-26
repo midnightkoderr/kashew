@@ -1835,6 +1835,25 @@ class FinanceDatabase extends _$FinanceDatabase {
     return (query.watch(), query.get());
   }
 
+  // The next unpaid repeating transactions that count toward a goal,
+  // such as the monthly transfer of a sinking fund, soonest first
+  Stream<List<Transaction>> watchUpcomingRepeatingTransactionsOfObjective(
+      String objectivePk) {
+    final query = select(transactions)
+      ..orderBy([(t) => OrderingTerm.asc(t.dateCreated)])
+      ..where(
+        (transaction) =>
+            transactions.objectiveFk.equals(objectivePk) &
+            transactions.paid.equals(false) &
+            transactions.skipPaid.equals(false) &
+            (transactions.type
+                    .equals(TransactionSpecialType.subscription.index) |
+                transactions.type
+                    .equals(TransactionSpecialType.repetitive.index)),
+      );
+    return query.watch();
+  }
+
   // This gets all overdue upcoming transactions
   (Stream<List<Transaction>>, Future<List<Transaction>>)
       getAllOverdueUpcomingTransactions() {
@@ -3926,6 +3945,21 @@ class FinanceDatabase extends _$FinanceDatabase {
           ..where((tbl) {
             return tbl.budgetFksExclude.contains(budgetPk);
           }))
+        .get();
+  }
+
+  // Every transaction from the start of `start`'s minute to the end of `end`'s
+  // minute, used to find rows of a CSV file that are already saved
+  Future<List<Transaction>> getTransactionsBetween(
+      DateTime start, DateTime end) {
+    DateTime from =
+        DateTime(start.year, start.month, start.day, start.hour, start.minute);
+    DateTime to =
+        DateTime(end.year, end.month, end.day, end.hour, end.minute + 1);
+    return (select(transactions)
+          ..where((tbl) =>
+              tbl.dateCreated.isBiggerOrEqualValue(from) &
+              tbl.dateCreated.isSmallerThanValue(to)))
         .get();
   }
 
