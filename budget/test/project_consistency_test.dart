@@ -79,6 +79,7 @@ void main() {
       'icon-black',
       'icon-style-rings',
       'icon-style-ledger',
+      'lock-again-after',
     ]) {
       expect(english.containsKey(key), isTrue,
           reason: 'missing "$key" in en.json');

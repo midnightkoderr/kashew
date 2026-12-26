@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:budget/functions.dart';
+import 'package:budget/struct/appLock.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/breathingAnimation.dart';
@@ -69,26 +70,74 @@ class InitializeBiometrics extends StatefulWidget {
   State<InitializeBiometrics> createState() => _InitializeBiometricsState();
 }
 
-class _InitializeBiometricsState extends State<InitializeBiometrics> {
+class _InitializeBiometricsState extends State<InitializeBiometrics>
+    with WidgetsBindingObserver {
   AuthResult authResult = AuthResult.waiting;
+  // After the first unlock the app stays built under the lock screen,
+  // so locking again keeps the page you were on
+  bool unlockedOnce = false;
+  // The system's own prompt (and the PIN screen) moves the app to the
+  // background, which must not count as leaving the app
+  bool authenticating = false;
+  DateTime? backgroundedAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future.delayed(Duration.zero, () async {
       _biometricCheck();
     });
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (appStateSettings["requireAuth"] != true || authenticating) return;
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      backgroundedAt ??= DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      DateTime? since = backgroundedAt;
+      backgroundedAt = null;
+      if (authResult == AuthResult.authenticated &&
+          AppLock.shouldLock(
+            backgroundedAt: since,
+            now: DateTime.now(),
+            relockAfterMinutes: appStateSettings["relockAfterMinutes"] is int
+                ? appStateSettings["relockAfterMinutes"]
+                : 1,
+          )) {
+        setState(() {
+          authResult = AuthResult.waiting;
+        });
+        _biometricCheck();
+      }
+    }
+  }
+
   _biometricCheck() async {
+    authenticating = true;
     AuthResult result = await checkBiometrics();
+    authenticating = false;
+    backgroundedAt = null;
+    if (!mounted) return;
     setState(() {
       authResult = result;
+      if (result == AuthResult.authenticated) unlockedOnce = true;
     });
     if (authResult == AuthResult.errorBackupRestoreLaunch) {
       // Allow bypass on initial backup restore launch
       _biometricErrorPopup();
       setState(() {
         authResult = AuthResult.authenticated;
+        unlockedOnce = true;
       });
     }
   }
@@ -117,9 +166,6 @@ class _InitializeBiometricsState extends State<InitializeBiometrics> {
 
   @override
   Widget build(BuildContext context) {
-    if (appStateSettings["requireAuth"] == false) {
-      return widget.child;
-    }
     Widget child = Scaffold(
       resizeToAvoidBottomInset: false,
       body: Tappable(
@@ -175,17 +221,36 @@ class _InitializeBiometricsState extends State<InitializeBiometrics> {
         ),
       ),
     );
-    if (authResult == AuthResult.authenticated) {
-      child = SizedBox(key: ValueKey(1), child: widget.child);
-    }
-    return AnimatedSwitcher(
-      duration: Duration(milliseconds: 500),
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeScaleTransition(animation: animation, child: child);
-      },
-      child: child,
+    // The same widgets are built whether the lock is on or off, so switching
+    // it in Settings doesn't rebuild the app from scratch
+    bool locked = appStateSettings["requireAuth"] == true &&
+        authResult != AuthResult.authenticated;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Not built until the first unlock, then kept while locked
+        if (unlockedOnce || locked == false)
+          KeyedSubtree(
+            key: ValueKey("app"),
+            child: ExcludeSemantics(
+              excluding: locked,
+              child: IgnorePointer(
+                ignoring: locked,
+                child: widget.child,
+              ),
+            ),
+          ),
+        AnimatedSwitcher(
+          key: ValueKey("lock"),
+          duration: Duration(milliseconds: 500),
+          switchInCurve: Curves.easeInOut,
+          switchOutCurve: Curves.easeInOut,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeScaleTransition(animation: animation, child: child);
+          },
+          child: locked ? child : SizedBox.shrink(key: ValueKey(1)),
+        ),
+      ],
     );
   }
 }
