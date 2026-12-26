@@ -1835,6 +1835,25 @@ class FinanceDatabase extends _$FinanceDatabase {
     return (query.watch(), query.get());
   }
 
+  // The next unpaid repeating transactions that count toward a goal,
+  // such as the monthly transfer of a sinking fund, soonest first
+  Stream<List<Transaction>> watchUpcomingRepeatingTransactionsOfObjective(
+      String objectivePk) {
+    final query = select(transactions)
+      ..orderBy([(t) => OrderingTerm.asc(t.dateCreated)])
+      ..where(
+        (transaction) =>
+            transactions.objectiveFk.equals(objectivePk) &
+            transactions.paid.equals(false) &
+            transactions.skipPaid.equals(false) &
+            (transactions.type
+                    .equals(TransactionSpecialType.subscription.index) |
+                transactions.type
+                    .equals(TransactionSpecialType.repetitive.index)),
+      );
+    return query.watch();
+  }
+
   // This gets all overdue upcoming transactions
   (Stream<List<Transaction>>, Future<List<Transaction>>)
       getAllOverdueUpcomingTransactions() {

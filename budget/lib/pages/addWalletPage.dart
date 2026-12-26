@@ -1000,6 +1000,8 @@ Future<String?> createCorrectionTransaction(
   BudgetReoccurence? reoccurrence,
   int? periodLength,
   DateTime? endDate,
+  // Counts this half of the transfer toward a goal
+  String? objectivePk,
 }) async {
   await initializeBalanceCorrectionCategory();
 
@@ -1019,6 +1021,7 @@ Future<String?> createCorrectionTransaction(
       paid: type == null,
       skipPaid: false,
       objectiveLoanFk: objectiveLoanPk,
+      objectiveFk: objectivePk,
       type: type,
       reoccurrence: reoccurrence,
       periodLength: periodLength,
@@ -1043,6 +1046,9 @@ class TransferBalancePopup extends StatefulWidget {
     this.initialTitle,
     this.initialObjectiveLoanPk,
     this.initialIsNegative,
+    this.initialRepeat,
+    this.initialRepeatEndDate,
+    this.objectivePk,
     super.key,
   });
   final TransactionWallet? wallet;
@@ -1053,6 +1059,10 @@ class TransferBalancePopup extends StatefulWidget {
   final String? initialTitle;
   final String? initialObjectiveLoanPk;
   final bool? initialIsNegative;
+  final BudgetReoccurence? initialRepeat;
+  final DateTime? initialRepeatEndDate;
+  // The money that arrives in the receiving account counts toward this goal
+  final String? objectivePk;
 
   @override
   State<TransferBalancePopup> createState() => _TransferBalancePopupState();
@@ -1082,9 +1092,9 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   // double transferFee = 0;
 
   // null: a one-time transfer. Otherwise the transfer repeats on this schedule.
-  BudgetReoccurence? repeat;
+  late BudgetReoccurence? repeat = widget.initialRepeat;
   // Optional last day a repeating transfer can happen. null: never ends.
-  DateTime? repeatEndDate;
+  late DateTime? repeatEndDate = widget.initialRepeatEndDate;
 
   // The next date after `from` for the chosen repeat
   DateTime nextRepeatDate(DateTime from) {
@@ -1249,10 +1259,17 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     // Want these times to be the same so we know the pairing of balance corrections
     DateTime selectedDateTimeSetToNow = firstTransferDate;
 
+    double amountTo = enteredAmount *
+        getAmountRatioWalletTransferTo(allWallets, walletTo!.walletPk);
+    double amountFrom = enteredAmount *
+        getAmountRatioWalletTransferFrom(allWallets, walletFrom.walletPk);
+
+    // Only the half that receives money counts toward the goal, so the two
+    // halves don't cancel each other out in the goal's total
     String? transactionPk = await createCorrectionTransaction(
-      enteredAmount *
-          getAmountRatioWalletTransferTo(allWallets, walletTo!.walletPk),
+      amountTo,
       walletTo!,
+      objectivePk: amountTo > 0 ? widget.objectivePk : null,
       note: note,
       dateTime: selectedDateTimeSetToNow.add(Duration(seconds: 1)),
       title: selectedTitle == ""
@@ -1269,9 +1286,9 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     await createCorrectionTransaction(
       objectiveLoanPk: widget.initialObjectiveLoanPk,
       pairedTransactionFk: transactionPk,
-      enteredAmount *
-          getAmountRatioWalletTransferFrom(allWallets, walletFrom.walletPk),
+      amountFrom,
       walletFrom,
+      objectivePk: amountFrom > 0 ? widget.objectivePk : null,
       note: note,
       dateTime: selectedDateTimeSetToNow,
       title: selectedTitle == ""

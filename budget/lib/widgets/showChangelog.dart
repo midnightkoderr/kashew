@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.7.0
+    Savings goals with an end date now show how much to put aside each month, and can set up a monthly transfer that counts toward the goal, for example to pay a yearly deposit in one go
+
     < 2.6.0
     Fixed automatic backups not running every day: they now run at 2 AM, and a missed backup is made when you open the app or restart the phone
 

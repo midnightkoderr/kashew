@@ -251,5 +251,6 @@
   "repeating-transfer": "Repeating transfer",
   "end-date": "End date",
   "carry-over-unspent": "Carry over unspent money",
-  "carry-over-unspent-description": "Money you don't spend in a period is added to the next one. Overspending doesn't lower the next period. Carrying starts now, not from past periods."
+  "carry-over-unspent-description": "Money you don't spend in a period is added to the next one. Overspending doesn't lower the next period. Carrying starts now, not from past periods.",
+  "set-up-monthly-transfer": "Set up monthly transfer"
 }
