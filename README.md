@@ -24,7 +24,7 @@ Download the latest APK from the [Releases](../../releases) page: The APK is bui
 
 ## Privacy
 
-Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. Because nothing is online, exchange rates are not refreshed automatically.
+Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). Because nothing is online, exchange rates are not refreshed automatically.
 
 ## Attribution
 

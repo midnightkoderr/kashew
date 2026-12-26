@@ -43,6 +43,7 @@ import 'package:budget/widgets/selectColor.dart';
 import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/pages/walletDetailsPage.dart';
 import 'package:budget/struct/initializeBiometrics.dart';
+import 'package:budget/struct/appLock.dart';
 import 'package:budget/widgets/sliderSelector.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
@@ -823,6 +824,41 @@ class _BiometricsSettingToggleState extends State<BiometricsSettingToggle> {
                         : Icons.lock_open_rounded,
               )
             : SizedBox.shrink(),
+        AnimatedExpanded(
+          expand: isLocked,
+          child: SettingsContainerDropdown(
+            title: "lock-again-after".tr(),
+            description: "lock-again-after-description".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.timer_outlined
+                : Icons.timer_rounded,
+            initial: (AppLock.choices
+                        .contains(appStateSettings["relockAfterMinutes"])
+                    ? appStateSettings["relockAfterMinutes"]
+                    : 1)
+                .toString(),
+            items:
+                AppLock.choices.map((minutes) => minutes.toString()).toList(),
+            onChanged: (value) {
+              updateSettings("relockAfterMinutes", int.parse(value),
+                  updateGlobalState: false);
+            },
+            getLabel: (item) {
+              switch (int.parse(item)) {
+                case 0:
+                  return "relock-immediately".tr();
+                case 1:
+                  return "relock-1-minute".tr();
+                case 5:
+                  return "relock-5-minutes".tr();
+                case 15:
+                  return "relock-15-minutes".tr();
+                default:
+                  return "relock-only-at-start".tr();
+              }
+            },
+          ),
+        ),
       ],
     );
   }

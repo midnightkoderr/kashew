@@ -162,6 +162,8 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "currentUserEmail": "",
     "usersNicknames": {},
     "requireAuth": false,
+    // Minutes in the background before the app lock asks again, -1: only at start
+    "relockAfterMinutes": 1,
     "cachedCurrencyExchange": {},
     "customCurrencies": [],
     "lineGraphReferenceBudgetPk": null,
