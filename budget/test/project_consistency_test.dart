@@ -80,6 +80,7 @@ void main() {
       'icon-style-rings',
       'icon-style-ledger',
       'set-up-monthly-transfer',
+      'duplicates-skipped',
     ]) {
       expect(english.containsKey(key), isTrue,
           reason: 'missing "$key" in en.json');

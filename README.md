@@ -16,7 +16,7 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 - **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
 - **Backups you control:** export and import your data, plus automatic backups to a folder you choose that keep the 3 most recent copies.
 - **Your look:** light, dark and Material You themes, and four app icons (Rings and Ledger, each in white and in pure black for OLED screens), switchable in Settings.
-- **Many languages**, CSV import and export.
+- **Many languages**, CSV import and export. Importing a CSV skips rows that are already in Kashew, so importing the same file twice doesn't add everything again.
 
 ## Install
 
