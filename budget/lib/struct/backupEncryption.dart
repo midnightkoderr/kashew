@@ -7,7 +7,7 @@ import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' hide TextInput;
 
 // Backups can be encrypted with a password. The native side does the encryption,
 // because automatic backups run while the app is closed, see BackupCrypto.kt
