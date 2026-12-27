@@ -1251,7 +1251,7 @@
   "relock-5-minutes": "5 minutes",
   "relock-15-minutes": "15 minutes",
   "relock-only-at-start": "Only when Kashew starts",
-  "notification-transactions-description": "When a notification is dismissed while the app is open, try to add a transaction from its text. Create a template so Kashew understands the format of the notification.",
+  "notification-transactions-description": "When a payment notification arrives, Kashew finds the amount and asks if you want to add it. Create a template so Kashew understands the format of the notification.",
   "add-template": "Add Template",
   "edit-template": "Edit Template",
   "delete-template-question": "Delete Template?",
