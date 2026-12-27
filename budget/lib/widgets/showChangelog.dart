@@ -26,6 +26,11 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.8.1
+    Restoring a backup is now safe: the file is checked first, a wrong or damaged file no longer replaces your data, and "Undo Last Restore" in Settings brings back what you had before
+    Automatic backups are checked before they are saved, and an incomplete one no longer pushes out a good one
+    Android no longer copies Kashew's data to your Google account. To move to a new phone, use Export and Import data file
+
     < 2.8.0
     Budgets with a custom period, such as a trip, show as Completed after their end date, and 7 days later they no longer appear when adding a transaction
 
