@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:ui' as ui;
+import 'package:budget/struct/budgetCompletion.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/main.dart';
 import 'package:budget/pages/subscriptionsPage.dart';
@@ -574,6 +575,19 @@ BudgetReoccurence mapRecurrence(String? recurrenceString) {
   }
   return BudgetReoccurence.monthly;
 }
+
+bool isBudgetCompleted(Budget budget) => BudgetCompletion.isCompleted(
+      isCustomPeriod: budget.reoccurrence == BudgetReoccurence.custom,
+      endDate: budget.endDate,
+      now: DateTime.now(),
+    );
+
+bool isBudgetHiddenWhenAdding(Budget budget) =>
+    BudgetCompletion.isHiddenWhenAdding(
+      isCustomPeriod: budget.reoccurrence == BudgetReoccurence.custom,
+      endDate: budget.endDate,
+      now: DateTime.now(),
+    );
 
 //get the current period of a repetitive budget
 DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {

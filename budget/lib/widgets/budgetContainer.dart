@@ -112,6 +112,27 @@ class BudgetContainer extends StatelessWidget {
                                     textAlign: TextAlign.start,
                                   ),
                                 ),
+                                if (isBudgetCompleted(budget))
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                        start: 10),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          appStateSettings["outlinedIcons"]
+                                              ? Icons.check_circle_outlined
+                                              : Icons.check_circle_rounded,
+                                          size: 16,
+                                        ),
+                                        SizedBox(width: 4),
+                                        TextFont(
+                                          text: "completed".tr(),
+                                          fontSize: 14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                               ],
                             ),
                             budgetAmount - totalSpent >= 0

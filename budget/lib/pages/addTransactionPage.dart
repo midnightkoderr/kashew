@@ -3288,6 +3288,14 @@ class SelectAddedBudget extends StatefulWidget {
 
 class _SelectAddedBudgetState extends State<SelectAddedBudget> {
   late String? selectedBudgetPk = widget.selectedBudgetPk;
+  // Already set when the page opened, so it always stays available
+  late final String? initialBudgetPk;
+
+  @override
+  void initState() {
+    super.initState();
+    initialBudgetPk = widget.selectedBudgetPk;
+  }
 
   @override
   void didUpdateWidget(covariant SelectAddedBudget oldWidget) {
@@ -3305,7 +3313,13 @@ class _SelectAddedBudgetState extends State<SelectAddedBudget> {
       stream: database.watchAllAddableBudgets(),
       builder: (context, snapshot) {
         if (snapshot.hasData) {
-          if (snapshot.data!.length <= 0) return Container();
+          List<Budget> budgets = snapshot.data!
+              .where((budget) =>
+                  budget.budgetPk == selectedBudgetPk ||
+                  budget.budgetPk == initialBudgetPk ||
+                  isBudgetHiddenWhenAdding(budget) == false)
+              .toList();
+          if (budgets.length <= 0) return Container();
           return HorizontalBreakAbove(
             enabled:
                 enableDoubleColumn(context) && widget.horizontalBreak == true,
@@ -3331,7 +3345,7 @@ class _SelectAddedBudgetState extends State<SelectAddedBudget> {
                       routesToPopAfterDelete: RoutesToPopAfterDelete.One,
                     ),
                   ),
-                  items: [null, ...snapshot.data!],
+                  items: [null, ...budgets],
                   getLabel: (Budget? item) {
                     return item?.name ?? "no-budget".tr();
                   },

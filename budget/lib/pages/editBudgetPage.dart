@@ -308,7 +308,10 @@ class _EditBudgetPageState extends State<EditBudgetPage> {
                               TextFont(
                                 text: getWordedDateShort(budgetRange.start) +
                                     " – " +
-                                    getWordedDateShort(budgetRange.end),
+                                    getWordedDateShort(budgetRange.end) +
+                                    (isBudgetCompleted(budget)
+                                        ? " • " + "completed".tr()
+                                        : ""),
                                 fontSize: 15,
                               ),
                               Container(height: 2),
