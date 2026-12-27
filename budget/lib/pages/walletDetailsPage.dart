@@ -2874,6 +2874,7 @@ class AmountSpentEntryRow extends StatelessWidget {
                     addAmountToString("", totalCount, extraText: extraText) +
                     " • " +
                     convertToMoney(
+                      alwaysShow: true,
                       Provider.of<AllWallets>(context, listen: false),
                       totalSpent,
                       finalNumber: totalSpent.abs(),

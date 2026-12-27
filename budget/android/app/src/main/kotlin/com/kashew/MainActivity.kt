@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BinaryMessenger
@@ -19,6 +20,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val notificationChannel = "com.kashew/notification_listener"
     private val appIconChannel = "com.kashew/app_icon"
     private val autoBackupChannel = "com.kashew/auto_backup"
+    private val privacyChannel = "com.kashew/privacy"
     private val requestBackupFolder = 4712
     private var pendingFolderResult: MethodChannel.Result? = null
     // Launcher aliases declared in AndroidManifest.xml, keyed by the name used in Dart
@@ -104,6 +106,18 @@ class MainActivity : FlutterFragmentActivity() {
             } catch (e: Exception) {
                 Log.e("KashewAutoBackup", "No battery settings on this phone", e)
             }
+        }
+    }
+
+    /** Shows a blank card instead of the app's content in the list of recent apps */
+    private fun setHideInRecents(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide) {
+            // The only way before Android 13. It also blocks screenshots
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 
@@ -236,6 +250,19 @@ class MainActivity : FlutterFragmentActivity() {
                         val ok = AutoBackup.runBackup(applicationContext, force = true)
                         runOnUiThread { result.success(ok) }
                     }.start()
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            privacyChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setHideInRecents" -> {
+                    setHideInRecents(call.argument<Boolean>("hide") ?: false)
+                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

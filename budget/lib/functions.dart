@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:budget/struct/amountParser.dart';
+import 'package:budget/struct/amountPrivacy.dart';
 import 'package:budget/struct/budgetCompletion.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/main.dart';
@@ -188,8 +189,24 @@ String convertToMoney(AllWallets allWallets, double amount,
     bool forceCompactNumberFormatter = false,
     bool forceDefaultNumberFormatter = false,
     bool forceAbsoluteZero = true,
+    // For amounts that are being entered, copied or saved: never hide these
+    bool alwaysShow = false,
     NumberFormat Function(int? decimalDigits, String? locale, String? symbol)?
         getCustomNumberFormat}) {
+  if (alwaysShow == false &&
+      AmountPrivacy.isHiding(appStateSettings["hideAmounts"])) {
+    String symbol =
+        customSymbol ?? getCurrencyString(allWallets, currencyKey: currencyKey);
+    return AmountPrivacy.hide(
+      appStateSettings["hideAmounts"],
+      symbol: symbol,
+      symbolFirst: appStateSettings["customNumberFormat"] != true ||
+          appStateSettings["numberFormatCurrencyFirst"] != false,
+      currencyName: addCurrencyName == true && currencyKey != null
+          ? " " + currencyKey.toUpperCase()
+          : null,
+    );
+  }
   int numberDecimals = decimals ??
       allWallets.indexedByPk[appStateSettings["selectedWalletPk"]]?.decimals ??
       2;

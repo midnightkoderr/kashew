@@ -1,5 +1,6 @@
 import 'package:budget/colors.dart';
 import 'package:budget/functions.dart';
+import 'package:budget/struct/amountPrivacy.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/detectedPayments.dart';
 import 'package:budget/struct/initializeNotifications.dart';
@@ -166,9 +167,14 @@ class DetectedPaymentEntry extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextFont(
-                      text: symbol +
-                          NumberFormat("#,##0.##", context.locale.toString())
-                              .format(amount),
+                      text: AmountPrivacy.isHiding(
+                              appStateSettings["hideAmounts"])
+                          ? AmountPrivacy.hide(appStateSettings["hideAmounts"],
+                              symbol: symbol)
+                          : symbol +
+                              NumberFormat(
+                                      "#,##0.##", context.locale.toString())
+                                  .format(amount),
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       textColor: income == null

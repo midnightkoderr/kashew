@@ -1294,5 +1294,10 @@
   "wrong-backup-password": "Wrong password, or the file is damaged. Try again.",
   "password": "Password",
   "repeat-password": "Repeat password",
-  "backup-no-changes": "no changes since"
+  "backup-no-changes": "no changes since",
+  "hide-amounts": "Hide amounts",
+  "show-amounts": "Show amounts",
+  "hide-amounts-description": "Tap the eye on the home page to show them until you leave the app",
+  "blurred": "Blurred",
+  "off": "Off"
 }

@@ -2094,6 +2094,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                         ContextMenuController.removeAny();
                         copyToClipboard(
                           convertToMoney(
+                            alwaysShow: true,
                             Provider.of<AllWallets>(context, listen: false),
                             currencyKey:
                                 Provider.of<AllWallets>(context, listen: false)
@@ -2140,6 +2141,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                 child: TextFont(
                                   textAlign: TextAlign.end,
                                   text: convertToMoney(
+                                    alwaysShow: true,
                                     Provider.of<AllWallets>(context),
                                     selectedAmount ?? 0,
                                     decimals: getSelectedWallet(listen: true)
@@ -2192,6 +2194,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                       child: TextFont(
                                         textAlign: TextAlign.end,
                                         text: convertToMoney(
+                                          alwaysShow: true,
                                           Provider.of<AllWallets>(context),
                                           (selectedAmount ?? 0) *
                                               (amountRatioToPrimaryCurrencyGivenPk(

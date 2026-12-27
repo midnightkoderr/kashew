@@ -318,7 +318,7 @@ class CategoryLimitEntry extends StatelessWidget {
                 SizedBox(width: 10),
                 TappableTextEntry(
                   title: isAbsoluteSpendingLimit
-                      ? convertToMoney(Provider.of<AllWallets>(context),
+                      ? convertToMoney(alwaysShow: true, Provider.of<AllWallets>(context),
                           categoryLimit?.amount ?? 0,
                           currencyKey:
                               Provider.of<AllWallets>(context, listen: true)
@@ -331,7 +331,7 @@ class CategoryLimitEntry extends StatelessWidget {
                           shouldRemoveTrailingZeroes: true,
                         ),
                   placeholder: isAbsoluteSpendingLimit
-                      ? convertToMoney(Provider.of<AllWallets>(context), 0,
+                      ? convertToMoney(alwaysShow: true, Provider.of<AllWallets>(context), 0,
                           currencyKey:
                               Provider.of<AllWallets>(context, listen: true)
                                   .indexedByPk[categoryLimit?.walletFk ??
@@ -339,7 +339,7 @@ class CategoryLimitEntry extends StatelessWidget {
                                   ?.currency)
                       : convertToPercent(0),
                   showPlaceHolderWhenTextEquals: isAbsoluteSpendingLimit
-                      ? convertToMoney(Provider.of<AllWallets>(context), 0,
+                      ? convertToMoney(alwaysShow: true, Provider.of<AllWallets>(context), 0,
                           currencyKey:
                               Provider.of<AllWallets>(context, listen: true)
                                   .indexedByPk[categoryLimit?.walletFk ??

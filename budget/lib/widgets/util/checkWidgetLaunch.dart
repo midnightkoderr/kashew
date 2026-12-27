@@ -308,6 +308,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
                           : "transactions".tr().toLowerCase());
                   double totalSpent = snapshot.data?.total ?? 0;
                   String netWorthAmount = convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context, listen: false),
                     totalSpent,
                   );
@@ -355,6 +356,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
                   // Ensure it shows as positive amount for display
                   double displayExpense = totalExpense.abs();
                   String monthlyExpenseAmount = convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context, listen: false),
                     displayExpense,
                   );
@@ -400,6 +402,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
                   // Ensure it shows as positive amount for display
                   double displayIncome = totalIncome.abs();
                   String monthlyIncomeAmount = convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context, listen: false),
                     displayIncome,
                   );
@@ -445,6 +448,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
                   // Ensure it shows as positive amount for display
                   double displayIncome = totalIncome.abs();
                   String dailyIncomeAmount = convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context, listen: false),
                     displayIncome,
                   );
@@ -490,6 +494,7 @@ class RenderHomePageWidgetsState extends State<RenderHomePageWidgets> {
                   // Ensure it shows as positive amount for display
                   double displayExpense = totalExpense.abs();
                   String dailyExpenseAmount = convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context, listen: false),
                     displayExpense,
                   );

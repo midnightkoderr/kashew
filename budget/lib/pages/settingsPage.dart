@@ -12,6 +12,7 @@ import 'package:budget/pages/homePage/homePageNetWorth.dart';
 import 'package:budget/pages/objectivesListPage.dart';
 import 'package:budget/pages/transactionsListPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
+import 'package:budget/struct/hideAmounts.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/defaultPreferences.dart';
 import 'package:budget/struct/navBarIconsData.dart';
@@ -502,6 +503,8 @@ class SettingsPageContent extends StatelessWidget {
         ),
 
         BiometricsSettingToggle(),
+
+        HideAmountsSetting(),
 
         SettingsContainer(
           title: "language".tr(),
@@ -1214,6 +1217,7 @@ class NumberFormattingSetting extends StatelessWidget {
                 horizontal: 16, vertical: 10),
             child: TextFont(
               text: convertToMoney(
+                alwaysShow: true,
                 Provider.of<AllWallets>(context, listen: true),
                 1234.56,
               ),
@@ -1328,6 +1332,7 @@ class _SetNumberFormatPopupState extends State<SetNumberFormatPopup> {
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                             text: convertToMoney(
+                              alwaysShow: true,
                               allWallets,
                               -1234.56,
                               forceNonCustomNumberFormat: true,
@@ -1432,6 +1437,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
   Widget build(BuildContext context) {
     AllWallets allWallets = Provider.of<AllWallets>(context);
     String formattedNumber = convertToMoney(
+      alwaysShow: true,
       allWallets,
       -1234.56,
       forceCustomNumberFormat: true,

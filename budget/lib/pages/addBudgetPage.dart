@@ -1687,6 +1687,7 @@ class _BudgetDetailsState extends State<BudgetDetails> {
               IntrinsicWidth(
                 child: TappableTextEntry(
                   title: convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context),
                     selectedAmount ?? 0,
                     currencyKey: Provider.of<AllWallets>(context, listen: true)
@@ -1694,6 +1695,7 @@ class _BudgetDetailsState extends State<BudgetDetails> {
                         ?.currency,
                   ),
                   placeholder: convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context),
                     0,
                     currencyKey: Provider.of<AllWallets>(context, listen: true)
@@ -1701,6 +1703,7 @@ class _BudgetDetailsState extends State<BudgetDetails> {
                         ?.currency,
                   ),
                   showPlaceHolderWhenTextEquals: convertToMoney(
+                    alwaysShow: true,
                     Provider.of<AllWallets>(context),
                     0,
                     currencyKey: Provider.of<AllWallets>(context, listen: true)

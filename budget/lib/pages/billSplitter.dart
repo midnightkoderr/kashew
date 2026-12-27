@@ -286,11 +286,13 @@ class _BillSplitterState extends State<BillSplitter> {
                 }
               }
               String totalAccountedForString = convertToMoney(
+                alwaysShow: true,
                 Provider.of<AllWallets>(context),
                 totalAccountedFor,
                 finalNumber: totalAccountedFor.abs(),
               );
               String totalCostString = convertToMoney(
+                alwaysShow: true,
                 Provider.of<AllWallets>(context),
                 totalCost,
                 finalNumber: totalCost.abs(),
@@ -315,6 +317,7 @@ class _BillSplitterState extends State<BillSplitter> {
                       return TextFont(
                         textAlign: TextAlign.center,
                         text: convertToMoney(
+                          alwaysShow: true,
                           Provider.of<AllWallets>(context),
                           number,
                           finalNumber: number.abs(),
@@ -336,6 +339,7 @@ class _BillSplitterState extends State<BillSplitter> {
                           textAlign: TextAlign.center,
                           text: " / " +
                               convertToMoney(
+                                alwaysShow: true,
                                 Provider.of<AllWallets>(context),
                                 number,
                                 finalNumber: number.abs(),
@@ -589,10 +593,12 @@ class BillSplitterItemEntry extends StatelessWidget {
           multiplierAmount;
     }
     String totalString = convertToMoney(
+      alwaysShow: true,
       Provider.of<AllWallets>(context),
       total,
     );
     String originalCostString = convertToMoney(
+      alwaysShow: true,
       Provider.of<AllWallets>(context),
       billSplitterItem.cost * multiplierAmount,
     );
@@ -679,6 +685,7 @@ class BillSplitterItemEntry extends StatelessWidget {
                             child: TextFont(
                               text: " / " +
                                   convertToMoney(
+                                    alwaysShow: true,
                                     Provider.of<AllWallets>(context),
                                     billSplitterItem.cost * multiplierAmount,
                                   ),
@@ -733,6 +740,7 @@ class BillSplitterItemEntry extends StatelessWidget {
                                       ),
                                       TextFont(
                                         text: convertToMoney(
+                                          alwaysShow: true,
                                           Provider.of<AllWallets>(context),
                                           amountSpent,
                                         ),
@@ -971,6 +979,7 @@ class _AddBillItemPageState extends State<AddBillItemPage> {
                   padding: const EdgeInsetsDirectional.only(bottom: 7.5),
                   child: TappableTextEntry(
                     title: convertToMoney(
+                      alwaysShow: true,
                       Provider.of<AllWallets>(context),
                       billSplitterItem.cost,
                     ),
@@ -1534,12 +1543,14 @@ Future<bool> generateLoanTransactionsFromBillSummary(
         note += billSplitterItem.name +
             ": " +
             convertToMoney(
+              alwaysShow: true,
               Provider.of<AllWallets>(context, listen: false),
               amountSpent,
             ) +
             (percentOfTotal < 1
                 ? (" / " +
                     convertToMoney(
+                      alwaysShow: true,
                       Provider.of<AllWallets>(context, listen: false),
                       billSplitterItem.cost * multiplierAmount,
                     ))
@@ -1658,6 +1669,7 @@ class _SummaryPersonRowEntryState extends State<SummaryPersonRowEntry> {
                     children: [
                       TextFont(
                         text: convertToMoney(
+                          alwaysShow: true,
                           Provider.of<AllWallets>(context),
                           widget.total,
                         ),
@@ -1736,6 +1748,7 @@ class _SummaryPersonRowEntryState extends State<SummaryPersonRowEntry> {
                                           ),
                                           TextFont(
                                             text: convertToMoney(
+                                              alwaysShow: true,
                                               Provider.of<AllWallets>(context),
                                               amountSpent,
                                             ),

@@ -167,6 +167,7 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "requireAuth": false,
     // Minutes in the background before the app lock asks again, -1: only at start
     "relockAfterMinutes": 1,
+    "hideAmounts": "off", // see AmountPrivacy: "off", "blur", "mask"
     "cachedCurrencyExchange": {},
     "customCurrencies": [],
     "lineGraphReferenceBudgetPk": null,

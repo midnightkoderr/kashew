@@ -1294,5 +1294,10 @@
   "wrong-backup-password": "पासवर्ड गलत है या फ़ाइल खराब है। फिर कोशिश करें।",
   "password": "पासवर्ड",
   "repeat-password": "पासवर्ड दोबारा डालें",
-  "backup-no-changes": "तब से कोई बदलाव नहीं"
+  "backup-no-changes": "तब से कोई बदलाव नहीं",
+  "hide-amounts": "राशि छिपाएं",
+  "show-amounts": "राशि दिखाएं",
+  "hide-amounts-description": "होम पेज पर आंख दबाएं, ऐप छोड़ने तक राशि दिखेगी",
+  "blurred": "धुंधली",
+  "off": "बंद"
 }

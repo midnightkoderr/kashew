@@ -2,6 +2,7 @@ import 'package:budget/widgets/autoBackupSettings.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/autoTransactionsPageEmail.dart';
 import 'package:budget/struct/currencyFunctions.dart';
+import 'package:budget/struct/hideAmounts.dart';
 import 'package:budget/struct/iconObjects.dart';
 import 'package:budget/struct/keyboardIntents.dart';
 import 'package:budget/struct/logging.dart';
@@ -56,6 +57,7 @@ void main() async {
     await loadCurrencyJSON();
     await loadLanguageNamesJSON();
     await initializeSettings();
+    syncHideInRecents();
     AutoBackupSettingsSync.init();
     
     tz.initializeTimeZones();
@@ -154,6 +156,7 @@ class App extends StatelessWidget {
           onAppResume: () async {
             await setHighRefreshRate();
           },
+          onAppPaused: () => setAmountsRevealed(false),
           child: InitializeNotificationService(
             child: InitializeBiometrics(
               child: WatchForDayChange(

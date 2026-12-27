@@ -1,4 +1,5 @@
 import 'package:budget/colors.dart';
+import 'package:budget/struct/amountPrivacy.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/util/contextMenu.dart';
 import 'package:flutter/material.dart';
@@ -86,6 +87,32 @@ class TextFont extends StatelessWidget {
             ]
           : [],
     );
+    // Hidden amounts are drawn as only the shadow of a text
+    TextSpan? blurredSpan;
+    if (selectableText == false && AmountPrivacy.hasBlurredPart(text)) {
+      blurredSpan = TextSpan(
+        children: [
+          for (final part in AmountPrivacy.split(text))
+            part.isBlurred
+                ? TextSpan(
+                    text: AmountPrivacy.blurredDigits,
+                    semanticsLabel: AmountPrivacy.stars,
+                    style: TextStyle(
+                      color: Colors.transparent,
+                      decoration: TextDecoration.none,
+                      shadows: [
+                        Shadow(
+                          blurRadius: this.fontSize * 0.45,
+                          color: finalTextColor,
+                        ),
+                      ],
+                    ),
+                  )
+                : TextSpan(text: part.text),
+        ],
+      );
+    }
+
     Widget textWidget(textPassed) {
       return AnimatedDefaultTextStyle(
         duration: Duration(milliseconds: 200),
@@ -113,32 +140,56 @@ class TextFont extends StatelessWidget {
                       maxLines: maxLines,
                       overflow: overflow ?? TextOverflow.ellipsis,
                       text: TextSpan(
-                        text: textPassed,
-                        children: richTextSpan,
+                        text: blurredSpan == null ? textPassed : null,
+                        children: [
+                          if (blurredSpan != null) blurredSpan,
+                          ...richTextSpan!,
+                        ],
                       ),
                       textScaler: TextScaler.linear(
                           MediaQuery.of(context).textScaleFactor),
                     )
                   : autoSizeText
-                      ? AutoSizeText(
-                          textPassed,
-                          maxLines: maxLines,
-                          textAlign: textAlign,
-                          overflow: overflowReplacement != null
-                              ? null
-                              : overflow ?? TextOverflow.ellipsis,
-                          minFontSize: minFontSize ?? fontSize - 10,
-                          maxFontSize: maxFontSize ?? fontSize + 10,
-                          softWrap: softWrap,
-                          overflowReplacement: overflowReplacement,
-                        )
-                      : Text(
-                          textPassed,
-                          maxLines: maxLines,
-                          textAlign: textAlign,
-                          overflow: overflow ?? TextOverflow.ellipsis,
-                          softWrap: softWrap,
-                        ),
+                      ? blurredSpan != null
+                          ? AutoSizeText.rich(
+                              blurredSpan,
+                              maxLines: maxLines,
+                              textAlign: textAlign,
+                              overflow: overflowReplacement != null
+                                  ? null
+                                  : overflow ?? TextOverflow.ellipsis,
+                              minFontSize: minFontSize ?? fontSize - 10,
+                              maxFontSize: maxFontSize ?? fontSize + 10,
+                              softWrap: softWrap,
+                              overflowReplacement: overflowReplacement,
+                            )
+                          : AutoSizeText(
+                              textPassed,
+                              maxLines: maxLines,
+                              textAlign: textAlign,
+                              overflow: overflowReplacement != null
+                                  ? null
+                                  : overflow ?? TextOverflow.ellipsis,
+                              minFontSize: minFontSize ?? fontSize - 10,
+                              maxFontSize: maxFontSize ?? fontSize + 10,
+                              softWrap: softWrap,
+                              overflowReplacement: overflowReplacement,
+                            )
+                      : blurredSpan != null
+                          ? Text.rich(
+                              blurredSpan,
+                              maxLines: maxLines,
+                              textAlign: textAlign,
+                              overflow: overflow ?? TextOverflow.ellipsis,
+                              softWrap: softWrap,
+                            )
+                          : Text(
+                              textPassed,
+                              maxLines: maxLines,
+                              textAlign: textAlign,
+                              overflow: overflow ?? TextOverflow.ellipsis,
+                              softWrap: softWrap,
+                            ),
         ),
       );
     }
