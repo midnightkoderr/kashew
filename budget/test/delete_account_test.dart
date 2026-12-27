@@ -6,6 +6,7 @@ import 'package:budget/struct/settings.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/open.dart';
 
 void main() {
@@ -20,6 +21,9 @@ void main() {
   });
 
   setUp(() async {
+    // Deleted transactions are also kept in the settings, to restore them
+    SharedPreferences.setMockInitialValues({});
+    sharedPreferences = await SharedPreferences.getInstance();
     database = FinanceDatabase(NativeDatabase.memory());
     appStateSettings = {
       // Not one of the accounts below, so no settings have to be saved
