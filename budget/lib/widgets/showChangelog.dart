@@ -26,6 +26,12 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.9.0
+    Kashew now finds payments in notifications from any bank or payment app, including amounts in ₹, Rs and INR, and fills in who was paid. Templates are optional
+    New Detected Payments list: payments wait there until you add or dismiss them, so a missed notification is no longer lost
+    The same payment reported by several apps is only shown once
+    The download is much smaller
+
     < 2.8.4
     Hindi is complete again: newer texts were shown in English
     A completed budget also says so on its own page
