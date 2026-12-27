@@ -90,7 +90,7 @@ class _SharedBudgetSettingsState extends State<SharedBudgetSettings> {
                   await removedSharedFromBudget(widget.budget);
                   popRoute(context);
                 },
-                onSubmitLabel: "Remove".tr(),
+                onSubmitLabel: "remove".tr(),
               );
             },
             color: Theme.of(context).colorScheme.error,
