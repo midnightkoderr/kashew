@@ -26,6 +26,12 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.8.2
+    Payments that repeat on the 29th, 30th or 31st no longer move to the start of the next month: a shorter month uses its last day
+    A repeating payment on its end date is no longer skipped
+    Importing a CSV reads dates such as 25/12/2026 correctly, and asks when a date like 05/06/2026 can mean two things
+    Importing a CSV understands more ways of writing amounts, such as 1.234,56 and (500.00)
+
     < 2.8.1
     Restoring a backup is now safe: the file is checked first, a wrong or damaged file no longer replaces your data, and "Undo Last Restore" in Settings brings back what you had before
     Automatic backups are checked before they are saved, and an incomplete one no longer pushes out a good one
