@@ -693,6 +693,7 @@ class _SelectAmountState extends State<SelectAmount> {
             .toString()
             .replaceAll(".", getDecimalSeparator())
         : convertToMoney(
+            alwaysShow: true,
             forceAbsoluteZero: false,
             Provider.of<AllWallets>(context),
             calculateResult(amountConverted),

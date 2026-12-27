@@ -84,50 +84,66 @@ class BudgetCarryOver extends ChangeNotifier {
   Future<void> _load(Budget budget, DateTimeRange range, String key) async {
     if (!_loading.add(key)) return;
     try {
-      DateTime since = DateTime.fromMillisecondsSinceEpoch(
-          (_settings[budget.budgetPk] as num).toInt());
-
-      // The periods between when carrying started and the one we want, newest first
-      List<DateTimeRange> periods = [];
-      DateTime cursor = range.start.subtract(Duration(hours: 12));
-      for (int i = 0; i < 400; i++) {
-        DateTimeRange previous = getBudgetDate(budget, cursor);
-        if (previous.end.isBefore(since.justDay())) break;
-        periods.add(previous);
-        cursor = previous.start.subtract(Duration(hours: 12));
-      }
-
-      AllWallets allWallets = await database.watchAllWalletsIndexed().first;
-      double limit = budget.amount *
-          amountRatioToPrimaryCurrencyGivenPk(allWallets, budget.walletFk);
-
-      List<double> spentPerPeriod = [];
-      for (DateTimeRange period in periods.reversed) {
-        double? total = await database
-            .watchTotalSpentInTimeRangeFromCategories(
-              allWallets: allWallets,
-              start: period.start,
-              end: period.end,
-              categoryFks: budget.categoryFks,
-              categoryFksExclude: budget.categoryFksExclude,
-              budgetTransactionFilters: budget.budgetTransactionFilters,
-              memberTransactionFilters: budget.memberTransactionFilters,
-              onlyShowTransactionsBelongingToBudgetPk:
-                  budget.sharedKey != null || budget.addedTransactionsOnly
-                      ? budget.budgetPk
-                      : null,
-              budget: budget,
-            )
-            .first;
-        spentPerPeriod.add((total ?? 0) * determineBudgetPolarity(budget));
-      }
-      _cache[key] = carryAfter(limit, spentPerPeriod);
+      _cache[key] = await _calculate(budget, range);
       notifyListeners();
     } catch (e) {
       print("Could not work out the budget carry-over: " + e.toString());
     } finally {
       _loading.remove(key);
     }
+  }
+
+  // The same amount as carryFor, but waits until it is worked out
+  Future<double> loadCarryFor(Budget budget, DateTime date) async {
+    if (!isEnabled(budget)) return 0;
+    return _calculate(budget, getBudgetDate(budget, date));
+  }
+
+  Future<double> _calculate(Budget budget, DateTimeRange range) async {
+    DateTime since = DateTime.fromMillisecondsSinceEpoch(
+        (_settings[budget.budgetPk] as num).toInt());
+
+    // The periods between when carrying started and the one we want, newest first
+    List<DateTimeRange> periods = [];
+    DateTime cursor = range.start.subtract(Duration(hours: 12));
+    for (int i = 0; i < 400; i++) {
+      DateTimeRange previous = getBudgetDate(budget, cursor);
+      if (previous.end.isBefore(since.justDay())) break;
+      periods.add(previous);
+      cursor = previous.start.subtract(Duration(hours: 12));
+    }
+
+    AllWallets allWallets = await database.watchAllWalletsIndexed().first;
+    double limit = budget.amount *
+        amountRatioToPrimaryCurrencyGivenPk(allWallets, budget.walletFk);
+
+    List<double> spentPerPeriod = [];
+    for (DateTimeRange period in periods.reversed) {
+      spentPerPeriod.add(await spentInPeriod(budget, period, allWallets));
+    }
+    return carryAfter(limit, spentPerPeriod);
+  }
+
+  // What was spent (or received, for an income budget), in the primary currency
+  static Future<double> spentInPeriod(
+      Budget budget, DateTimeRange period, AllWallets allWallets) async {
+    double? total = await database
+        .watchTotalSpentInTimeRangeFromCategories(
+          allWallets: allWallets,
+          start: period.start,
+          end: period.end,
+          categoryFks: budget.categoryFks,
+          categoryFksExclude: budget.categoryFksExclude,
+          budgetTransactionFilters: budget.budgetTransactionFilters,
+          memberTransactionFilters: budget.memberTransactionFilters,
+          onlyShowTransactionsBelongingToBudgetPk:
+              budget.sharedKey != null || budget.addedTransactionsOnly
+                  ? budget.budgetPk
+                  : null,
+          budget: budget,
+        )
+        .first;
+    return (total ?? 0) * determineBudgetPolarity(budget);
   }
 }
 

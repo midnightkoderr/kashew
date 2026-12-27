@@ -711,6 +711,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                       ),
                                       TappableTextEntry(
                                         title: convertToMoney(
+                                          alwaysShow: true,
                                           Provider.of<AllWallets>(context),
                                           selectedAmount,
                                           currencyKey: Provider.of<AllWallets>(
@@ -720,6 +721,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                               ?.currency,
                                         ),
                                         placeholder: convertToMoney(
+                                          alwaysShow: true,
                                           Provider.of<AllWallets>(context),
                                           0,
                                           currencyKey: Provider.of<AllWallets>(
@@ -730,6 +732,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                         ),
                                         showPlaceHolderWhenTextEquals:
                                             convertToMoney(
+                                          alwaysShow: true,
                                           Provider.of<AllWallets>(context),
                                           0,
                                           currencyKey: Provider.of<AllWallets>(
@@ -808,6 +811,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                   ),
                                   TappableTextEntry(
                                     title: convertToMoney(
+                                      alwaysShow: true,
                                       Provider.of<AllWallets>(context),
                                       selectedAmount,
                                       currencyKey: Provider.of<AllWallets>(
@@ -817,6 +821,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                           ?.currency,
                                     ),
                                     placeholder: convertToMoney(
+                                      alwaysShow: true,
                                       Provider.of<AllWallets>(context),
                                       0,
                                       currencyKey: Provider.of<AllWallets>(
@@ -827,6 +832,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                     ),
                                     showPlaceHolderWhenTextEquals:
                                         convertToMoney(
+                                      alwaysShow: true,
                                       Provider.of<AllWallets>(context),
                                       0,
                                       currencyKey: Provider.of<AllWallets>(
@@ -885,18 +891,21 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                                   "total".tr() +
                                                   ": " +
                                                   convertToMoney(
+                                                    alwaysShow: true,
                                                     Provider.of<AllWallets>(
                                                         context),
                                                     selectedAmountConverted,
                                                   ) +
                                                   " + " +
                                                   convertToMoney(
+                                                    alwaysShow: true,
                                                     Provider.of<AllWallets>(
                                                         context),
                                                     objectiveAmount,
                                                   ) +
                                                   " = " +
                                                   convertToMoney(
+                                                    alwaysShow: true,
                                                     Provider.of<AllWallets>(
                                                         context),
                                                     objectiveAmount +
@@ -1173,6 +1182,7 @@ class _InstallmentObjectivePopupState extends State<InstallmentObjectivePopup> {
       subtitle: widget.objective.name +
           " (" +
           convertToMoney(
+              alwaysShow: true,
               Provider.of<AllWallets>(context),
               objectiveAmountToPrimaryCurrency(
                       Provider.of<AllWallets>(context), widget.objective) *
@@ -1206,6 +1216,7 @@ class _InstallmentObjectivePopupState extends State<InstallmentObjectivePopup> {
                                     .toStringAsFixed(3));
                     String displayAmountPerInstallmentPaymentDisplay =
                         convertToMoney(
+                      alwaysShow: true,
                       Provider.of<AllWallets>(context),
                       amountPerInstallmentPaymentDisplay == double.infinity
                           ? 0

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/pages/budgetPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/detectedPayments.dart';
@@ -75,6 +76,17 @@ Future<bool> runNotificationPayLoads(context) async {
       context,
       UpcomingOverdueTransactions(overdueTransactions: null),
     );
+    return true;
+  } else if (notificationPayload?.split("?")[0] == "openBudget") {
+    String? budgetPk =
+        Uri.parse(notificationPayload ?? "").queryParameters["budgetPk"];
+    notificationPayload = "";
+    if (budgetPk == null) return false;
+    // It can have been deleted since
+    bool exists = (await database.getAllBudgets())
+        .any((budget) => budget.budgetPk == budgetPk);
+    if (exists == false) return false;
+    pushRoute(context, BudgetPage(budgetPk: budgetPk));
     return true;
   } else if (notificationPayload?.split("?")[0] == "openTransaction") {
     Uri notificationPayloadUri = Uri.parse(notificationPayload ?? "");

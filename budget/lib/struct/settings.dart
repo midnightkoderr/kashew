@@ -10,6 +10,7 @@ import 'package:budget/widgets/transactionEntry/transactionEntry.dart';
 import 'package:budget/widgets/watchAllWallets.dart';
 import 'package:drift/isolate.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:budget/struct/hideAmounts.dart';
 import 'package:budget/struct/chineseLocale.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/defaultPreferences.dart';
@@ -165,6 +166,10 @@ Future<bool> updateSettings(
   appStateSettings[setting] = value;
   await sharedPreferences.setString(
       'userSettings', json.encode(appStateSettings));
+
+  if (setting == "requireAuth" || setting == "hideAmounts") {
+    syncHideInRecents();
+  }
 
   if (updateGlobalState == true) {
     // Only refresh global state if the value is different

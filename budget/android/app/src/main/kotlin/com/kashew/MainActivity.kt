@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BinaryMessenger
@@ -19,6 +20,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val notificationChannel = "com.kashew/notification_listener"
     private val appIconChannel = "com.kashew/app_icon"
     private val autoBackupChannel = "com.kashew/auto_backup"
+    private val privacyChannel = "com.kashew/privacy"
     private val requestBackupFolder = 4712
     private var pendingFolderResult: MethodChannel.Result? = null
     // Launcher aliases declared in AndroidManifest.xml, keyed by the name used in Dart
@@ -72,6 +74,7 @@ class MainActivity : FlutterFragmentActivity() {
             "lastUnchangedMillis" to prefs.getLong("lastUnchangedMillis", 0L),
             "nextBackupMillis" to AutoBackup.nextBackupMillis(this),
             "encrypted" to AutoBackup.isEncrypted(this),
+            "receiptStorage" to ReceiptBackup.storage(this),
             "batteryRestricted" to !(getSystemService(POWER_SERVICE) as PowerManager)
                 .isIgnoringBatteryOptimizations(packageName),
         )
@@ -104,6 +107,18 @@ class MainActivity : FlutterFragmentActivity() {
             } catch (e: Exception) {
                 Log.e("KashewAutoBackup", "No battery settings on this phone", e)
             }
+        }
+    }
+
+    /** Shows a blank card instead of the app's content in the list of recent apps */
+    private fun setHideInRecents(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide) {
+            // The only way before Android 13. It also blocks screenshots
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 
@@ -231,11 +246,44 @@ class MainActivity : FlutterFragmentActivity() {
                         applicationContext, File(call.argument<String>("path")!!), call.argument<String>("password"),
                     ).path
                 }
+                "setReceiptStorage" -> {
+                    ReceiptBackup.setStorage(this, call.argument<String>("storage")!!)
+                    result.success(autoBackupStatus())
+                }
+                "syncReceipts" -> inBackground(result) {
+                    ReceiptBackup.sync(applicationContext)
+                    null
+                }
+                "listReceipts" -> inBackground(result) {
+                    ReceiptBackup.list(applicationContext, call.argument<String>("transactionPk")!!)
+                }
+                "openReceipt" -> inBackground(result) {
+                    ReceiptBackup.open(applicationContext, call.argument<String>("name")!!)
+                }
+                "restoreReceipts" -> inBackground(result) {
+                    ReceiptBackup.restore(
+                        applicationContext, call.argument<List<String>>("transactionPks").orEmpty().toSet(),
+                        call.argument<String>("password"),
+                    )
+                }
                 "backupNow" -> {
                     Thread {
                         val ok = AutoBackup.runBackup(applicationContext, force = true)
                         runOnUiThread { result.success(ok) }
                     }.start()
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            privacyChannel,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setHideInRecents" -> {
+                    setHideInRecents(call.argument<Boolean>("hide") ?: false)
+                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

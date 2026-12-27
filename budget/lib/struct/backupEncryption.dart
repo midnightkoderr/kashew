@@ -44,17 +44,22 @@ Future<String?> decryptBackupIfNeeded(BuildContext context, String path) async {
       if (e.code != "wrong_password") rethrow;
       wrongPassword = password != null;
     }
-    password = await _openPasswordSheet(
+    password =
+        await askForBackupPassword(context, wrongPassword: wrongPassword);
+    if (password == null) return null;
+  }
+}
+
+// Both return null if the user closed the popup
+Future<String?> askForBackupPassword(BuildContext context,
+        {required bool wrongPassword}) =>
+    _openPasswordSheet(
       context,
       title: "enter-backup-password".tr(),
       subtitle: wrongPassword ? "wrong-backup-password".tr() : null,
       confirm: false,
     );
-    if (password == null) return null;
-  }
-}
 
-// Returns null if the user closed the popup
 Future<String?> askForNewBackupPassword(BuildContext context) =>
     _openPasswordSheet(
       context,

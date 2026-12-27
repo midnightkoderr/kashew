@@ -1,8 +1,10 @@
 import 'package:budget/functions.dart';
 import 'package:budget/struct/backupEncryption.dart';
+import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openSnackbar.dart';
+import 'package:budget/widgets/receiptPhotos.dart';
 import 'package:budget/widgets/settingsContainers.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +105,9 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
   }
 
   Future<bool> pickFolder() async {
+    // A folder that is gone must not stop the user from choosing another one.
+    // Photos that are still in it stay there
+    if (photosOnlyInFolder) await bringPhotosIntoApp();
     try {
       final result = await _autoBackupChannel
           .invokeMapMethod<String, dynamic>('pickFolder');
@@ -112,6 +117,8 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
     } catch (e) {
       print("Could not pick the backup folder: " + e.toString());
       return false;
+    } finally {
+      syncReceiptsOrWarn();
     }
   }
 
@@ -139,6 +146,76 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
     ));
   }
 
+  Future<void> restorePhotos() async {
+    if (backingUp) return;
+    backingUp = true;
+    try {
+      final result = await restoreReceipts(context);
+      if (result.restored > 0 || result.locked == 0) {
+        openSnackbar(SnackbarMessage(
+          title: "receipt-photos-restored"
+              .tr(namedArgs: {"count": result.restored.toString()}),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.receipt_long_outlined
+              : Icons.receipt_long_rounded,
+        ));
+      }
+    } catch (e) {
+      print("Could not restore the receipt photos: " + e.toString());
+      showPhotosNotRestored();
+    } finally {
+      backingUp = false;
+    }
+  }
+
+  void showPhotosNotRestored() {
+    openSnackbar(SnackbarMessage(
+      title: "receipt-photos-restore-failed".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.warning_outlined
+          : Icons.warning_rounded,
+    ));
+  }
+
+  bool get photosOnlyInFolder =>
+      status?["receiptStorage"] == "folder" && status?["folder"] != null;
+
+  // Before something changes that the photos in the folder depend on, all of
+  // them are brought into the app. The next sync puts them where they belong.
+  // False when some could not be opened, then nothing may be changed
+  Future<bool> bringPhotosIntoApp() async {
+    try {
+      if ((await restoreReceipts(context)).locked == 0) return true;
+    } catch (e) {
+      print("Could not bring the photos into the app: " + e.toString());
+    }
+    showPhotosNotRestored();
+    return false;
+  }
+
+  Future<void> changeReceiptStorage(String storage) async {
+    bool changed = false;
+    if (storage == "app" || status?["folder"] != null || await pickFolder()) {
+      // Also when the folder becomes the only place: it can have photos from
+      // before, made with another password
+      bool needsAllPhotos = photosOnlyInFolder || storage == "folder";
+      if (needsAllPhotos == false || await bringPhotosIntoApp()) {
+        try {
+          final newStatus = await _autoBackupChannel
+              .invokeMapMethod<String, dynamic>(
+                  'setReceiptStorage', {"storage": storage});
+          if (mounted) setState(() => status = newStatus);
+          changed = true;
+        } catch (e) {
+          print("Could not change where photos are kept: " + e.toString());
+        }
+      }
+    }
+    // Shows the old choice again
+    if (changed == false && mounted) setState(() => switchReset++);
+    await syncReceiptsOrWarn();
+  }
+
   String formatMillis(int? millis) {
     if (millis == null || millis <= 0) return "never".tr().capitalizeFirst;
     return intl.DateFormat.yMMMd()
@@ -155,6 +232,10 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
         return;
       }
     }
+    if (photosOnlyInFolder && await bringPhotosIntoApp() == false) {
+      if (mounted) setState(() => switchReset++);
+      return;
+    }
     try {
       final newStatus = await _autoBackupChannel
           .invokeMapMethod<String, dynamic>('setPassword', {"password": password});
@@ -166,7 +247,11 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
       return;
     }
     // So there is a backup with the new setting right away
-    if (status?["enabled"] == true && status?["folder"] != null) await backupNow();
+    if (status?["enabled"] == true && status?["folder"] != null) {
+      await backupNow();
+    } else {
+      await syncReceiptsOrWarn();
+    }
   }
 
   @override
@@ -174,6 +259,10 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
     if (!_autoBackupSupported || status == null) return const SizedBox.shrink();
     final bool enabled = status!["enabled"] == true;
     final String? folder = status!["folder"] as String?;
+    // Without a folder, the app is the only place there is
+    final String receiptStorage = folder == null
+        ? "app"
+        : (status!["receiptStorage"] as String?) ?? "both";
     final int days = (status!["intervalDays"] as int?) ?? 1;
     final bool lastFailed = status!["lastResult"] != null &&
         status!["lastResult"] != "ok" &&
@@ -232,7 +321,9 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           SettingsContainer(
             title: "back-up-now".tr(),
             description: lastFailed
-                ? "backup-failed".tr()
+                ? (status!["lastResult"] == "receipts"
+                    ? "receipt-photos-backup-failed".tr()
+                    : "backup-failed".tr())
                 : "last-backup".tr() +
                     ": " +
                     formatMillis(status!["lastBackupMillis"] as int?) +
@@ -258,6 +349,15 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
                     ))
                 : backupNow,
           ),
+          if (folder != null && photosOnlyInFolder == false)
+            SettingsContainer(
+              title: "restore-receipt-photos".tr(),
+              description: "restore-receipt-photos-description".tr(),
+              icon: appStateSettings["outlinedIcons"]
+                  ? Icons.receipt_long_outlined
+                  : Icons.receipt_long_rounded,
+              onTap: restorePhotos,
+            ),
           if (enabled && status!["batteryRestricted"] == true)
             SettingsContainer(
               title: "allow-background".tr(),
@@ -270,6 +370,20 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
               },
             ),
         ],
+        SettingsContainerDropdown(
+          key: ValueKey(
+              "receipt-storage-" + receiptStorage + switchReset.toString()),
+          title: "receipt-photos".tr(),
+          description: ("receipt-storage-" + receiptStorage + "-description")
+              .tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.receipt_outlined
+              : Icons.receipt_rounded,
+          initial: receiptStorage,
+          items: const ["app", "folder", "both"],
+          getLabel: (item) => ("receipt-storage-" + item.toString()).tr(),
+          onChanged: (value) => changeReceiptStorage(value),
+        ),
         SettingsContainerSwitch(
           key: ValueKey("backup-password-switch-" + switchReset.toString()),
           title: "backup-password".tr(),

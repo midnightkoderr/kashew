@@ -1,5 +1,6 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/struct/backupEncryption.dart';
+import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/exportCSV.dart';
 import 'package:budget/widgets/openPopup.dart';
@@ -63,6 +64,8 @@ class ExportDB extends StatelessWidget {
           await exportDB(boxContext: boxContext);
         },
         title: "export-data-file".tr(),
+        description:
+            receiptsSupported ? "export-without-receipt-photos".tr() : null,
         icon: appStateSettings["outlinedIcons"]
             ? Icons.upload_outlined
             : Icons.upload_rounded,

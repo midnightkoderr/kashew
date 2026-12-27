@@ -126,7 +126,7 @@ object AutoBackup {
      * backups run while nobody is there to type the password. It protects the files in the backup folder,
      * not the phone: the app's own database is right next to it.
      */
-    private fun encryptionKey(context: Context): BackupCrypto.Key? {
+    fun encryptionKey(context: Context): BackupCrypto.Key? {
         val prefs = prefs(context)
         val key = prefs.getString("encryptionKey", null) ?: return null
         val salt = prefs.getString("encryptionSalt", null) ?: return null
@@ -177,6 +177,19 @@ object AutoBackup {
      */
     @Synchronized
     fun runBackup(context: Context, force: Boolean = false): Boolean {
+        if (!backUpData(context, force)) return false
+        return try {
+            ReceiptBackup.sync(context)
+            true
+        } catch (e: Exception) {
+            // The data itself is safe. The photos are tried again with the next backup
+            Log.e(TAG, "Could not back up the receipt photos", e)
+            saveResult(prefs(context), false, "receipts")
+            false
+        }
+    }
+
+    private fun backUpData(context: Context, force: Boolean): Boolean {
         val prefs = prefs(context)
         val copy = File(context.cacheDir, "auto-backup.sqlite")
         var target: Uri? = null
@@ -259,23 +272,27 @@ object AutoBackup {
     }
 
     /** The backup files in the folder: display name to document id */
-    private fun listBackups(context: Context, tree: Uri): List<Pair<String, String>> {
-        val resolver = context.contentResolver
-        val treeId = DocumentsContract.getTreeDocumentId(tree)
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId)
-        val backups = ArrayList<Pair<String, String>>() // display name to document id
-        resolver.query(
-            children,
+    private fun listBackups(context: Context, tree: Uri): List<Pair<String, String>> =
+        children(context, tree, DocumentsContract.getTreeDocumentId(tree)).filter { (name, _) ->
+            name.startsWith(FILE_PREFIX) && (name.endsWith(FILE_SUFFIX) || name.endsWith(ENCRYPTED_SUFFIX))
+        }
+
+    /** Everything in a folder of [tree]: display name to document id. Throws when the folder can't be read */
+    fun children(context: Context, tree: Uri, folderId: String): List<Pair<String, String>> {
+        val found = ArrayList<Pair<String, String>>()
+        val cursor = context.contentResolver.query(
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, folderId),
             arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
             null, null, null,
-        )?.use { cursor ->
-            while (cursor.moveToNext()) {
-                val id = cursor.getString(0) ?: continue
-                val name = cursor.getString(1) ?: continue
-                if (name.startsWith(FILE_PREFIX) && (name.endsWith(FILE_SUFFIX) || name.endsWith(ENCRYPTED_SUFFIX))) backups.add(name to id)
+        ) ?: throw IllegalStateException("The backup folder can't be read")
+        cursor.use {
+            while (it.moveToNext()) {
+                val id = it.getString(0) ?: continue
+                val name = it.getString(1) ?: continue
+                found.add(name to id)
             }
         }
-        return backups
+        return found
     }
 }
 

@@ -632,17 +632,20 @@ class _AddWalletPageState extends State<AddWalletPage> {
                     Flexible(
                       child: TappableTextEntry(
                         title: convertToMoney(
+                          alwaysShow: true,
                           Provider.of<AllWallets>(context),
                           currencyKey: selectedCurrency,
                           initialBalance,
                           decimals: selectedDecimals,
                         ),
                         placeholder: convertToMoney(
+                          alwaysShow: true,
                           Provider.of<AllWallets>(context),
                           currencyKey: selectedCurrency,
                           initialBalance,
                         ),
                         showPlaceHolderWhenTextEquals: convertToMoney(
+                          alwaysShow: true,
                           Provider.of<AllWallets>(context),
                           currencyKey: selectedCurrency,
                           0,
@@ -810,6 +813,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                     maxLines: 1,
                     minFontSize: 16,
                     text: convertToMoney(
+                      alwaysShow: true,
                       Provider.of<AllWallets>(context),
                       totalWalletAmount,
                       currencyKey: widget.wallet.currency,
@@ -836,6 +840,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                       maxLines: 1,
                       minFontSize: 16,
                       text: convertToMoney(
+                        alwaysShow: true,
                         Provider.of<AllWallets>(context),
                         enteredAmount,
                         currencyKey: widget.wallet.currency,
@@ -934,6 +939,7 @@ Future<bool> correctWalletBalance(
   String transferString = wallet.name +
       ": " +
       convertToMoney(
+        alwaysShow: true,
         Provider.of<AllWallets>(context, listen: false),
         newAmount,
         currencyKey: wallet.currency,
@@ -1537,6 +1543,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
                           maxLines: 1,
                           minFontSize: 16,
                           text: convertToMoney(
+                            alwaysShow: true,
                             Provider.of<AllWallets>(context),
                             enteredAmount
                                 .abs(), //We flip the arrow instead of showing negative
