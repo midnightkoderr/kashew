@@ -26,6 +26,10 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.7.1
+    You can now remove the star from an account on the Accounts page: with no starred account, new transactions ask which account to use
+    Fixed Chinese text and untranslated labels showing up in other languages
+
     < 2.7.0
     Savings goals with an end date now show how much to put aside each month, and can set up a monthly transfer that counts toward the goal, for example to pay a yearly deposit in one go
     Importing a CSV now skips transactions that are already saved, so importing the same file twice doesn't add them again
