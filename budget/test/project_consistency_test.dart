@@ -144,7 +144,7 @@ void main() {
         'onboarding-title-3',
       ]) {
         final text = (strings[key] ?? '').toString();
-        expect(text.replaceAll('{app}', ''), isNot(contains('{')),
+        expect(text.replaceAll('{app}', ''), isNot(matches(RegExp(r'[{}]'))),
             reason: '"$key" in ${file.path} must use {app}');
       }
     }
