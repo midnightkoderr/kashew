@@ -26,6 +26,11 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.10.0
+    Fixed nightly backups being skipped: a backup made during the day no longer cancels the one at 2 AM, and Android can't delay it as easily
+    The backup settings show when the next backup runs, and warn when battery saving can stop it
+    New Backup Password: encrypt automatic backups and exported data files. Without the password they can't be opened, so keep it safe
+
     < 2.9.0
     Kashew now finds payments in notifications from any bank or payment app, including amounts in ₹, Rs and INR, and fills in who was paid. Templates are optional
     New Detected Payments list: payments wait there until you add or dismiss them, so a missed notification is no longer lost
