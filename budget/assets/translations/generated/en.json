@@ -1271,5 +1271,7 @@
   "backup-from-newer-version": "This backup is from a newer version of Kashew. Update the app first. Your data has not been changed.",
   "undo-last-restore": "Undo Last Restore",
   "undo-last-restore-description": "Go back to the data from before the last restore",
-  "undo-last-restore-warning": "Your data goes back to how it was before the last restore. What you have now is kept as a copy, so you can undo this too."
+  "undo-last-restore-warning": "Your data goes back to how it was before the last restore. What you have now is kept as a copy, so you can undo this too.",
+  "csv-date-order-question": "Which date is {date}?",
+  "csv-date-order-description": "The dates in this file can be read in two ways. Your choice is used for the whole file."
 }
