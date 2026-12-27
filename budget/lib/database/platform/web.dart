@@ -55,6 +55,15 @@ Future overwriteDefaultDB(Uint8List dataStore) async {
   await sharedPreferences.setString("dateOfLastSyncedWithClient", "{}");
 }
 
+// Restoring replaces the stored data directly on web, see overwriteDefaultDB
+Future<void> stageRestore(String sourcePath) => throw UnimplementedError();
+
+Future<bool> hasPreviousDatabase() async => false;
+
+Future<void> stageUndoRestore() => throw UnimplementedError();
+
+Future<void> applyPendingRestore() async {}
+
 // Similar to DriftWebStorage.volatile, except we can load an initial db
 // https://github.com/simolus3/drift/discussions/1082
 class InMemoryWebStorage implements DriftWebStorage {

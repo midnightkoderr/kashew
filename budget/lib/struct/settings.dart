@@ -26,7 +26,6 @@ import 'package:budget/pages/activityPage.dart';
 
 Map<String, dynamic> appStateSettings = {};
 bool isDatabaseCorrupted = false;
-String databaseCorruptedError = "";
 bool isDatabaseImportedOnThisSession = false;
 PackageInfo? packageInfoGlobal;
 
@@ -40,7 +39,6 @@ Future<bool> initializeSettings() async {
       print("Settings were loaded from backup, trying to restore");
       String storedSettings = (await database.getSettings()).settingsJSON;
       await sharedPreferences.setString('userSettings', storedSettings);
-      print(storedSettings);
       userSettings = json.decode(storedSettings);
       //we need to load any defaults to migrate if on an older version backup restores
       //Set to defaults if a new setting is added, but no entry saved
@@ -58,20 +56,14 @@ Future<bool> initializeSettings() async {
       print("Settings were restored");
     } catch (e) {
       print("Error restoring imported settings " + e.toString());
-      if (e is DriftRemoteException) {
-        if (e.remoteCause
-            .toString()
-            .toLowerCase()
-            .contains("file is not a database")) {
-          isDatabaseCorrupted = true;
-          databaseCorruptedError = e.toString();
-        }
-      } else if (e
+      // Otherwise every start would count as a restore
+      userSettings["databaseJustImported"] = false;
+      String error = (e is DriftRemoteException ? e.remoteCause : e)
           .toString()
-          .toLowerCase()
-          .contains("file is not a database")) {
+          .toLowerCase();
+      if (error.contains("file is not a database") ||
+          error.contains("malformed")) {
         isDatabaseCorrupted = true;
-        databaseCorruptedError = e.toString();
       }
     }
   }

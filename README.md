@@ -24,7 +24,7 @@ Download the latest APK from the [Releases](../../releases) page: The APK is bui
 
 ## Privacy
 
-Kashew has no internet permission, so it can't send your data anywhere or download anything. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). Because nothing is online, exchange rates are not refreshed automatically.
+Kashew has no internet permission, so it can't send your data anywhere or download anything. It also opts out of Android's own backup, which would copy the data to your Google account. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). Because nothing is online, exchange rates are not refreshed automatically.
 
 ## Attribution
 
@@ -67,6 +67,8 @@ Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
 - **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup.
 - **When:** at 2 AM local time. Daily means the next 2 AM at least a day after the last backup, and weekly means about a week after. The first backup runs about a minute after you turn it on or pick a folder.
+- **Checked first:** every backup is copied and checked before it is saved to the folder. A failed backup never replaces a good one.
+- **Restoring:** the file you pick is checked, and a wrong or damaged file changes nothing. The data you had before is kept, so "Undo Last Restore" in Settings brings it back.
 - **Missed backups:** Kashew runs an overdue backup the next time you open the app or the phone restarts, then goes back to 2 AM.
 - **Reliability:** each backup sets up the next one as a single alarm that is allowed to run while the phone is idle, so battery saving doesn't hold it back for hours. Some phones (Xiaomi, Oppo and similar) still stop apps they consider battery-hungry. If backups have gaps, exempt Kashew from battery optimization.
 - **Backup now:** a button in the same settings makes a backup straight away. The settings also show the folder and the time of the last backup.

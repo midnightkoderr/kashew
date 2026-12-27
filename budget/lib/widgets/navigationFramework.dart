@@ -43,6 +43,7 @@ import 'package:budget/widgets/navigationSidebar.dart';
 import 'package:budget/widgets/notificationsSettings.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openContainerNavigation.dart';
+import 'package:budget/widgets/importDB.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
 import 'package:budget/widgets/outlinedButtonStacked.dart';
@@ -375,9 +376,10 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
           Theme.of(context).extension<AppColors>(),
           Theme.of(context).brightness));
 
-      // Remove database corruption check since it's not implemented
-      bool isDatabaseCorruptedPopupShown = false;
-      if (isDatabaseCorruptedPopupShown) return;
+      if (isDatabaseCorrupted) {
+        openDatabaseCorruptedPopup(context);
+        return;
+      }
 
       await initializeNotificationsPlatform();
 

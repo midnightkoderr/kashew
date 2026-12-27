@@ -3319,7 +3319,7 @@ class _SelectAddedBudgetState extends State<SelectAddedBudget> {
                   budget.budgetPk == initialBudgetPk ||
                   isBudgetHiddenWhenAdding(budget) == false)
               .toList();
-          if (budgets.length <= 0) return Container();
+          // Also shown without any budgets, so one can be added from here
           return HorizontalBreakAbove(
             enabled:
                 enableDoubleColumn(context) && widget.horizontalBreak == true,
