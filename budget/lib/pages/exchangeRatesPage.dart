@@ -2,15 +2,18 @@ import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
+import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/fadeIn.dart';
 import 'package:budget/widgets/framework/popupFramework.dart';
+import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/noResults.dart';
 import 'package:budget/widgets/framework/pageFramework.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/outlinedButtonStacked.dart';
 import 'package:budget/widgets/selectAmount.dart';
+import 'package:budget/widgets/statusBox.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/textWidgets.dart';
@@ -435,6 +438,51 @@ class _SetCustomCurrencyState extends State<SetCustomCurrency> {
           popRoute(context);
         },
       ),
+    );
+  }
+}
+
+// Asks for the rate of a currency that was just used for an account, when it
+// has none. Without a rate it would count 1 to 1
+Future<void> askForMissingExchangeRate(String? currency) async {
+  AllWallets allWallets = await database.watchAllWalletsIndexed().first;
+  if (getAccountCurrenciesWithoutRate(allWallets).contains(currency) == false)
+    return;
+  BuildContext? context = navigatorKey.currentContext;
+  if (context == null) return;
+  checkIfExchangeRateChangeBefore();
+  await openBottomSheet(context, SetCustomCurrency(currencyKey: currency!));
+  checkIfExchangeRateChangeAfter();
+}
+
+// Warns that totals are wrong because an account's currency has no rate
+class MissingExchangeRatesBox extends StatelessWidget {
+  const MissingExchangeRatesBox({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Set<String> currencies =
+        getAccountCurrenciesWithoutRate(Provider.of<AllWallets>(context));
+    if (currencies.isEmpty) return SizedBox.shrink();
+    return StatusBox(
+      title: "missing-exchange-rate".tr(),
+      description: "missing-exchange-rate-description".tr(namedArgs: {
+        "currency": currencies.map((currency) => currency.allCaps).join(", ")
+      }),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.currency_exchange_outlined
+          : Icons.currency_exchange_rounded,
+      color: Theme.of(context).colorScheme.error,
+      onTap: () async {
+        checkIfExchangeRateChangeBefore();
+        if (currencies.length == 1) {
+          await openBottomSheet(
+              context, SetCustomCurrency(currencyKey: currencies.first));
+        } else {
+          await pushRoute(context, ExchangeRates());
+        }
+        checkIfExchangeRateChangeAfter();
+      },
     );
   }
 }

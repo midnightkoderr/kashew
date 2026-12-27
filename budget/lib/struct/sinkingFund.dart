@@ -1,3 +1,5 @@
+import 'package:budget/struct/repeatDates.dart';
+
 // Sinking funds: save toward a goal with a due date by setting aside an equal
 // amount every month, then pay the whole amount on the due date. For example,
 // a PPF deposit made once on 2 April from money put aside each month.
@@ -42,26 +44,10 @@ class SinkingFundPlan {
     );
   }
 
-  // Counts the monthly dates from `first` that fall on or before the due day.
-  // Each date is the one before plus a month, the way the app creates the next
-  // repeating transaction, so the count matches the transfers it will create.
-  static int countMonthlyTransfers(DateTime first, DateTime dueDate) {
-    DateTime lastMoment = endOfDay(dueDate);
-    int count = 0;
-    DateTime current = first;
-    while (!current.isAfter(lastMoment) && count < 1200) {
-      count++;
-      current = DateTime(
-        current.year,
-        current.month + 1,
-        current.day,
-        current.hour,
-        current.minute,
-        current.second,
-      );
-    }
-    return count;
-  }
+  // Counts the monthly dates from `first` that fall on or before the due day,
+  // the same way the app creates the repeating transfers
+  static int countMonthlyTransfers(DateTime first, DateTime dueDate) =>
+      RepeatDates.count(first, dueDate, months: 1, limit: 1200) ?? 1200;
 
   static DateTime endOfDay(DateTime date) =>
       DateTime(date.year, date.month, date.day, 23, 59, 59);

@@ -20,6 +20,7 @@ import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/struct/commonDateFormats.dart';
+import 'package:budget/struct/csvDates.dart';
 import 'package:budget/struct/csvDuplicates.dart';
 import 'package:budget/widgets/viewAllTransactionsButton.dart';
 import 'package:drift/drift.dart' hide Column, Table;
@@ -425,6 +426,38 @@ class _ImportCSVState extends State<ImportCSV> {
     }
   }
 
+  // Returns null if the user closed the popup without choosing
+  Future<bool?> _askDayFirst(List<String> dates) async {
+    String example = CsvDates.firstUnclear(dates) ?? dates.first;
+    String read(bool dayFirst) {
+      DateTime? date = CsvDates.parse(example,
+          dayFirst: dayFirst, formats: getCommonDateFormats());
+      return date == null
+          ? example
+          : getWordedDateShort(date,
+              includeYear: true, showTodayTomorrow: false);
+    }
+
+    dynamic result = await openPopup(
+      context,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.calendar_month_outlined
+          : Icons.calendar_month_rounded,
+      title: "csv-date-order-question"
+          .tr(namedArgs: {"date": example.trim()}),
+      description: "csv-date-order-description".tr(),
+      onCancel: () {
+        popRoute(context, false);
+      },
+      onCancelLabel: read(false),
+      onSubmit: () {
+        popRoute(context, true);
+      },
+      onSubmitLabel: read(true),
+    );
+    return result is bool ? result : null;
+  }
+
   Future<void> _importEntries(Map<String, Map<String, dynamic>> assignedColumns,
       String dateFormat, List<List<String>> fileContents,
       {bool noPop = false}) async {
@@ -457,6 +490,17 @@ class _ImportCSVState extends State<ImportCSV> {
         : appStateSettings["selectedWalletPk"];
     if (defaultWalletPk == null) return;
 
+    bool? dayFirst = true;
+    if (dateFormat == "") {
+      int dateIndex = assignedColumns["date"]!["setHeaderIndex"];
+      List<String> dates = fileContents
+          .skip(firstEntryIndex)
+          .map((row) => row[dateIndex])
+          .toList();
+      dayFirst = CsvDates.isDayFirst(dates) ?? await _askDayFirst(dates);
+      if (dayFirst == null) return;
+    }
+
     if (noPop == false) popRoute(context);
     // Open the progress bar
     // This Widget opened will actually do the importing
@@ -465,6 +509,7 @@ class _ImportCSVState extends State<ImportCSV> {
       title: "importing-loading".tr(),
       child: ImportingEntriesPopup(
         dateFormat: dateFormat,
+        dayFirst: dayFirst,
         assignedColumns: assignedColumns,
         fileContents: fileContents,
         defaultWalletPk: defaultWalletPk,
@@ -757,6 +802,7 @@ class ImportingEntriesPopup extends StatefulWidget {
   const ImportingEntriesPopup({
     required this.assignedColumns,
     required this.dateFormat,
+    required this.dayFirst,
     required this.fileContents,
     required this.defaultWalletPk,
     required this.next,
@@ -765,6 +811,8 @@ class ImportingEntriesPopup extends StatefulWidget {
 
   final Map<String, Map<String, dynamic>> assignedColumns;
   final String dateFormat;
+  // The order of dates such as 05/06/2026
+  final bool dayFirst;
   final List<List<String>> fileContents;
   // Used for rows without an account
   final String defaultWalletPk;
@@ -957,19 +1005,17 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
           .toString()
           .replaceAll("  ", " ")
           .trim();
-      DateTime? result;
       if (dateFormat == "") {
-        // Try common date formats
-        for (String commonFormat in getCommonDateFormats()) {
-          result = tryDateFormatting(context, commonFormat, stringToParse);
-          if (result != null) break;
-        }
+        DateTime? result = CsvDates.parse(
+          stringToParse,
+          dayFirst: widget.dayFirst,
+          formats: getCommonDateFormats(),
+          locale: context.locale.toString(),
+        );
         if (result == null) {
           throw "Failed to parse date and time! Please use the custom 'Date Format' that matches your data. \n\n  Details: " +
               e.toString();
         } else {
-          print("Successfully parsed data with a common date format: " +
-              result.toString());
           dateCreated = result;
         }
       } else {
@@ -1220,21 +1266,6 @@ int? _findListIndexWithMultipleNonEmptyStrings(List<List<String>> lists,
     }
   }
   return null;
-}
-
-DateTime? tryDateFormatting(
-    BuildContext context, String dateFormat, String stringToParse) {
-  DateFormat format =
-      DateFormat(dateFormat.toString(), context.locale.toString());
-  DateTime? dateCreated;
-  try {
-    dateCreated = format.parse(stringToParse.trim());
-    if (dateCreated.year < 1500) throw ("Invalid year, try another format");
-  } catch (e) {
-    dateCreated = null;
-    print("Failed to parse date and time!" + e.toString());
-  }
-  return dateCreated;
 }
 
 DateTime tryToParseCustomDateFormat(

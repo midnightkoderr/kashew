@@ -26,6 +26,28 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.9.0
+    Kashew now finds payments in notifications from any bank or payment app, including amounts in ₹, Rs and INR, and fills in who was paid. Templates are optional
+    New Detected Payments list: payments wait there until you add or dismiss them, so a missed notification is no longer lost
+    The same payment reported by several apps is only shown once
+    The download is much smaller
+
+    < 2.8.4
+    Hindi is complete again: newer texts were shown in English
+    A completed budget also says so on its own page
+    Duplicating a transaction no longer makes a copy when saving it failed
+    Amounts and payment details are no longer written to the phone's system log
+
+    < 2.8.3
+    Kashew warns when an account's currency has no exchange rate, instead of silently counting it 1 to 1, and asks for the rate when you add such an account
+    Deleting or merging an account no longer leaves goals, budgets, spending goals and notification templates pointing to it: amounts are converted and keep their value
+
+    < 2.8.2
+    Payments that repeat on the 29th, 30th or 31st no longer move to the start of the next month: a shorter month uses its last day
+    A repeating payment on its end date is no longer skipped
+    Importing a CSV reads dates such as 25/12/2026 correctly, and asks when a date like 05/06/2026 can mean two things
+    Importing a CSV understands more ways of writing amounts, such as 1.234,56 and (500.00)
+
     < 2.8.1
     Restoring a backup is now safe: the file is checked first, a wrong or damaged file no longer replaces your data, and "Undo Last Restore" in Settings brings back what you had before
     Automatic backups are checked before they are saved, and an incomplete one no longer pushes out a good one

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:budget/database/tables.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:budget/pages/addEmailTemplate.dart';
-import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/pages/detectedPaymentsPage.dart';
 import 'package:budget/pages/editCategoriesPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
@@ -14,16 +14,13 @@ import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/openContainerNavigation.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
-import 'package:budget/widgets/notificationsSettings.dart';
 import 'package:budget/widgets/framework/pageFramework.dart';
 import 'package:budget/widgets/settingsContainers.dart';
-import 'package:budget/widgets/statusBox.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:budget/functions.dart';
 
 import 'addButton.dart';
@@ -367,23 +364,21 @@ class _AutoTransactionsPageEmailState extends State<AutoTransactionsPageEmail> {
           description: "notification-transactions-description".tr(),
           initialValue: appStateSettings["notificationScanning"],
         ),
+        DetectedPaymentsSetting(),
+        SettingsHeader(title: "templates".tr()),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+              bottom: 10, start: 20, end: 20),
+          child: TextFont(
+            text: "templates-description".tr(),
+            fontSize: 14,
+            maxLines: 10,
+          ),
+        ),
         StreamBuilder<List<ScannerTemplate>>(
           stream: database.watchAllScannerTemplates(),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              if (snapshot.data!.length <= 0) {
-                return Padding(
-                  padding: const EdgeInsetsDirectional.all(5),
-                  child: StatusBox(
-                    title: "notification-configuration-missing".tr(),
-                    description: "please-add-configuration".tr(),
-                    icon: appStateSettings["outlinedIcons"]
-                        ? Icons.warning_outlined
-                        : Icons.warning_rounded,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              }
               return Column(
                 children: [
                   for (ScannerTemplate scannerTemplate in snapshot.data!)

@@ -154,6 +154,7 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
               ),
             ),
           ),
+          SliverToBoxAdapter(child: MissingExchangeRatesBox()),
           // SliverToBoxAdapter(
           //   child: AnimatedExpanded(
           //     expand: hideIfSearching(searchValue, isFocused, context) == false,
@@ -477,7 +478,8 @@ void mergeWalletPopup(
           await database.convertToPrimaryWallet(selectedWalletResult);
         } else {
           await database.deleteWallet(
-              walletOriginal.walletPk, walletOriginal.order);
+              walletOriginal.walletPk, walletOriginal.order,
+              mergedIntoPk: selectedWalletResult.walletPk);
         }
 
         openSnackbar(

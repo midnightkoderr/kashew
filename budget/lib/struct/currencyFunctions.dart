@@ -1,3 +1,4 @@
+import 'package:budget/struct/missingRates.dart';
 import 'package:budget/struct/settings.dart';
 import 'dart:convert';
 import 'package:budget/database/tables.dart';
@@ -109,6 +110,17 @@ double getCurrencyExchangeRate(
     return 1;
   }
 }
+
+// The currencies of accounts that are counted 1 to 1 because they have no rate
+Set<String> getAccountCurrenciesWithoutRate(AllWallets allWallets) =>
+    getCurrenciesWithoutRate(
+      mainCurrency:
+          allWallets.indexedByPk[appStateSettings["selectedWalletPk"]]?.currency,
+      accountCurrencies: allWallets.list.map((wallet) => wallet.currency),
+      hasRate: (currency) =>
+          appStateSettings["customCurrencyAmounts"]?[currency] != null ||
+          appStateSettings["cachedCurrencyExchange"]?[currency] != null,
+    );
 
 // Pass `forDate` (a date in the period being shown) to include the carry-over from
 // earlier periods, when the budget has carry-over turned on. Pass the `context` too

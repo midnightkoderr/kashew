@@ -37,11 +37,11 @@ void main() {
     });
 
     test('follows the app when a month is too short for the day', () {
-      // Like repeating transactions: 31 Jan + 1 month is 3 Mar, then 3 Apr
+      // Like repeating transactions: 31 Jan, 28 Feb, 31 Mar
       expect(
         SinkingFundPlan.countMonthlyTransfers(
             DateTime(2027, 1, 31), DateTime(2027, 4, 2)),
-        2,
+        3,
       );
     });
   });

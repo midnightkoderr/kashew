@@ -4876,10 +4876,11 @@ class FinanceDatabase extends _$FinanceDatabase {
         .go();
   }
 
-  //delete wallet given key
-  // isMoved: the account lives on under another pk, so it keeps its star
+  // Delete an account and its transactions.
+  // mergedIntoPk: its transactions were moved to this account
+  // isMoved: the account lives on under the pk "0", so it keeps its star
   Future deleteWallet(String walletPk, int order,
-      {bool isMoved = false}) async {
+      {bool isMoved = false, String? mergedIntoPk}) async {
     TransactionWallet? newPrimaryCandidate;
 
     if (walletPk == "0") {
@@ -4897,16 +4898,96 @@ class FinanceDatabase extends _$FinanceDatabase {
       if (isMoved == false) await removeDefaultWallet();
       setPrimaryWallet("0");
     }
-    await database.deleteWalletsTransactions(walletPk);
-    await database.shiftWallets(-1, order);
-    await createDeleteLog(DeleteLogType.TransactionWallet, walletPk);
-    await (delete(wallets)..where((w) => w.walletPk.equals(walletPk))).go();
 
-    if (newPrimaryCandidate != null && walletPk == "0") {
-      await convertToPrimaryWallet(newPrimaryCandidate);
+    final TransactionWallet? newPrimary = newPrimaryCandidate;
+    // All or nothing, so an interruption can't leave half an account behind
+    await transaction(() async {
+      if (isMoved) {
+        await _replaceWalletReferences(walletPk, "0", mergedIntoPk: "0");
+      } else if (newPrimary != null) {
+        // This account gets the pk "0" below, in convertToPrimaryWallet
+        await _replaceWalletReferences("0", "0",
+            newCurrencyOfPk: newPrimary.walletPk);
+      } else {
+        await _replaceWalletReferences(walletPk, mergedIntoPk ?? "0",
+            mergedIntoPk: mergedIntoPk);
+      }
+
+      await deleteWalletsTransactions(walletPk);
+      await shiftWallets(-1, order);
+      await createDeleteLog(DeleteLogType.TransactionWallet, walletPk);
+      await (delete(wallets)..where((w) => w.walletPk.equals(walletPk))).go();
+
+      if (newPrimary != null) {
+        await convertToPrimaryWallet(newPrimary);
+      }
+    });
+  }
+
+  // Goals, budgets and category limits have an amount in the currency of an
+  // account. Before `walletPk` is removed, convert these to the currency of
+  // `newWalletPk` and point them there.
+  // mergedIntoPk: the account that replaces it in budget filters and
+  // notification templates. When null it is taken out of them.
+  // newCurrencyOfPk: the account with the new currency, if not `newWalletPk`
+  Future<void> _replaceWalletReferences(String walletPk, String newWalletPk,
+      {String? mergedIntoPk, String? newCurrencyOfPk}) async {
+    String? currency = (await getWalletInstanceOrNull(walletPk))?.currency;
+    String? newCurrency =
+        (await getWalletInstanceOrNull(newCurrencyOfPk ?? newWalletPk))
+            ?.currency;
+    double ratio =
+        currency == null || newCurrency == null || currency == newCurrency
+            ? 1
+            : (amountRatioFromToCurrency(currency, newCurrency) ?? 1);
+
+    for (Objective objective in await (select(objectives)
+          ..where((o) => o.walletFk.equals(walletPk)))
+        .get()) {
+      await update(objectives).replace(objective.copyWith(
+        walletFk: newWalletPk,
+        // -1 marks a loan without a total, it is not an amount
+        amount: objective.amount == -1 ? -1 : objective.amount * ratio,
+        dateTimeModified: Value(DateTime.now()),
+      ));
     }
 
-    return;
+    for (CategoryBudgetLimit limit in await (select(categoryBudgetLimits)
+          ..where((l) => l.walletFk.equals(walletPk)))
+        .get()) {
+      await update(categoryBudgetLimits).replace(limit.copyWith(
+        walletFk: newWalletPk,
+        amount: limit.amount * ratio,
+        dateTimeModified: Value(DateTime.now()),
+      ));
+    }
+
+    for (Budget budget in await select(budgets).get()) {
+      List<String>? walletFks = budget.walletFks;
+      if (walletFks != null && walletFks.contains(walletPk)) {
+        List<String> newWalletFks = {
+          for (String pk in walletFks)
+            if (pk != walletPk) pk else if (mergedIntoPk != null) mergedIntoPk
+        }.toList();
+        // An empty filter would mean all accounts, so a budget for only this
+        // account keeps it and stays empty
+        if (newWalletFks.isNotEmpty) walletFks = newWalletFks;
+      }
+      bool hasAmountInWallet = budget.walletFk == walletPk;
+      if (hasAmountInWallet == false && walletFks == budget.walletFks) continue;
+      await update(budgets).replace(budget.copyWith(
+        walletFk: hasAmountInWallet ? newWalletPk : budget.walletFk,
+        amount: hasAmountInWallet ? budget.amount * ratio : budget.amount,
+        walletFks: Value(walletFks),
+        dateTimeModified: Value(DateTime.now()),
+      ));
+    }
+
+    // "-1" asks for the account
+    await (update(scannerTemplates)..where((t) => t.walletFk.equals(walletPk)))
+        .write(ScannerTemplatesCompanion(
+            walletFk: Value(mergedIntoPk ?? "-1"),
+            dateTimeModified: Value(DateTime.now())));
   }
 
   Future convertToPrimaryWallet(TransactionWallet sourceWallet) async {
@@ -4918,15 +4999,21 @@ class FinanceDatabase extends _$FinanceDatabase {
       await removeDefaultWallet();
     }
 
-    // Update the primary wallet to match old, create an entirely new wallet copy under "0"
-    await database
-        .createOrUpdateWallet(sourceWallet.copyWith(walletPk: "0")); // "0"
-    // Force move transactions over from old to new "0"
-    await database.transferTransactionsOnly(sourceWallet.walletPk, "0");
-    // Delete the duplicate, the old
-    await database.deleteWallet(sourceWallet.walletPk, sourceWallet.order,
-        isMoved: true);
-    await database.fixOrderWallets();
+    await transaction(() async {
+      // Still there when it was merged into the source, and not deleted
+      if (await getWalletInstanceOrNull("0") != null) {
+        await _replaceWalletReferences("0", "0",
+            mergedIntoPk: "0", newCurrencyOfPk: sourceWallet.walletPk);
+      }
+      // Update the primary wallet to match old, create an entirely new wallet copy under "0"
+      await createOrUpdateWallet(sourceWallet.copyWith(walletPk: "0")); // "0"
+      // Force move transactions over from old to new "0"
+      await transferTransactionsOnly(sourceWallet.walletPk, "0");
+      // Delete the duplicate, the old
+      await deleteWallet(sourceWallet.walletPk, sourceWallet.order,
+          isMoved: true);
+      await fixOrderWallets();
+    });
   }
 
   Future<bool> moveWalletTransactions(
@@ -7193,6 +7280,13 @@ class FinanceDatabase extends _$FinanceDatabase {
           .watchSingle());
     }
     return totalDoubleStream(mergedStreams);
+  }
+
+  Future<List<Transaction>> getTransactionsFromPks(
+      List<String> transactionPks) {
+    return (select(transactions)
+          ..where((t) => t.transactionPk.isIn(transactionPks)))
+        .get();
   }
 
   Future<Transaction> getTransactionFromPk(String transactionPk) {

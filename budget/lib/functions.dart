@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:ui' as ui;
+import 'package:budget/struct/amountParser.dart';
 import 'package:budget/struct/budgetCompletion.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/main.dart';
@@ -1320,40 +1321,8 @@ Future<double?> readAmountFromClipboard({bool showSnackbar = true}) async {
   return amount;
 }
 
-double? getAmountFromString(String inputString) {
-  bool isNegative = false;
-  if (inputString.contains("-") ||
-      inputString.contains("—") ||
-      inputString.contains("−") ||
-      inputString.contains("–") ||
-      inputString.contains("‐") ||
-      inputString.contains("−") ||
-      inputString.contains("⁃") ||
-      inputString.contains("‑") ||
-      inputString.contains("‒") ||
-      inputString.contains("–") ||
-      inputString.contains("—") ||
-      inputString.contains("―")) {
-    isNegative = true;
-  }
-  if (getDecimalSeparator() == ",") {
-    inputString = inputString.replaceAll(",", ".");
-  } else {
-    inputString = inputString.replaceAll(",", "");
-  }
-  RegExp regex = RegExp(r'[0-9]+(?:\.[0-9]+)?');
-  String? match = regex.stringMatch(inputString);
-
-  if (match != null) {
-    double amount = double.tryParse(match) ?? 0.0;
-    amount = amount.abs();
-    if (isNegative) {
-      amount = amount * -1;
-    }
-    return amount;
-  }
-  return null;
-}
+double? getAmountFromString(String inputString) =>
+    parseAmountText(inputString, decimalSeparator: getDecimalSeparator());
 
 enum PlatformOS {
   isIOS,

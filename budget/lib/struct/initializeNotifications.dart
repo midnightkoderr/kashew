@@ -4,6 +4,7 @@ import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
+import 'package:budget/struct/detectedPayments.dart';
 import 'package:budget/struct/notificationsGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/upcomingTransactionsFunctions.dart';
@@ -11,7 +12,7 @@ import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/notificationsSettings.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 Future<String?> initializeNotifications() async {
@@ -64,7 +65,6 @@ runNotificationPayLoadsNoContext() {
 }
 
 Future<bool> runNotificationPayLoads(context) async {
-  print("Notification payload: " + notificationPayload.toString());
   if (kIsWeb) return false;
   if (notificationPayload == null) return false;
   
@@ -97,64 +97,7 @@ Future<bool> runNotificationPayLoads(context) async {
     try {
       Map<String, dynamic> payloadData = jsonDecode(notificationPayload!);
       if (payloadData["type"] == "addTransaction") {
-        double amount = double.parse(payloadData["amount"] ?? "0");
-        String? title = payloadData["title"];
-        String? templatePk = payloadData["templatePk"];
-        String? dateStr = payloadData["date"];
-        DateTime? selectedDate = dateStr != null ? DateTime.parse(dateStr) : null;
-        
-        // Get template info
-        ScannerTemplate? template;
-        if (templatePk != null) {
-          try {
-            template = await database.getScannerTemplateInstance(templatePk);
-          } catch (e) {
-            print("Error getting scanner template: " + e.toString());
-          }
-        }
-        
-        // Get wallet info
-        TransactionWallet? wallet;
-        if (template != null && template.walletFk != "-1") {
-          wallet = await database.getWalletInstanceOrNull(template.walletFk);
-        }
-        
-        // Get category info
-        TransactionCategory? category;
-        TransactionCategory? subCategory;
-        if (title != null) {
-          TransactionAssociatedTitleWithCategory? foundTitle = 
-              (await database.getSimilarAssociatedTitles(title: title, limit: 1)).firstOrNull;
-          category = foundTitle?.category;
-        }
-        
-        if (category == null && template != null) {
-          category = await database.getCategoryInstanceOrNull(template.defaultCategoryFk);
-          // When the default category is a subcategory, split into main category + subcategory
-          if (category != null && category.mainCategoryPk != null) {
-            TransactionCategory? mainCategory = await database
-                .getCategoryInstanceOrNull(category.mainCategoryPk!);
-            if (mainCategory != null) {
-              subCategory = category;
-              category = mainCategory;
-            }
-          }
-        }
-        
-        pushRoute(
-          context,
-          AddTransactionPage(
-            useCategorySelectedIncome: true,
-            routesToPopAfterDelete: RoutesToPopAfterDelete.None,
-            selectedAmount: amount,
-            selectedTitle: title,
-            selectedCategory: category,
-            selectedSubCategory: subCategory,
-            startInitialAddTransactionSequence: false,
-            selectedWallet: wallet,
-            selectedDate: selectedDate,
-          ),
-        );
+        openDetectedPayment(context, payloadData);
         return true;
       }
     } catch (e) {
@@ -180,4 +123,71 @@ Future<void> setUpcomingNotifications(context) async {
     }
   }
   return;
+}
+
+// Opens the add transaction page filled in with a payment found in a notification
+Future<void> openDetectedPayment(
+    BuildContext context, Map<String, dynamic> payloadData) async {
+  double amount = double.parse(payloadData["amount"] ?? "0");
+  bool? income = payloadData["income"];
+  String? title = payloadData["title"];
+  String? templatePk = payloadData["templatePk"];
+  String? dateStr = payloadData["date"];
+  DateTime? selectedDate = dateStr != null ? DateTime.parse(dateStr) : null;
+  
+  // Get template info
+  ScannerTemplate? template;
+  if (templatePk != null) {
+    try {
+      template = await database.getScannerTemplateInstance(templatePk);
+    } catch (e) {
+      print("Error getting scanner template: " + e.toString());
+    }
+  }
+  
+  // Get wallet info
+  TransactionWallet? wallet;
+  if (template != null && template.walletFk != "-1") {
+    wallet = await database.getWalletInstanceOrNull(template.walletFk);
+  }
+  
+  // Get category info
+  TransactionCategory? category;
+  TransactionCategory? subCategory;
+  if (title != null) {
+    TransactionAssociatedTitleWithCategory? foundTitle = 
+        (await database.getSimilarAssociatedTitles(title: title, limit: 1)).firstOrNull;
+    category = foundTitle?.category;
+  }
+  
+  if (category == null && template != null) {
+    category = await database.getCategoryInstanceOrNull(template.defaultCategoryFk);
+    // When the default category is a subcategory, split into main category + subcategory
+    if (category != null && category.mainCategoryPk != null) {
+      TransactionCategory? mainCategory = await database
+          .getCategoryInstanceOrNull(category.mainCategoryPk!);
+      if (mainCategory != null) {
+        subCategory = category;
+        category = mainCategory;
+      }
+    }
+  }
+  
+  await pushRoute(
+    context,
+    AddTransactionPage(
+      // The category decides when the message did not say
+      useCategorySelectedIncome: income == null,
+      selectedIncome: income,
+      onAdded: () => removeDetectedPayment(payloadData["id"]),
+      routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+      selectedAmount: amount,
+      selectedTitle: title,
+      selectedCategory: category,
+      selectedSubCategory: subCategory,
+      startInitialAddTransactionSequence: false,
+      selectedWallet: wallet,
+      selectedDate: selectedDate,
+    ),
+  );
 }

@@ -8,14 +8,11 @@ import 'package:budget/pages/addWalletPage.dart';
 import 'package:budget/pages/editAssociatedTitlesPage.dart';
 import 'package:budget/pages/editWalletsPage.dart';
 import 'package:budget/pages/settingsPage.dart';
-import 'package:budget/pages/sharedBudgetSettings.dart';
 import 'package:budget/pages/transactionsListPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/navBarIconsData.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/upcomingTransactionsFunctions.dart';
-import 'package:budget/widgets/accountAndBackup.dart';
-import 'package:budget/widgets/navigationFramework.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/categoryIcon.dart';
@@ -106,6 +103,7 @@ class AddTransactionPage extends StatefulWidget {
     this.transferBalancePopup = false,
     required this.routesToPopAfterDelete,
     this.templatePk,
+    this.onAdded,
   }) : super(key: key);
 
   //When a transaction is passed in, we are editing that transaction
@@ -126,6 +124,8 @@ class AddTransactionPage extends StatefulWidget {
   final bool startInitialAddTransactionSequence;
   final bool transferBalancePopup;
   final String? templatePk;
+  // Called once the transaction was saved
+  final VoidCallback? onAdded;
 
   @override
   _AddTransactionPageState createState() => _AddTransactionPageState();
@@ -602,8 +602,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (rowId != null) {
         final Transaction transactionJustAdded =
             await database.getTransactionFromRowId(rowId);
-        print("Transaction just added:");
-        print(transactionJustAdded);
 
         // Do the flash animation only if the date was changed
         if (transactionJustAdded.dateCreated !=
@@ -635,6 +633,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       // recentlyAddedTransactionID.value =
 
       // Removed premium popup counter
+      widget.onAdded?.call();
       return true;
     } catch (e) {
       if (e.toString() == "category-no-longer-exists") {
@@ -1755,13 +1754,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                       label: "duplicate".tr(),
                                       onTap: () async {
                                         bool result = await addTransaction();
-                                        if (result) popRoute(context);
+                                        // Not saved, so there is nothing to copy
+                                        if (result == false) return;
+                                        popRoute(context);
                                         duplicateTransaction(context,
                                             widget.transaction!.transactionPk);
                                       },
                                       onLongPress: () async {
                                         bool result = await addTransaction();
-                                        if (result) popRoute(context);
+                                        // Not saved, so there is nothing to copy
+                                        if (result == false) return;
+                                        popRoute(context);
                                         duplicateTransaction(context,
                                             widget.transaction!.transactionPk,
                                             useCurrentDate: true);

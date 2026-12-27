@@ -226,6 +226,15 @@ class MainActivity : FlutterFragmentActivity() {
                         ),
                     )
                 }
+                "getDetectedPayments" -> result.success(DetectedPayments.asJson(this))
+                "removeDetectedPayment" -> {
+                    call.argument<String>("id")?.let { DetectedPayments.remove(this, it) }
+                    result.success(null)
+                }
+                "clearDetectedPayments" -> {
+                    DetectedPayments.clear(this)
+                    result.success(null)
+                }
                 "openNotificationAccessSettings" -> {
                     openNotificationAccessSettings()
                     result.success(true)
