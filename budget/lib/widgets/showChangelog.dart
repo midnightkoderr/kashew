@@ -26,6 +26,10 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.8.3
+    Kashew warns when an account's currency has no exchange rate, instead of silently counting it 1 to 1, and asks for the rate when you add such an account
+    Deleting or merging an account no longer leaves goals, budgets, spending goals and notification templates pointing to it: amounts are converted and keep their value
+
     < 2.8.2
     Payments that repeat on the 29th, 30th or 31st no longer move to the start of the next month: a shorter month uses its last day
     A repeating payment on its end date is no longer skipped
