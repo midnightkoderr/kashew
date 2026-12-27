@@ -29,6 +29,7 @@ String getChangelogString() {
     < 2.8.1
     Restoring a backup is now safe: the file is checked first, a wrong or damaged file no longer replaces your data, and "Undo Last Restore" in Settings brings back what you had before
     Automatic backups are checked before they are saved, and an incomplete one no longer pushes out a good one
+    The budget row stays visible when adding a transaction without any active budgets, so you can add one with +
     Android no longer copies Kashew's data to your Google account. To move to a new phone, use Export and Import data file
 
     < 2.8.0
