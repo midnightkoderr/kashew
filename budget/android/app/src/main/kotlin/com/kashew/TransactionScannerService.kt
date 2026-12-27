@@ -19,7 +19,6 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import org.json.JSONObject
-import java.io.File
 import java.util.Locale
 
 /**
@@ -35,7 +34,6 @@ class TransactionScannerService : NotificationListenerService() {
         private const val CHANNEL_ID = "transaction_scan_channel"
         private const val KEEPALIVE_CHANNEL_ID = "listener_keepalive_channel"
         private const val KEEPALIVE_NOTIFICATION_ID = 911
-        private const val DB_NAME = "db.sqlite"
         private const val OWN_PACKAGE = "com.kashew"
         private const val PAYLOAD_EXTRA = "transaction_payload"
         private const val DEDUP_WINDOW_MS = 10 * 60 * 1000L
@@ -310,15 +308,14 @@ class TransactionScannerService : NotificationListenerService() {
     }
 
     private fun loadTemplates(context: Context): List<Template> {
-        val dbDir = context.getDir("flutter", Context.MODE_PRIVATE)
-        val dbFile = File(dbDir, DB_NAME)
+        val dbFile = AppDatabase.file(context)
         if (!dbFile.exists()) return emptyList()
 
         val list = ArrayList<Template>()
         var db: SQLiteDatabase? = null
         var cursor: Cursor? = null
         try {
-            db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+            db = AppDatabase.openReadOnly(dbFile)
             cursor = db.rawQuery(
                 "SELECT scanner_template_pk, contains, title_transaction_before, " +
                     "title_transaction_after, amount_transaction_before, amount_transaction_after, " +

@@ -23,7 +23,6 @@ import java.util.Locale
 object AutoBackup {
     private const val TAG = "KashewAutoBackup"
     private const val PREFS = "kashew_auto_backup"
-    private const val DB_NAME = "db.sqlite"
     private const val FILE_PREFIX = "kashew-backup-"
     private const val FILE_SUFFIX = ".sql"
     private const val KEEP = 3
@@ -112,30 +111,51 @@ object AutoBackup {
     @Synchronized
     fun runBackup(context: Context): Boolean {
         val prefs = prefs(context)
+        val copy = File(context.cacheDir, "auto-backup.sqlite")
+        var target: Uri? = null
         try {
             val tree = treeUri(context) ?: throw IllegalStateException("No backup folder selected")
             if (!hasWritePermission(context, tree)) throw IllegalStateException("No access to the backup folder")
-            val dbFile = File(context.getDir("flutter", Context.MODE_PRIVATE), DB_NAME)
+            val dbFile = AppDatabase.file(context)
             if (!dbFile.exists()) throw IllegalStateException("No database to back up yet")
+            // Only a checked copy goes to the folder, so a bad one never replaces a good backup
+            AppDatabase.copyTo(dbFile, copy)
 
             val resolver = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
             val name = "$FILE_PREFIX$stamp$FILE_SUFFIX"
-            val target = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
+            val created = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
                 ?: throw IllegalStateException("Could not create the backup file")
-            val out = resolver.openOutputStream(target, "w")
+            target = created
+            val out = resolver.openOutputStream(created, "w")
                 ?: throw IllegalStateException("Could not write the backup file")
-            out.use { stream -> dbFile.inputStream().use { input -> input.copyTo(stream) } }
-
-            trimOldBackups(context, tree)
+            out.use { stream -> copy.inputStream().use { input -> input.copyTo(stream) } }
+            target = null // complete, so keep it
         } catch (e: Exception) {
             Log.e(TAG, "Backup failed", e)
+            target?.let { deleteIncomplete(context, it) }
             saveResult(prefs, false, e.message ?: "error")
             return false
+        } finally {
+            copy.delete()
+        }
+        try {
+            treeUri(context)?.let { trimOldBackups(context, it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not remove old backups", e)
         }
         saveResult(prefs, true, "ok")
         return true
+    }
+
+    /** A half-written file would count as one of the backups to keep */
+    private fun deleteIncomplete(context: Context, target: Uri) {
+        try {
+            DocumentsContract.deleteDocument(context.contentResolver, target)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not delete the incomplete backup", e)
+        }
     }
 
     private fun saveResult(prefs: android.content.SharedPreferences, ok: Boolean, result: String) {

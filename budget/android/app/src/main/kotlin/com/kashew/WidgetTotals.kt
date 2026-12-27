@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import org.json.JSONObject
-import java.io.File
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -26,7 +25,6 @@ import kotlin.math.floor
  */
 object WidgetTotals {
     private const val TAG = "KashewWidgetTotals"
-    private const val DB_NAME = "db.sqlite"
 
     // Matches TransactionSpecialType in tables.dart (stored by index)
     private const val TYPE_CREDIT = 3
@@ -36,7 +34,7 @@ object WidgetTotals {
     data class Result(val amount: String, val count: String)
 
     fun load(context: Context, widgetData: SharedPreferences, income: Boolean, daily: Boolean): Result? {
-        val dbFile = File(context.getDir("flutter", Context.MODE_PRIVATE), DB_NAME)
+        val dbFile = AppDatabase.file(context)
         if (!dbFile.exists()) return null
 
         val cal = Calendar.getInstance()
@@ -61,7 +59,7 @@ object WidgetTotals {
 
         var db: SQLiteDatabase? = null
         try {
-            db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+            db = AppDatabase.openReadOnly(dbFile)
             var total = 0.0
             var count = 0
             db.rawQuery(
