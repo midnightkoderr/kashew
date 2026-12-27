@@ -9,3 +9,12 @@ Future<FinanceDatabase> constructDb(String dbName,
 Future<DBFileInfo> getCurrentDBFileInfo() => throw UnimplementedError();
 
 Future overwriteDefaultDB(Uint8List dataStore) => throw UnimplementedError();
+
+// Restoring replaces the stored data directly on web, see overwriteDefaultDB
+Future<void> stageRestore(String sourcePath) => throw UnimplementedError();
+
+Future<bool> hasPreviousDatabase() async => false;
+
+Future<void> stageUndoRestore() => throw UnimplementedError();
+
+Future<void> applyPendingRestore() async {}

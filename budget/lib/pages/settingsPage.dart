@@ -550,6 +550,8 @@ class SettingsPageContent extends StatelessWidget {
 
         ImportDB(),
 
+        UndoRestore(),
+
         AutoBackupSetting(),
       ],
     );

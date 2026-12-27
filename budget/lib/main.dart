@@ -48,6 +48,7 @@ void main() async {
     
     await EasyLocalization.ensureInitialized();
     sharedPreferences = await SharedPreferences.getInstance();
+    await applyPendingRestore();
     database = await constructDb('db');
     notificationPayload = await initializeNotifications();
     String? nativePayload = await getPendingNativeTransactionPayload();
