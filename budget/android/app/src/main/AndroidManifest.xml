@@ -35,7 +35,9 @@
       <data android:mimeType="*/*" />
     </intent>
   </queries>
+    <!-- allowBackup: keep Android from copying the data to the user's Google account -->
     <application
+        android:allowBackup="false"
         android:requestLegacyExternalStorage="true"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher">
