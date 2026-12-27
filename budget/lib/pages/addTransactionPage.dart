@@ -155,6 +155,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   bool selectedPaid = true;
   bool selectedBudgetIsShared = false;
   String selectedWalletPk = appStateSettings["selectedWalletPk"];
+  // With no starred account, a new transaction has no account until one is
+  // picked. Until then selectedWalletPk is only used for the currency
+  late bool walletIsChosen = widget.transaction != null ||
+      widget.selectedWallet != null ||
+      appStateSettings["noDefaultAccount"] != true;
   String? templatePk;
   bool notesInputFocused = false;
   bool showMoreOptions = false;
@@ -388,7 +393,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void setSelectedWalletPk(String selectedWalletPkPassed) {
     setState(() {
       selectedWalletPk = selectedWalletPkPassed;
+      walletIsChosen = true;
     });
+  }
+
+  // The account picker is hidden when there is only one account
+  bool needsWalletSelection() {
+    return walletIsChosen == false &&
+        Provider.of<AllWallets>(context, listen: false).list.length > 1;
   }
 
   Future<Transaction> addDefaultMissingValues(Transaction transaction) async {
@@ -424,6 +436,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Future<bool> addTransactionLocked() async {
+    if (needsWalletSelection()) {
+      TransactionWallet? wallet = await selectWalletPopup(
+        context,
+        allowEditWallet: true,
+        allowDeleteWallet: false,
+      );
+      if (wallet == null) return false;
+      setSelectedWalletPk(wallet.walletPk);
+    }
     if (appStateSettings["canShowTransactionActionButtonTip"] == true &&
         selectedType != null &&
         selectedType != TransactionSpecialType.refund) {
@@ -971,7 +992,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       } else {
         selectAmountPopup(
           next: () async {
-            await addTransaction();
+            bool result = await addTransaction();
+            // Keep everything open if it was not saved
+            if (result == false) return;
             popRoute(context);
             popRoute(context);
           },
@@ -992,6 +1015,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         child: SelectAmount(
           enableWalletPicker: true,
           selectedWalletPk: selectedWalletPk,
+          walletIsChosen: needsWalletSelection() == false,
           setSelectedWalletPk: setSelectedWalletPk,
           padding: EdgeInsetsDirectional.symmetric(horizontal: 18),
           walletPkForCurrency: selectedWalletPk,
@@ -1449,8 +1473,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           },
                           items: Provider.of<AllWallets>(context).list,
                           getSelected: (TransactionWallet wallet) {
-                            return getSelectedWallet(listen: false)?.walletPk ==
-                                wallet.walletPk;
+                            return walletIsChosen &&
+                                getSelectedWallet(listen: false)?.walletPk ==
+                                    wallet.walletPk;
                           },
                           onSelected: (TransactionWallet wallet) {
                             setSelectedWalletPk(wallet.walletPk);
@@ -1466,10 +1491,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                   onTap: () async {
                                     dynamic result = await selectWalletPopup(
                                       context,
-                                      selectedWallet: Provider.of<AllWallets>(
-                                              context,
-                                              listen: false)
-                                          .indexedByPk[selectedWalletPk],
+                                      selectedWallet: walletIsChosen
+                                          ? getSelectedWallet(listen: false)
+                                          : null,
                                       allowEditWallet: true,
                                       allowDeleteWallet: false,
                                     );

@@ -4,6 +4,8 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/pages/editWalletsPage.dart';
+import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/button.dart';
@@ -1490,6 +1492,20 @@ Future<bool> generateLoanTransactionsFromBillSummary(
     allowReorder: false,
   );
   if (mainAndSubcategory.main?.categoryPk == null) return false;
+
+  String? walletPk = await getWalletPkForNewEntries(context);
+  if (walletPk == null) return false;
+  // The bill is entered in the main currency
+  AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
+  String? billCurrency =
+      allWallets.indexedByPk[appStateSettings["selectedWalletPk"]]?.currency;
+  String? walletCurrency = allWallets.indexedByPk[walletPk]?.currency;
+  double currencyRatio = billCurrency == null ||
+          walletCurrency == null ||
+          billCurrency == walletCurrency
+      ? 1
+      : (amountRatioFromToCurrency(billCurrency, walletCurrency) ?? 1);
+
   int i = 0;
   await openLoadingPopupTryCatch(() async {
     for (SplitPersonSummary summary in billSummary) {
@@ -1546,11 +1562,11 @@ Future<bool> generateLoanTransactionsFromBillSummary(
           name: isThePayee || associatedPersonLoan != null
               ? billName.trim()
               : (summary.splitPerson.name.trim() + " - " + billName.trim()),
-          amount: amountSpentTotal.abs() * -1,
+          amount: amountSpentTotal.abs() * currencyRatio * -1,
           note: note,
           categoryFk: mainAndSubcategory.main?.categoryPk ?? "0",
           subCategoryFk: mainAndSubcategory.sub?.categoryPk,
-          walletFk: appStateSettings["selectedWalletPk"],
+          walletFk: walletPk,
           dateCreated:
               (setDateTime ?? DateTime.now()).add(Duration(seconds: i)),
           income: false,

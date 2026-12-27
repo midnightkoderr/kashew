@@ -68,6 +68,7 @@ class SelectAmount extends StatefulWidget {
     this.enableWalletPicker = false,
     this.setSelectedWalletPk,
     this.selectedWalletPk,
+    this.walletIsChosen = true,
     this.extraWidgetAboveNumbers,
     this.showEnteredNumber = true,
     this.convertToMoney = true,
@@ -91,6 +92,9 @@ class SelectAmount extends StatefulWidget {
   final bool enableWalletPicker;
   final Function(String)? setSelectedWalletPk;
   final String? selectedWalletPk;
+  // When false, no account is highlighted until one is picked.
+  // selectedWalletPk is then only used for the currency
+  final bool walletIsChosen;
   final Widget? extraWidgetAboveNumbers;
   final bool showEnteredNumber;
   final bool convertToMoney;
@@ -113,6 +117,7 @@ class _SelectAmountState extends State<SelectAmount> {
   late FocusAttachment _focusAttachment;
   late String? walletPkForCurrency;
   late String? selectedWalletPk = widget.selectedWalletPk;
+  late bool walletIsChosen = widget.walletIsChosen;
 
   TransactionWallet? getSelectedWallet({required bool listen}) {
     return Provider.of<AllWallets>(context, listen: listen)
@@ -516,6 +521,7 @@ class _SelectAmountState extends State<SelectAmount> {
       widget.setSelectedWalletPk!(wallet.walletPk);
     setState(() {
       selectedWalletPk = wallet.walletPk;
+      walletIsChosen = true;
       walletPkForCurrency = wallet.walletPk;
       try {
         amount =
@@ -542,6 +548,7 @@ class _SelectAmountState extends State<SelectAmount> {
       widget.setSelectedWalletPk!(
           Provider.of<AllWallets>(context, listen: false).list[index].walletPk);
     setState(() {
+      walletIsChosen = true;
       selectedWalletPk =
           Provider.of<AllWallets>(context, listen: false).list[index].walletPk;
       walletPkForCurrency =
@@ -812,8 +819,9 @@ class _SelectAmountState extends State<SelectAmount> {
                           );
                         },
                         getSelected: (TransactionWallet wallet) {
-                          return getSelectedWallet(listen: false)?.walletPk ==
-                              wallet.walletPk;
+                          return walletIsChosen &&
+                              getSelectedWallet(listen: false)?.walletPk ==
+                                  wallet.walletPk;
                         },
                         onSelected: (TransactionWallet wallet) {
                           setSelectedWallet(wallet);
@@ -853,10 +861,9 @@ class _SelectAmountState extends State<SelectAmount> {
                                 onTap: () async {
                                   dynamic result = await selectWalletPopup(
                                     context,
-                                    selectedWallet: Provider.of<AllWallets>(
-                                            context,
-                                            listen: false)
-                                        .indexedByPk[selectedWalletPk],
+                                    selectedWallet: walletIsChosen
+                                        ? getSelectedWallet(listen: false)
+                                        : null,
                                     allowEditWallet: true,
                                     allowDeleteWallet: false,
                                   );

@@ -4,6 +4,7 @@ import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/pages/editWalletsPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
@@ -438,10 +439,6 @@ class _ImportCSVState extends State<ImportCSV> {
     } catch (e) {
       throw (e.toString());
     }
-    if (noPop == false) popRoute(context);
-    // Open the progress bar
-    // This Widget opened will actually do the importing
-
     int headersIndex =
         _findListIndexWithMultipleNonEmptyStrings(fileContents) ?? 0;
     int firstEntryIndex = _findListIndexWithMultipleNonEmptyStrings(
@@ -449,6 +446,20 @@ class _ImportCSVState extends State<ImportCSV> {
             afterIndex: headersIndex) ??
         1;
 
+    // Rows without an account go to the starred account, or ask if there is none
+    int walletIndex = assignedColumns["wallet"]!["setHeaderIndex"];
+    bool hasRowWithoutWallet = walletIndex == -1 ||
+        fileContents
+            .skip(firstEntryIndex)
+            .any((row) => row[walletIndex].trim() == "");
+    String? defaultWalletPk = hasRowWithoutWallet
+        ? await getWalletPkForNewEntries(context)
+        : appStateSettings["selectedWalletPk"];
+    if (defaultWalletPk == null) return;
+
+    if (noPop == false) popRoute(context);
+    // Open the progress bar
+    // This Widget opened will actually do the importing
     openPopupCustom(
       context,
       title: "importing-loading".tr(),
@@ -456,6 +467,7 @@ class _ImportCSVState extends State<ImportCSV> {
         dateFormat: dateFormat,
         assignedColumns: assignedColumns,
         fileContents: fileContents,
+        defaultWalletPk: defaultWalletPk,
         next: (numberOfErrors, numberOfDuplicates) {
           popRoute(context);
           openPopup(
@@ -746,6 +758,7 @@ class ImportingEntriesPopup extends StatefulWidget {
     required this.assignedColumns,
     required this.dateFormat,
     required this.fileContents,
+    required this.defaultWalletPk,
     required this.next,
     Key? key,
   }) : super(key: key);
@@ -753,6 +766,8 @@ class ImportingEntriesPopup extends StatefulWidget {
   final Map<String, Map<String, dynamic>> assignedColumns;
   final String dateFormat;
   final List<List<String>> fileContents;
+  // Used for rows without an account
+  final String defaultWalletPk;
   final Function(int numberOfErrors, int numberOfDuplicates) next;
 
   @override
@@ -879,7 +894,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
     if (assignedColumns["wallet"]!["setHeaderIndex"] == -1 ||
         row[assignedColumns["wallet"]!["setHeaderIndex"]].toString().trim() ==
             "") {
-      walletFk = appStateSettings["selectedWalletPk"];
+      walletFk = widget.defaultWalletPk;
     } else {
       try {
         walletFk = (await database.getWalletInstanceGivenName(

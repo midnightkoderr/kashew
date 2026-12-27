@@ -110,7 +110,7 @@
   "pay-upcoming-description": "自動將即將到來的交易標記為截止日期後付款",
   "import-csv": "導入CSV文件",
   "import-csv-description": "導入外部CSV數據源",
-  "rate-app": "評價應用}",
+  "rate-app": "評價 {app}",
   "rate-app-subtitle": "向開發人員分享您的反饋，以幫助改進{app}",
   "rate-app-privacy": "只分享評分，反饋和日期。",
   "rate-app-privacy-email": "只分享評分，反饋，（如有提供）郵件和日期。",

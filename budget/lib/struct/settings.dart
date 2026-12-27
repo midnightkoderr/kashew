@@ -10,6 +10,7 @@ import 'package:budget/widgets/transactionEntry/transactionEntry.dart';
 import 'package:budget/widgets/watchAllWallets.dart';
 import 'package:drift/isolate.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:budget/struct/chineseLocale.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/defaultPreferences.dart';
 import 'package:budget/widgets/navigationFramework.dart';
@@ -52,7 +53,7 @@ Future<bool> initializeSettings() async {
         }
       });
       // Always reset the language/locale when restoring a backup
-      userSettings["locale"] = "System"; // Changed from "System" to "zh" to ensure Chinese as default
+      userSettings["locale"] = "System";
       userSettings["databaseJustImported"] = false;
       print("Settings were restored");
     } catch (e) {
@@ -292,10 +293,11 @@ void openLanguagePicker(BuildContext context) {
               // makes use of this value for some languages
               appStateSettings["locale"] = value;
               if (value == "System") {
-                // Try to get system locale and if it's Chinese, use it directly
-                final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
-                if (systemLocale.languageCode == 'zh') {
-                  context.setLocale(supportedLocales["zh"]!);
+                // If the device is in Chinese, pick Simplified or Traditional
+                final chineseLocale = getChineseLocale(
+                    WidgetsBinding.instance.platformDispatcher.locale);
+                if (chineseLocale != null) {
+                  context.setLocale(chineseLocale);
                 } else {
                   context.resetLocale();
                 }
@@ -323,10 +325,11 @@ void openLanguagePicker(BuildContext context) {
 Future<void> resetLanguageToSystem(BuildContext context) async {
   if (appStateSettings["locale"].toString() == "System") return;
   
-  // Try to get system locale and if it's Chinese, use it directly
-  final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
-  if (systemLocale.languageCode == 'zh') {
-    context.setLocale(supportedLocales["zh"]!);
+  // If the device is in Chinese, pick Simplified or Traditional
+  final chineseLocale =
+      getChineseLocale(WidgetsBinding.instance.platformDispatcher.locale);
+  if (chineseLocale != null) {
+    context.setLocale(chineseLocale);
   } else {
     context.resetLocale();
   }

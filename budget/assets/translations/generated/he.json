@@ -101,7 +101,7 @@
   "pay-upcoming-description": "סמן אוטומטית עסקה קרובה כמשולמת לאחר תאריך היעד",
   "import-csv": "יבוא קובץ CSV",
   "import-csv-description": "יבוא ממקור נתונים חיצוני CSV",
-  "rate-app": "דרג אפליקציה}",
+  "rate-app": "דרג {app}",
   "rate-app-subtitle": "שתף את המשוב שלך עם המפתח כדי לעזור בשיפור {app}",
   "rate-app-privacy": "רק הכוכבים, המשוב והתאריך ישותפו.",
   "rate-app-privacy-email": "רק הכוכבים, המשוב, (דוא\"ל אם מסופק) ותאריך ישותפו.",

@@ -88,6 +88,68 @@ void main() {
     }
   });
 
+  test('strings missing from a language fall back to English', () {
+    expect(_read('lib/struct/languageMap.dart'),
+        contains('fallbackLocale: supportedLocales["en"]'));
+  });
+
+  test('English has every key written directly in the code', () {
+    final english =
+        json.decode(_read('assets/translations/generated/en.json')) as Map;
+    final usage = RegExp(r"""["']([^"'\n$]+)["']\s*\.tr\(""");
+    final missing = <String>{};
+    for (final file in Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))) {
+      final code = file
+          .readAsLinesSync()
+          .where((line) => !line.trimLeft().startsWith('//'))
+          .join('\n');
+      for (final match in usage.allMatches(code)) {
+        final key = match.group(1)!;
+        if (!english.containsKey(key)) missing.add('$key (${file.path})');
+      }
+    }
+    expect(missing, isEmpty, reason: 'add these keys to en.json');
+  });
+
+  test('only Chinese, Japanese and Korean files contain those scripts', () {
+    final cjk = RegExp(r'[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]');
+    for (final file in Directory('assets/translations/generated')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))) {
+      final name = file.uri.pathSegments.last;
+      if (['zh.json', 'zh-Hant.json', 'ja.json', 'ko.json'].contains(name)) {
+        continue;
+      }
+      expect(cjk.hasMatch(file.readAsStringSync()), isFalse,
+          reason: '$name contains Chinese, Japanese or Korean text');
+    }
+  });
+
+  test('the {app} placeholder is not translated', () {
+    for (final file in Directory('assets/translations/generated')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))) {
+      final strings = json.decode(file.readAsStringSync()) as Map;
+      for (final key in [
+        'about-app',
+        'app-is-open-source',
+        'rate-app',
+        'rate-app-subtitle',
+        'onboarding-title-1',
+        'onboarding-title-3',
+      ]) {
+        final text = (strings[key] ?? '').toString();
+        expect(text.replaceAll('{app}', ''), isNot(matches(RegExp(r'[{}]'))),
+            reason: '"$key" in ${file.path} must use {app}');
+      }
+    }
+  });
+
   test('every launcher icon referenced in the manifest exists', () {
     final manifest = _read('android/app/src/main/AndroidManifest.xml');
     final names = RegExp(r'@mipmap/([a-z0-9_]+)')

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:budget/struct/chineseLocale.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -84,7 +85,11 @@ class RootBundleAssetLoaderCustomLocaleLoader extends RootBundleAssetLoader {
   String getLocalePath(String basePath, Locale locale) {
     print("Initial Locale: " + locale.toString());
     print("App Settings Locale: " + appStateSettings["locale"]);
-    if (supportedLocales["zh_Hant"] == locale ||
+    if (locale.languageCode == "en") {
+      // English is the fallback, so it must load as itself even when the
+      // language setting is one of the special cases below
+      locale = Locale("en");
+    } else if (supportedLocales["zh_Hant"] == locale ||
         appStateSettings["locale"] == "zh_Hant") {
       locale = supportedLocales["zh_Hant"] ?? Locale(locale.languageCode);
     } else if (supportedLocales["pt_PT"] == locale ||
@@ -114,7 +119,10 @@ class InitializeLocalizations extends StatelessWidget {
       supportedLocales: supportedLocales.values.toList(),
       path: 'assets/translations/generated',
       useFallbackTranslations: true,
-      fallbackLocale: supportedLocales["zh"] ?? supportedLocales.values.toList().first,
+      fallbackLocale: supportedLocales["en"],
+      // Only set for Chinese devices, others use the device language
+      startLocale:
+          getChineseLocale(WidgetsBinding.instance.platformDispatcher.locale),
       child: child,
     );
   }

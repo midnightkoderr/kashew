@@ -4877,7 +4877,9 @@ class FinanceDatabase extends _$FinanceDatabase {
   }
 
   //delete wallet given key
-  Future deleteWallet(String walletPk, int order) async {
+  // isMoved: the account lives on under another pk, so it keeps its star
+  Future deleteWallet(String walletPk, int order,
+      {bool isMoved = false}) async {
     TransactionWallet? newPrimaryCandidate;
 
     if (walletPk == "0") {
@@ -4891,6 +4893,8 @@ class FinanceDatabase extends _$FinanceDatabase {
     }
 
     if (appStateSettings["selectedWalletPk"] == walletPk) {
+      // Don't silently star another account when the starred one is deleted
+      if (isMoved == false) await removeDefaultWallet();
       setPrimaryWallet("0");
     }
     await database.deleteWalletsTransactions(walletPk);
@@ -4909,13 +4913,19 @@ class FinanceDatabase extends _$FinanceDatabase {
     // If the source if the main wallet (we cannot delete it)
     // Move transactions the other way and update parameters if moving to main wallet
 
+    // The old "0" account is replaced, so its star doesn't carry over
+    if (appStateSettings["selectedWalletPk"] == "0") {
+      await removeDefaultWallet();
+    }
+
     // Update the primary wallet to match old, create an entirely new wallet copy under "0"
     await database
         .createOrUpdateWallet(sourceWallet.copyWith(walletPk: "0")); // "0"
     // Force move transactions over from old to new "0"
     await database.transferTransactionsOnly(sourceWallet.walletPk, "0");
     // Delete the duplicate, the old
-    await database.deleteWallet(sourceWallet.walletPk, sourceWallet.order);
+    await database.deleteWallet(sourceWallet.walletPk, sourceWallet.order,
+        isMoved: true);
     await database.fixOrderWallets();
   }
 
