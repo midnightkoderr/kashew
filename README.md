@@ -68,7 +68,10 @@ Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 
 - **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
-- **Receipt photos:** are copied to a `imported-receipts` folder next to the backups, once per photo, and encrypted if a password is set. To get them back, import your data first, choose the same backup folder, then use "Restore receipt photos". Photos you delete are removed there too. A photo of a deleted transaction is kept for 30 days. Exported data files don't contain photos.
+- **Receipt photos:** "Receipt photos" in the backup settings sets where they are kept: in the app, in the backup folder, or both (the default). The folder is `imported-receipts` next to the backups. Photos are saved there as soon as you add them, and are encrypted if a password is set.
+  - **Backup folder only** saves space, but there is no second copy: if the folder is deleted, the photos are gone. Photos of deleted transactions stay in the folder.
+  - **In the app only** leaves photos that are already in the folder where they are.
+  - On a new phone, import your data first, choose the same backup folder, then use "Restore receipt photos". Exported data files don't contain photos.
 - **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup. When nothing changed since the last backup, no new one is made, so the 3 copies go back further. Changed settings alone don't count; "Back up now" always makes one.
 - **When:** at 2 AM local time, every night or about once a week. A backup made during the day doesn't skip the coming night. The settings show when the next one runs. The first backup runs as soon as you turn it on.
 - **Password (optional):** encrypts automatic backups and exported data files (AES-256), which then end in `.enc`. Importing asks for the password, except on the phone where it is set. **A forgotten password can't be recovered.** Older backups in the folder stay unencrypted until new ones replace them.

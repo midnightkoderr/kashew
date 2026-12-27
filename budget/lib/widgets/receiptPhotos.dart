@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:budget/colors.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/struct/receipts.dart';
@@ -24,6 +26,16 @@ void _showPhotoError(Object error) {
   ));
 }
 
+Future<void> syncReceiptsOrWarn() async {
+  if (await syncReceipts()) return;
+  openSnackbar(SnackbarMessage(
+    title: "receipt-photo-not-in-folder".tr(),
+    icon: appStateSettings["outlinedIcons"]
+        ? Icons.warning_outlined
+        : Icons.warning_rounded,
+  ));
+}
+
 // The photos of a transaction, and a button to add one. A new transaction has
 // no key yet: its photos wait in `waitingPhotos` until it is saved
 class ReceiptPhotos extends StatefulWidget {
@@ -40,7 +52,7 @@ class ReceiptPhotos extends StatefulWidget {
 }
 
 class _ReceiptPhotosState extends State<ReceiptPhotos> {
-  List<File> photos = [];
+  List<ReceiptPhoto> photos = [];
   bool picking = false;
 
   @override
@@ -52,9 +64,12 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
   Future<void> load() async {
     if (receiptsSupported == false) return;
     try {
-      List<File> found = widget.transactionPk == null
-          ? widget.waitingPhotos.map((path) => File(path)).toList()
-          : (await getReceiptStore()).photosOf(widget.transactionPk!);
+      List<ReceiptPhoto> found = widget.transactionPk == null
+          ? [
+              for (String path in widget.waitingPhotos)
+                ReceiptPhoto(path, await File(path).readAsBytes())
+            ]
+          : await loadReceiptPhotos(widget.transactionPk!);
       if (mounted) setState(() => photos = found);
     } catch (e) {
       _showPhotoError(e);
@@ -111,6 +126,7 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
         widget.waitingPhotos.add(photo.path);
       } else {
         await saveReceiptPhoto(widget.transactionPk!, photo.path);
+        syncReceiptsOrWarn();
       }
     } catch (e) {
       _showPhotoError(e);
@@ -120,15 +136,16 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
     }
   }
 
-  Future<void> openPhoto(File photo) async {
+  Future<void> openPhoto(ReceiptPhoto photo) async {
     dynamic result = await pushRoute(context, _ReceiptPhotoPage(photo: photo));
     if (result != true) return;
     try {
       if (widget.transactionPk == null) {
-        widget.waitingPhotos.remove(photo.path);
-        if (await photo.exists()) await photo.delete();
+        widget.waitingPhotos.remove(photo.name);
+        await File(photo.name).delete();
       } else {
-        await (await getReceiptStore()).delete(photo);
+        await (await getReceiptStore()).deleteNamed(photo.name);
+        syncReceiptsOrWarn();
       }
     } catch (e) {
       _showPhotoError(e);
@@ -151,7 +168,7 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (File photo in photos)
+            for (ReceiptPhoto photo in photos)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
                 child: Tooltip(
@@ -162,8 +179,8 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
                     onTap: () => openPhoto(photo),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        photo,
+                      child: Image.memory(
+                        photo.bytes ?? Uint8List(0),
                         width: size,
                         height: size,
                         fit: BoxFit.cover,
@@ -206,7 +223,7 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
 // Closes with true when the photo has to be deleted
 class _ReceiptPhotoPage extends StatelessWidget {
   const _ReceiptPhotoPage({required this.photo});
-  final File photo;
+  final ReceiptPhoto photo;
 
   @override
   Widget build(BuildContext context) {
@@ -234,8 +251,8 @@ class _ReceiptPhotoPage extends StatelessWidget {
       body: InteractiveViewer(
         maxScale: 6,
         child: Center(
-          child: Image.file(
-            photo,
+          child: Image.memory(
+            photo.bytes ?? Uint8List(0),
             errorBuilder: (_, __, ___) => Icon(
               Icons.broken_image_outlined,
               color: Colors.white,

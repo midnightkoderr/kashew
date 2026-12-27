@@ -1315,5 +1315,13 @@
   "receipt-photos-restored": "वापस लाई गई फ़ोटो: {count}",
   "receipt-photos-restore-failed": "फ़ोटो वापस नहीं लाई जा सकीं",
   "receipt-photos-backup-failed": "डेटा का बैकअप हो गया, पर रसीद की सभी फ़ोटो का नहीं",
-  "export-without-receipt-photos": "रसीद की फ़ोटो के बिना: उन्हें ऑटो बैकअप सहेजता है"
+  "export-without-receipt-photos": "रसीद की फ़ोटो के बिना",
+  "receipt-photos": "रसीद की फ़ोटो",
+  "receipt-storage-app": "ऐप में",
+  "receipt-storage-folder": "बैकअप फ़ोल्डर",
+  "receipt-storage-both": "दोनों",
+  "receipt-storage-app-description": "बैकअप फ़ोल्डर में सहेजी नहीं जातीं। ऐप हटाने पर खो जाएंगी",
+  "receipt-storage-folder-description": "केवल बैकअप फ़ोल्डर में। वह फ़ोल्डर मिटाने पर खो जाएंगी",
+  "receipt-storage-both-description": "ऐप में, और बैकअप फ़ोल्डर में एक प्रति",
+  "receipt-photo-not-in-folder": "रसीद की फ़ोटो बैकअप फ़ोल्डर में सहेजी नहीं जा सकीं। अभी वे ऐप में रहेंगी"
 }

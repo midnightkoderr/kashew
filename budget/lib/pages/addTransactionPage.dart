@@ -665,6 +665,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   // The transaction is saved by now, so a photo that fails must not undo that
   Future<void> saveWaitingReceiptPhotos(String transactionPk) async {
+    if (waitingReceiptPhotos.isEmpty) return;
     for (String path in [...waitingReceiptPhotos]) {
       try {
         await saveReceiptPhoto(transactionPk, path);
@@ -679,6 +680,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ));
       }
     }
+    // The page can close, this goes on in the background
+    syncReceiptsOrWarn();
   }
 
   Transaction createTransaction({bool removeShared = false}) {

@@ -1315,5 +1315,13 @@
   "receipt-photos-restored": "Photos restored: {count}",
   "receipt-photos-restore-failed": "Could not restore the photos",
   "receipt-photos-backup-failed": "Data backed up, but not all receipt photos",
-  "export-without-receipt-photos": "Without receipt photos: automatic backup saves those"
+  "export-without-receipt-photos": "Without receipt photos",
+  "receipt-photos": "Receipt photos",
+  "receipt-storage-app": "In the app",
+  "receipt-storage-folder": "Backup folder",
+  "receipt-storage-both": "Both",
+  "receipt-storage-app-description": "Not saved in the backup folder. They are lost if the app is removed",
+  "receipt-storage-folder-description": "Only in the backup folder. They are lost if that folder is deleted",
+  "receipt-storage-both-description": "In the app, with a copy in the backup folder",
+  "receipt-photo-not-in-folder": "Could not save receipt photos in the backup folder. They stay in the app for now"
 }

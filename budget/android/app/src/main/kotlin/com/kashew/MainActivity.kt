@@ -74,6 +74,7 @@ class MainActivity : FlutterFragmentActivity() {
             "lastUnchangedMillis" to prefs.getLong("lastUnchangedMillis", 0L),
             "nextBackupMillis" to AutoBackup.nextBackupMillis(this),
             "encrypted" to AutoBackup.isEncrypted(this),
+            "receiptStorage" to ReceiptBackup.storage(this),
             "batteryRestricted" to !(getSystemService(POWER_SERVICE) as PowerManager)
                 .isIgnoringBatteryOptimizations(packageName),
         )
@@ -244,6 +245,20 @@ class MainActivity : FlutterFragmentActivity() {
                     AutoBackup.decryptFile(
                         applicationContext, File(call.argument<String>("path")!!), call.argument<String>("password"),
                     ).path
+                }
+                "setReceiptStorage" -> {
+                    ReceiptBackup.setStorage(this, call.argument<String>("storage")!!)
+                    result.success(autoBackupStatus())
+                }
+                "syncReceipts" -> inBackground(result) {
+                    ReceiptBackup.sync(applicationContext)
+                    null
+                }
+                "listReceipts" -> inBackground(result) {
+                    ReceiptBackup.list(applicationContext, call.argument<String>("transactionPk")!!)
+                }
+                "openReceipt" -> inBackground(result) {
+                    ReceiptBackup.open(applicationContext, call.argument<String>("name")!!)
                 }
                 "restoreReceipts" -> inBackground(result) {
                     ReceiptBackup.restore(

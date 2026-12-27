@@ -179,7 +179,7 @@ object AutoBackup {
     fun runBackup(context: Context, force: Boolean = false): Boolean {
         if (!backUpData(context, force)) return false
         return try {
-            treeUri(context)?.let { ReceiptBackup.sync(context, it, encryptionKey(context)) }
+            ReceiptBackup.sync(context)
             true
         } catch (e: Exception) {
             // The data itself is safe. The photos are tried again with the next backup

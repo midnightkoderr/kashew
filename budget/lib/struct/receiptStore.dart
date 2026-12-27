@@ -64,6 +64,10 @@ class ReceiptStore {
     if (await file.exists()) await file.delete();
   }
 
+  // Also for a photo that is only in the backup folder
+  Future<void> deleteNamed(String name) =>
+      delete(File(p.join(directory.path, name)));
+
   // Call now and then with every transaction there is
   Future<void> cleanUp(Set<String> transactionPks, {DateTime? now}) async {
     now ??= DateTime.now();
