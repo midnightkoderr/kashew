@@ -1264,5 +1264,6 @@
   "restore-from-backup": "Restore From Backup",
   "export-to-csv": "Export To CSV",
   "monthly-income": "Monthly Income",
-  "remain": "remaining"
+  "remain": "remaining",
+  "completed": "Completed"
 }
