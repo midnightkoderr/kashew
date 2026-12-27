@@ -5,5 +5,7 @@
 *.jks
 *.keystore
 *.p12
+# Public key for test builds only (check.yaml), protects nothing
+!/.github/test-key.p12
 *.pfx
 key.properties
