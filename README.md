@@ -65,12 +65,13 @@ Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 
 - **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
-- **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup.
-- **When:** at 2 AM local time. Daily means the next 2 AM at least a day after the last backup, and weekly means about a week after. The first backup runs about a minute after you turn it on or pick a folder.
+- **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup. When nothing changed since the last backup, no new one is made, so the 3 copies go back further. Changed settings alone don't count; "Back up now" always makes one.
+- **When:** at 2 AM local time, every night or about once a week. A backup made during the day doesn't skip the coming night. The settings show when the next one runs. The first backup runs as soon as you turn it on.
+- **Password (optional):** encrypts automatic backups and exported data files (AES-256), which then end in `.enc`. Importing asks for the password, except on the phone where it is set. **A forgotten password can't be recovered.** Older backups in the folder stay unencrypted until new ones replace them.
 - **Checked first:** every backup is copied and checked before it is saved to the folder. A failed backup never replaces a good one.
 - **Restoring:** the file you pick is checked, and a wrong or damaged file changes nothing. The data you had before is kept, so "Undo Last Restore" in Settings brings it back.
-- **Missed backups:** Kashew runs an overdue backup the next time you open the app or the phone restarts, then goes back to 2 AM.
-- **Reliability:** each backup sets up the next one as a single alarm that is allowed to run while the phone is idle, so battery saving doesn't hold it back for hours. Some phones (Xiaomi, Oppo and similar) still stop apps they consider battery-hungry. If backups have gaps, exempt Kashew from battery optimization.
+- **Missed backups:** Kashew runs an overdue backup the next time you open the app or the phone restarts, or when a notification arrives if payment detection is on, then goes back to 2 AM.
+- **Reliability:** each backup sets up the next one as a single exact alarm that is allowed to run while the phone is idle. Some phones (Xiaomi, Oppo and similar) still stop apps they consider battery-hungry. The settings offer "Allow Background Use" while battery optimization is on for Kashew.
 - **Backup now:** a button in the same settings makes a backup straight away. The settings also show the folder and the time of the last backup.
 - **Changes in the app don't trigger a backup.** Edits made after the last backup are only saved by the next one, so export your data by hand before something risky.
 

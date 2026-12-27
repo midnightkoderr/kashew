@@ -1,4 +1,5 @@
 import 'package:budget/functions.dart';
+import 'package:budget/struct/backupEncryption.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openSnackbar.dart';
@@ -10,7 +11,7 @@ import 'package:intl/intl.dart' as intl;
 
 // Scheduled local backups (Android). The native side (AutoBackup.kt) copies the database
 // to a folder the user picked on a schedule and keeps only the 3 most recent copies.
-const MethodChannel _autoBackupChannel = MethodChannel('com.kashew/auto_backup');
+const MethodChannel _autoBackupChannel = autoBackupChannel;
 
 bool get _autoBackupSupported =>
     getPlatform(ignoreEmulation: true) == PlatformOS.isAndroid;
@@ -70,7 +71,8 @@ class AutoBackupSetting extends StatefulWidget {
   State<AutoBackupSetting> createState() => _AutoBackupSettingState();
 }
 
-class _AutoBackupSettingState extends State<AutoBackupSetting> {
+class _AutoBackupSettingState extends State<AutoBackupSetting>
+    with WidgetsBindingObserver {
   Map<String, dynamic>? status;
   bool backingUp = false;
   // Bumped to put the switch back off when picking a folder is cancelled
@@ -79,7 +81,20 @@ class _AutoBackupSettingState extends State<AutoBackupSetting> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back from Android's battery settings, for example
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refresh();
   }
 
   Future<void> refresh() async {
@@ -124,12 +139,34 @@ class _AutoBackupSettingState extends State<AutoBackupSetting> {
     ));
   }
 
-  String lastBackupText() {
-    final int millis = (status?["lastBackupMillis"] as int?) ?? 0;
-    if (millis <= 0) return "never".tr().capitalizeFirst;
+  String formatMillis(int? millis) {
+    if (millis == null || millis <= 0) return "never".tr().capitalizeFirst;
     return intl.DateFormat.yMMMd()
         .add_jm()
         .format(DateTime.fromMillisecondsSinceEpoch(millis));
+  }
+
+  Future<void> changePassword(bool turnOn) async {
+    String? password;
+    if (turnOn) {
+      password = await askForNewBackupPassword(context);
+      if (password == null) {
+        if (mounted) setState(() => switchReset++); // switch back off
+        return;
+      }
+    }
+    try {
+      final newStatus = await _autoBackupChannel
+          .invokeMapMethod<String, dynamic>('setPassword', {"password": password});
+      if (mounted) setState(() => status = newStatus);
+    } catch (e) {
+      print("Could not change the backup password: " + e.toString());
+      await refresh();
+      if (mounted) setState(() => switchReset++);
+      return;
+    }
+    // So there is a backup with the new setting right away
+    if (status?["enabled"] == true && status?["folder"] != null) await backupNow();
   }
 
   @override
@@ -196,7 +233,20 @@ class _AutoBackupSettingState extends State<AutoBackupSetting> {
             title: "back-up-now".tr(),
             description: lastFailed
                 ? "backup-failed".tr()
-                : "last-backup".tr() + ": " + lastBackupText(),
+                : "last-backup".tr() +
+                    ": " +
+                    formatMillis(status!["lastBackupMillis"] as int?) +
+                    // Checked later than that, but there was nothing new
+                    (((status!["lastUnchangedMillis"] as int?) ?? 0) >
+                            ((status!["lastBackupMillis"] as int?) ?? 0)
+                        ? " (" + "backup-no-changes".tr() + ")"
+                        : "") +
+                    (status!["nextBackupMillis"] == null
+                        ? ""
+                        : "\n" +
+                            "next-backup".tr() +
+                            ": " +
+                            formatMillis(status!["nextBackupMillis"] as int?)),
             descriptionColor:
                 lastFailed ? Theme.of(context).colorScheme.error : null,
             icon: appStateSettings["outlinedIcons"]
@@ -208,7 +258,28 @@ class _AutoBackupSettingState extends State<AutoBackupSetting> {
                     ))
                 : backupNow,
           ),
+          if (enabled && status!["batteryRestricted"] == true)
+            SettingsContainer(
+              title: "allow-background".tr(),
+              description: "allow-background-description".tr(),
+              icon: appStateSettings["outlinedIcons"]
+                  ? Icons.battery_alert_outlined
+                  : Icons.battery_alert_rounded,
+              onTap: () async {
+                await _autoBackupChannel.invokeMethod('allowBackground');
+              },
+            ),
         ],
+        SettingsContainerSwitch(
+          key: ValueKey("backup-password-switch-" + switchReset.toString()),
+          title: "backup-password".tr(),
+          description: "backup-password-description".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.key_outlined
+              : Icons.key_rounded,
+          initialValue: status!["encrypted"] == true,
+          onSwitched: changePassword,
+        ),
       ],
     );
   }

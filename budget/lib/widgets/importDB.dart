@@ -1,6 +1,7 @@
 import 'package:budget/database/backupProblem.dart';
 import 'package:budget/database/platform/shared.dart';
 import 'package:budget/functions.dart';
+import 'package:budget/struct/backupEncryption.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openPopup.dart';
@@ -32,7 +33,15 @@ Future<String?> importDBFileFromDevice(BuildContext context) async {
     } catch (e) {
       print("Could not store the settings: " + e.toString());
     }
-    await stageRestore(result.files.single.path ?? "");
+    String pickedPath = result.files.single.path ?? "";
+    String? path = await decryptBackupIfNeeded(context, pickedPath);
+    if (path == null) return null;
+    try {
+      await stageRestore(path);
+    } finally {
+      // Don't leave a decrypted copy behind
+      if (path != pickedPath) await deleteTemporaryFile(path);
+    }
     await resetLanguageToSystem(context);
     return result.files.single.name;
   }

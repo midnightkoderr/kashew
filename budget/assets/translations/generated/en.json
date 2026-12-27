@@ -1283,5 +1283,16 @@
   "dismiss-all": "Dismiss All",
   "dismiss-all-question": "Dismiss All Payments?",
   "templates": "Templates",
-  "templates-description": "Optional. A template picks the account and category for notifications that contain a certain text, such as the last digits of a card."
+  "templates-description": "Optional. A template picks the account and category for notifications that contain a certain text, such as the last digits of a card.",
+  "next-backup": "Next backup",
+  "allow-background": "Allow Background Use",
+  "allow-background-description": "Battery saving can stop the nightly backup. Tap to let Kashew run in the background.",
+  "backup-password": "Backup Password",
+  "backup-password-description": "Encrypt backups and exported data files with a password",
+  "backup-password-warning": "Without this password a backup can't be opened, and nobody can recover it. Keep it somewhere other than this phone. Older backups in the folder stay unencrypted until new ones replace them.",
+  "enter-backup-password": "Enter Backup Password",
+  "wrong-backup-password": "Wrong password, or the file is damaged. Try again.",
+  "password": "Password",
+  "repeat-password": "Repeat password",
+  "backup-no-changes": "no changes since"
 }
