@@ -1,5 +1,6 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
+import 'package:budget/pages/exchangeRatesPage.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/addWalletPage.dart';
@@ -698,6 +699,8 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
     //     selectedDateTimeRange: selectedDateTimeRange));
 
     List<Widget> currentTabPage = [
+      if (widget.wallet == null)
+        SliverToBoxAdapter(child: MissingExchangeRatesBox()),
       SliverToBoxAdapter(
         child: Column(
           children: [

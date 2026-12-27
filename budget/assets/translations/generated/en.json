@@ -1273,5 +1273,7 @@
   "undo-last-restore-description": "Go back to the data from before the last restore",
   "undo-last-restore-warning": "Your data goes back to how it was before the last restore. What you have now is kept as a copy, so you can undo this too.",
   "csv-date-order-question": "Which date is {date}?",
-  "csv-date-order-description": "The dates in this file can be read in two ways. Your choice is used for the whole file."
+  "csv-date-order-description": "The dates in this file can be read in two ways. Your choice is used for the whole file.",
+  "missing-exchange-rate": "Exchange Rate Missing",
+  "missing-exchange-rate-description": "{currency} is counted 1 to 1, so totals are wrong. Tap to set the rate."
 }

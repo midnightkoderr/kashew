@@ -2,6 +2,7 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/editWalletsPage.dart';
+import 'package:budget/pages/exchangeRatesPage.dart';
 import 'package:budget/pages/settingsPage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
@@ -108,6 +109,8 @@ class _AddWalletPageState extends State<AddWalletPage> {
     if (popContext) {
       savingHapticFeedback();
       popRoute(context);
+      if (widget.wallet == null || widget.wallet?.currency != selectedCurrency)
+        askForMissingExchangeRate(selectedCurrency);
     } else {
       walletInitial = await createTransactionWallet();
     }
