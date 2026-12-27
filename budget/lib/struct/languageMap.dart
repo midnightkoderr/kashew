@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:budget/struct/chineseLocale.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -119,6 +120,9 @@ class InitializeLocalizations extends StatelessWidget {
       path: 'assets/translations/generated',
       useFallbackTranslations: true,
       fallbackLocale: supportedLocales["en"],
+      // Only set for Chinese devices, others use the device language
+      startLocale:
+          getChineseLocale(WidgetsBinding.instance.platformDispatcher.locale),
       child: child,
     );
   }
