@@ -26,6 +26,13 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 3.0.0
+    New Hide Amounts setting: show amounts blurred or as ****. The eye on the home page shows them until you leave the app
+    With the app lock or Hide Amounts on, Kashew is blank in the list of recent apps
+    New Budget Alerts: a notification when 80% and 100% of a budget is spent. Turn them off under Notifications
+    New Receipt Photos: add photos from the camera or gallery to a transaction. They stay on your phone
+    Automatic backups save receipt photos too, encrypted if you set a backup password. Exported data files don't contain them
+
     < 2.10.0
     Fixed nightly backups being skipped: a backup made during the day no longer cancels the one at 2 AM, and Android can't delay it as easily
     Nothing is saved on nights without changes, so the 3 backups that are kept go back further
