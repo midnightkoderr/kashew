@@ -66,14 +66,6 @@ android {
       targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    // Compress the native code in the APK: a much smaller download. Android unpacks
-    // it once when installing, so the installed app takes somewhat more space
-    packagingOptions {
-        jniLibs {
-            useLegacyPackaging true
-        }
-    }
-
     sourceSets {
         test.java.srcDirs += 'src/test/kotlin'
     }
