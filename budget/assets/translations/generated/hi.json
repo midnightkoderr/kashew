@@ -1251,7 +1251,7 @@
   "balance-after-collected": "वसूली के बाद शेष {}",
   "balance-after-repaid": "चुकाने के बाद शेष {}",
   "monthly-expense": "मासिक खर्च",
-  "notification-transactions-description": "भुगतान की सूचना आने पर Kashew राशि ढूंढता है और पूछता है कि क्या आप उसे जोड़ना चाहते हैं। एक टेम्पलेट बनाएं ताकि Kashew सूचना का प्रारूप समझ सके।",
+  "notification-transactions-description": "जब किसी सूचना में पैसे देने या मिलने की बात हो, तो Kashew पूछता है कि क्या आप उसे जोड़ना चाहते हैं। यह हर बैंक और भुगतान ऐप के साथ काम करता है, और सूचनाएं केवल आपके फ़ोन पर पढ़ी जाती हैं।",
   "add-template": "टेम्पलेट जोड़ें",
   "edit-template": "टेम्पलेट बदलें",
   "delete-template-question": "टेम्पलेट हटाएं?",
@@ -1275,5 +1275,13 @@
   "csv-date-order-question": "{date} कौन सी तारीख है?",
   "csv-date-order-description": "इस फ़ाइल की तारीखें दो तरह से पढ़ी जा सकती हैं। आपका चुनाव पूरी फ़ाइल पर लागू होगा।",
   "missing-exchange-rate": "विनिमय दर नहीं है",
-  "missing-exchange-rate-description": "{currency} को 1 के बराबर 1 गिना जा रहा है, इसलिए कुल राशि गलत है। दर भरने के लिए टैप करें।"
+  "missing-exchange-rate-description": "{currency} को 1 के बराबर 1 गिना जा रहा है, इसलिए कुल राशि गलत है। दर भरने के लिए टैप करें।",
+  "detected-payments": "मिले हुए भुगतान",
+  "detected-payments-description": "आपकी सूचनाओं में मिले भुगतान, जोड़ने या हटाने के लिए",
+  "no-detected-payments": "जाँचने के लिए कोई भुगतान नहीं है।",
+  "dismiss": "हटाएं",
+  "dismiss-all": "सभी हटाएं",
+  "dismiss-all-question": "सभी भुगतान हटाएं?",
+  "templates": "टेम्पलेट",
+  "templates-description": "वैकल्पिक। टेम्पलेट उन सूचनाओं के लिए खाता और श्रेणी चुनता है जिनमें कोई खास टेक्स्ट हो, जैसे कार्ड के आखिरी अंक।"
 }

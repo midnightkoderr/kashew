@@ -103,6 +103,7 @@ class AddTransactionPage extends StatefulWidget {
     this.transferBalancePopup = false,
     required this.routesToPopAfterDelete,
     this.templatePk,
+    this.onAdded,
   }) : super(key: key);
 
   //When a transaction is passed in, we are editing that transaction
@@ -123,6 +124,8 @@ class AddTransactionPage extends StatefulWidget {
   final bool startInitialAddTransactionSequence;
   final bool transferBalancePopup;
   final String? templatePk;
+  // Called once the transaction was saved
+  final VoidCallback? onAdded;
 
   @override
   _AddTransactionPageState createState() => _AddTransactionPageState();
@@ -630,6 +633,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       // recentlyAddedTransactionID.value =
 
       // Removed premium popup counter
+      widget.onAdded?.call();
       return true;
     } catch (e) {
       if (e.toString() == "category-no-longer-exists") {

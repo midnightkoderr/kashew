@@ -12,7 +12,7 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 
 - **Accounts, categories and budgets:** several accounts with their own currency, categories and subcategories, budgets, savings goals and transfers between accounts. A transfer can **repeat** weekly, monthly or yearly with an optional end date, for example to save toward a trip. A repeating budget can **carry over** the money you didn't spend into the next period. A savings goal with an end date works as a **sinking fund**: it shows how much to put aside each month and can set up that monthly transfer for you.
 - **Every kind of transaction:** expenses, income, upcoming, subscriptions, repeating, lent and borrowed money, and **refunds**. A refund goes back to the account you choose and reduces that category's spending instead of counting as income.
-- **Detects transactions from notifications:** bank and payment app notifications can be turned into transactions in one tap (needs notification access).
+- **Detects payments from notifications:** when a bank or payment app notification says you paid or received money, Kashew asks if you want to add it. It works with any app, needs no setup beyond notification access, and keeps what it found in a list until you add or dismiss it.
 - **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
 - **Backups you control:** export and import your data, plus automatic backups to a folder you choose that keep the 3 most recent copies.
 - **Your look:** light, dark and Material You themes, and four app icons (Rings and Ledger, each in white and in pure black for OLED screens), switchable in Settings.

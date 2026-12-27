@@ -1251,7 +1251,7 @@
   "relock-5-minutes": "5 minutes",
   "relock-15-minutes": "15 minutes",
   "relock-only-at-start": "Only when Kashew starts",
-  "notification-transactions-description": "When a payment notification arrives, Kashew finds the amount and asks if you want to add it. Create a template so Kashew understands the format of the notification.",
+  "notification-transactions-description": "When a notification says you paid or received money, Kashew asks if you want to add it. This works with any bank or payment app, and notifications are only read on your phone.",
   "add-template": "Add Template",
   "edit-template": "Edit Template",
   "delete-template-question": "Delete Template?",
@@ -1275,5 +1275,13 @@
   "csv-date-order-question": "Which date is {date}?",
   "csv-date-order-description": "The dates in this file can be read in two ways. Your choice is used for the whole file.",
   "missing-exchange-rate": "Exchange Rate Missing",
-  "missing-exchange-rate-description": "{currency} is counted 1 to 1, so totals are wrong. Tap to set the rate."
+  "missing-exchange-rate-description": "{currency} is counted 1 to 1, so totals are wrong. Tap to set the rate.",
+  "detected-payments": "Detected Payments",
+  "detected-payments-description": "Payments found in your notifications, to add or dismiss",
+  "no-detected-payments": "No payments to review.",
+  "dismiss": "Dismiss",
+  "dismiss-all": "Dismiss All",
+  "dismiss-all-question": "Dismiss All Payments?",
+  "templates": "Templates",
+  "templates-description": "Optional. A template picks the account and category for notifications that contain a certain text, such as the last digits of a card."
 }
