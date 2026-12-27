@@ -4,6 +4,7 @@ import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/struct/budgetAlertNotifications.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/notificationsGlobal.dart';
 import 'package:budget/struct/settings.dart';
@@ -18,6 +19,32 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 bool notificationsGlobalEnabled = kIsWeb == false;
+
+class BudgetAlertsSetting extends StatelessWidget {
+  const BudgetAlertsSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "budget-alerts".tr(),
+      description: "budget-alerts-description".tr(),
+      onSwitched: (value) async {
+        // Start over: don't warn about what was spent while this was off
+        await updateSettings("budgetAlertsSent", null,
+            updateGlobalState: false);
+        await updateSettings("budgetAlerts", value, updateGlobalState: false);
+        if (value == true) {
+          await initializeNotificationsPlatform();
+          await checkBudgetAlerts();
+        }
+      },
+      initialValue: appStateSettings["budgetAlerts"] == true,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.notification_important_outlined
+          : Icons.notification_important_rounded,
+    );
+  }
+}
 
 class UpcomingTransactionsNotificationsSettings extends StatefulWidget {
   const UpcomingTransactionsNotificationsSettings({super.key});

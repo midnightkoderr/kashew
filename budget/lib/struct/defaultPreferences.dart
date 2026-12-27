@@ -156,6 +156,9 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "forceAutoLogin": false,
     "allSpendingPageTip": true,
     "notificationsUpcomingTransactions": true,
+    "budgetAlerts": true,
+    // The alerts that were already given, see BudgetAlerts. Null: none known yet
+    "budgetAlertsSent": null,
     "appOpenedHour": DateTime.now().hour,
     "appOpenedMinute": DateTime.now().minute,
     "materialYou": supportsSystemColor(),

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:budget/pages/addEmailTemplate.dart';
 import 'package:budget/pages/detectedPaymentsPage.dart';
 import 'package:budget/pages/editCategoriesPage.dart';
+import 'package:budget/struct/budgetAlertNotifications.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/notificationsGlobal.dart';
@@ -261,6 +262,7 @@ class _InitializeNotificationServiceState
     Future.delayed(Duration.zero, () async {
       initNotificationScanning();
     });
+    startBudgetAlerts();
   }
 
   @override

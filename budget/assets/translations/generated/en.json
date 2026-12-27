@@ -1299,5 +1299,9 @@
   "show-amounts": "Show amounts",
   "hide-amounts-description": "Tap the eye on the home page to show them until you leave the app",
   "blurred": "Blurred",
-  "off": "Off"
+  "off": "Off",
+  "budget-alerts": "Budget alerts",
+  "budget-alerts-description": "When 80% and 100% of a budget is spent",
+  "budget-alert-spent": "{budget}: {percent} spent",
+  "budget-alert-over": "{budget}: over budget"
 }

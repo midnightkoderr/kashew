@@ -62,7 +62,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
           AnimatedOpacity(
             opacity: notificationsEnabled ? 1 : 0.5,
             duration: Duration(milliseconds: 300),
-            child: UpcomingTransactionsNotificationsSettings(),
+            child: Column(
+              children: [
+                BudgetAlertsSetting(),
+                UpcomingTransactionsNotificationsSettings(),
+              ],
+            ),
           )
         ],
       ),
