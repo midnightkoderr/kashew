@@ -1,4 +1,5 @@
 import 'package:budget/database/tables.dart';
+import 'package:budget/struct/backupEncryption.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/exportCSV.dart';
 import 'package:budget/widgets/openPopup.dart';
@@ -7,6 +8,7 @@ import 'package:budget/widgets/util/saveFile.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:typed_data';
 
 Future saveDBFileToDevice({
   required BuildContext boxContext,
@@ -24,6 +26,12 @@ Future saveDBFileToDevice({
   List<int> dataStore = [];
   await for (var data in currentDBFileInfo.mediaStream) {
     dataStore.insertAll(dataStore.length, data);
+  }
+
+  Uint8List? encrypted = await encryptBackup(dataStore);
+  if (encrypted != null) {
+    dataStore = encrypted;
+    fileName = fileName.replaceAll(".sql", "") + encryptedBackupExtension;
   }
 
   return await saveFile(

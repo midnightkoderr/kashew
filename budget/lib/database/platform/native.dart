@@ -64,6 +64,11 @@ Future<void> stageRestore(String sourcePath) async {
 Future<void> _runStage(DatabaseRestore restore, String sourcePath) =>
     Isolate.run(() => restore.stageFile(sourcePath));
 
+Future<void> deleteTemporaryFile(String path) async {
+  File file = File(path);
+  if (await file.exists()) await file.delete();
+}
+
 Future<bool> hasPreviousDatabase() async =>
     (await _getDatabaseRestore()).previous.exists();
 

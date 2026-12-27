@@ -13,6 +13,8 @@ Future overwriteDefaultDB(Uint8List dataStore) => throw UnimplementedError();
 // Restoring replaces the stored data directly on web, see overwriteDefaultDB
 Future<void> stageRestore(String sourcePath) => throw UnimplementedError();
 
+Future<void> deleteTemporaryFile(String path) async {}
+
 Future<bool> hasPreviousDatabase() async => false;
 
 Future<void> stageUndoRestore() => throw UnimplementedError();

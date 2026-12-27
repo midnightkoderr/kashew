@@ -3,14 +3,17 @@ package com.kashew
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterFragmentActivity() {
     private val notificationChannel = "com.kashew/notification_listener"
@@ -66,7 +69,41 @@ class MainActivity : FlutterFragmentActivity() {
             "intervalDays" to AutoBackup.intervalDays(this),
             "lastBackupMillis" to prefs.getLong("lastBackupMillis", 0L),
             "lastResult" to prefs.getString("lastResult", null),
+            "nextBackupMillis" to AutoBackup.nextBackupMillis(this),
+            "encrypted" to AutoBackup.isEncrypted(this),
+            "batteryRestricted" to !(getSystemService(POWER_SERVICE) as PowerManager)
+                .isIgnoringBatteryOptimizations(packageName),
         )
+    }
+
+    /** Runs work that is too slow for the main thread and returns what it gives to Dart */
+    private fun inBackground(result: MethodChannel.Result, work: () -> Any?) {
+        Thread {
+            try {
+                val value = work()
+                runOnUiThread { result.success(value) }
+            } catch (e: BackupCrypto.WrongPasswordException) {
+                runOnUiThread { result.error("wrong_password", e.message, null) }
+            } catch (e: Exception) {
+                Log.e("KashewAutoBackup", "Backup work failed", e)
+                runOnUiThread { result.error("failed", e.message, null) }
+            }
+        }.start()
+    }
+
+    /** Asks Android to let Kashew run in the background */
+    private fun openBatterySettings() {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")),
+            )
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (e: Exception) {
+                Log.e("KashewAutoBackup", "No battery settings on this phone", e)
+            }
+        }
     }
 
     private fun pickBackupFolder(result: MethodChannel.Result) {
@@ -173,6 +210,25 @@ class MainActivity : FlutterFragmentActivity() {
                     AutoBackup.prefs(this).edit().putInt("intervalDays", if (days >= 7) 7 else 1).apply()
                     AutoBackup.schedule(this)
                     result.success(autoBackupStatus())
+                }
+                "allowBackground" -> {
+                    openBatterySettings()
+                    result.success(null)
+                }
+                "setPassword" -> inBackground(result) {
+                    AutoBackup.setPassword(applicationContext, call.argument<String>("password"))
+                    autoBackupStatus()
+                }
+                "encrypt" -> inBackground(result) {
+                    AutoBackup.encrypt(applicationContext, call.argument<ByteArray>("data")!!)
+                }
+                "isEncryptedFile" -> inBackground(result) {
+                    AutoBackup.isEncryptedFile(File(call.argument<String>("path")!!))
+                }
+                "decryptFile" -> inBackground(result) {
+                    AutoBackup.decryptFile(
+                        applicationContext, File(call.argument<String>("path")!!), call.argument<String>("password"),
+                    ).path
                 }
                 "backupNow" -> {
                     Thread {

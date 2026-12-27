@@ -205,6 +205,8 @@ class TransactionScannerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
+        // Notifications keep coming in at any time of the day, also when the phone dropped our alarm
+        Thread { AutoBackup.catchUpNowAndThen(applicationContext) }.start()
         // Filter out this app's own notifications to avoid listening loops
         if (sbn.packageName == OWN_PACKAGE) return
         // After the listener rebinds, the system may replay active notifications in the shade;
