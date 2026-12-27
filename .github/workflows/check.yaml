@@ -13,6 +13,8 @@ on:
       - 'LICENSE'
       - 'branding/**'
       - '.github/dependabot.yaml'
+  # By hand on main: fills the caches that pull requests start from
+  workflow_dispatch:
 
 concurrency:
   group: check-${{ github.ref }}
@@ -21,7 +23,7 @@ concurrency:
 jobs:
   check:
     # Draft pull requests are skipped until they are marked ready for review
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,16 +76,17 @@ jobs:
           STORE_PASSWORD: kashew-test
           KEY_PASSWORD: kashew-test
           KEY_ALIAS: test
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BUILD_NAME: ${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || 'main' }}
         run: |
           flutter build apk --release --split-per-abi --target-platform android-arm64 \
             --build-name="${VERSION}" --build-number="${BUILD_NUMBER}"
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-            "kashew-${VERSION}-pr${PR_NUMBER}-test-arm64-v8a.apk"
+            "kashew-${VERSION}-${BUILD_NAME}-test-arm64-v8a.apk"
 
-      # After the build, which creates the Gradle wrapper and compiles the code
+      # After the build, which creates the Gradle wrapper and compiles the code. Without -x
+      # the Flutter part is compiled a second time, for all processors
       - name: Test payment detection
-        run: cd android && ./gradlew :app:testReleaseUnitTest --tests 'com.kashew.*' --console=plain
+        run: cd android && ./gradlew :app:testReleaseUnitTest --tests 'com.kashew.*' -x :app:compileFlutterBuildRelease --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
