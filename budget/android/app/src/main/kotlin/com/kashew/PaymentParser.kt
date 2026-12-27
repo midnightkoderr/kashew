@@ -143,6 +143,10 @@ object PaymentParser {
         "(?=\\s+(?:on|from|via|using|with|ref|refno|upi|thru|through|towards|in|is|has|at|to|by|for|of|dated|avl|your|and)\\b" +
             "|\\s*[.,;:(\\n|]\\s|\\s*[;(\\n|]|\\s+-|\\s+\\d|[.]?\\s*$)"
     private const val NAME = "([\\p{L}\\d][^\\n;|(]{1,39}?)$NAME_END"
+
+    // "Ravi Kumar paid you"
+    private const val NAME_START_PAID = "([\\p{L}][\\p{L} .]{1,38}?)\\s+(?:paid|sent)\\s+(?:to\\s+)?you\\b"
+
     private val paidTo = listOf(
         Regex("\\bat\\s+$NAME", IGNORE_CASE),
         Regex("\\bto\\s+(?:vpa\\s+)?$NAME", IGNORE_CASE),
@@ -153,7 +157,6 @@ object PaymentParser {
         Regex("\\b(?:from|by)\\s+(?:vpa\\s+)?$NAME", IGNORE_CASE),
         Regex("(?:^|\\n)\\s*$NAME_START_PAID", IGNORE_CASE),
     )
-    private const val NAME_START_PAID = "([\\p{L}][\\p{L} .]{1,38}?)\\s+(?:paid|sent)\\s+(?:to\\s+)?you\\b"
 
     // An account or a phrase instead of a name
     private val notAName = Regex(
