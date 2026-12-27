@@ -28,6 +28,9 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "showFAQAndHelpLink": true,
     "showExtraInfoText": true,
     "selectedWalletPk": "0",
+    // No starred account: new transactions ask which account to use.
+    // selectedWalletPk is still kept, it sets the main currency
+    "noDefaultAccount": false,
     "selectedSubscriptionType": 0,
     "accentColor": toHexString(Color(0xFF1B447A)),
     "accentSystemColor": await systemColorByDefault(),

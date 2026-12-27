@@ -238,14 +238,15 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
                         amountDark: 0.35);
                     return EditRowEntry(
                       extraIcon: Provider.of<SelectedWalletPk>(context)
-                                  .selectedWalletPk ==
-                              wallet.walletPk
+                                      .selectedWalletPk ==
+                                  wallet.walletPk &&
+                              appStateSettings["noDefaultAccount"] != true
                           ? appStateSettings["outlinedIcons"]
                               ? Icons.star_outlined
                               : Icons.star_rounded
                           : Icons.star_outline,
                       onExtra: () async {
-                        setPrimaryWallet(
+                        toggleDefaultWallet(
                           wallet.walletPk,
                           allWallets:
                               Provider.of<AllWallets>(context, listen: false),
