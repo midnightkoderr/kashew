@@ -1,2 +1,9 @@
 # Miscellaneous
 /.vscode/
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
