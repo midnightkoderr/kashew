@@ -47,24 +47,45 @@ object BackupCrypto {
 
     /** Uses [savedKey] when the file was made with it, otherwise [password]. Throws WrongPasswordException. */
     fun decrypt(file: ByteArray, password: String?, savedKey: Key?): ByteArray {
-        if (!isEncrypted(file) || file.size < HEADER_BYTES + TAG_BITS / 8) throw WrongPasswordException()
-        val header = file.copyOf(HEADER_BYTES)
-        val reader = ByteBuffer.wrap(header, MAGIC.size, HEADER_BYTES - MAGIC.size)
-        val iterations = reader.int
-        val salt = ByteArray(SALT_BYTES).also { reader.get(it) }
-        val nonce = ByteArray(NONCE_BYTES).also { reader.get(it) }
-        if (iterations !in 1..MAX_ITERATIONS) throw WrongPasswordException()
-
+        val header = Header(file)
         val key = when {
-            password != null -> derive(password, salt, iterations)
-            savedKey != null && savedKey.salt.contentEquals(salt) && savedKey.iterations == iterations -> savedKey.bytes
+            password != null -> derive(password, header.salt, header.iterations)
+            savedKey != null && header.isFrom(savedKey) -> savedKey.bytes
             else -> throw WrongPasswordException()
         }
         return try {
-            cipher(Cipher.DECRYPT_MODE, key, nonce, header).doFinal(file, HEADER_BYTES, file.size - HEADER_BYTES)
+            cipher(Cipher.DECRYPT_MODE, key, header.nonce, header.bytes).doFinal(file, HEADER_BYTES, file.size - HEADER_BYTES)
         } catch (e: GeneralSecurityException) {
             throw WrongPasswordException()
         }
+    }
+
+    /** What is in front of the encrypted data. Throws WrongPasswordException when that is damaged */
+    private class Header(file: ByteArray) {
+        val bytes: ByteArray
+        val iterations: Int
+        val salt = ByteArray(SALT_BYTES)
+        val nonce = ByteArray(NONCE_BYTES)
+
+        init {
+            if (!isEncrypted(file) || file.size < HEADER_BYTES + TAG_BITS / 8) throw WrongPasswordException()
+            bytes = file.copyOf(HEADER_BYTES)
+            val reader = ByteBuffer.wrap(bytes, MAGIC.size, HEADER_BYTES - MAGIC.size)
+            iterations = reader.int
+            reader.get(salt)
+            reader.get(nonce)
+            if (iterations !in 1..MAX_ITERATIONS) throw WrongPasswordException()
+        }
+
+        fun isFrom(key: Key) = key.salt.contentEquals(salt) && key.iterations == iterations
+    }
+
+    fun isMadeWith(file: ByteArray, key: Key) = Header(file).isFrom(key)
+
+    /** The key for one file, to use again for others that were made with it. Takes about a second */
+    fun keyFor(file: ByteArray, password: String): Key {
+        val header = Header(file)
+        return Key(derive(password, header.salt, header.iterations), header.salt, header.iterations)
     }
 
     private fun cipher(mode: Int, key: ByteArray, nonce: ByteArray, header: ByteArray) =

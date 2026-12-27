@@ -14,6 +14,9 @@ Kashew is a private, offline expense tracker for Android. Your data stays on you
 - **Every kind of transaction:** expenses, income, upcoming, subscriptions, repeating, lent and borrowed money, and **refunds**. A refund goes back to the account you choose and reduces that category's spending instead of counting as income.
 - **Detects payments from notifications:** when a bank or payment app notification says you paid or received money, Kashew asks if you want to add it. It works with any app, needs no setup beyond notification access, and keeps what it found in a list until you add or dismiss it.
 - **Home screen widgets:** monthly and daily expenses and income, net worth, and quick add buttons.
+- **Receipt photos:** add photos from the camera or gallery to a transaction.
+- **Budget alerts:** a notification when 80% and 100% of a budget is spent.
+- **Hidden amounts:** show amounts blurred or as `****`, and tap the eye on the home page to see them until you leave the app.
 - **Backups you control:** export and import your data, plus automatic backups to a folder you choose that keep the 3 most recent copies.
 - **Your look:** light, dark and Material You themes, and four app icons (Rings and Ledger, each in white and in pure black for OLED screens), switchable in Settings.
 - **Many languages**, CSV import and export. Importing a CSV skips rows that are already in Kashew, so importing the same file twice doesn't add everything again.
@@ -24,7 +27,7 @@ Download the latest APK from the [Releases](../../releases) page: The APK is bui
 
 ## Privacy
 
-Kashew has no internet permission, so it can't send your data anywhere or download anything. It also opts out of Android's own backup, which would copy the data to your Google account. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). Because nothing is online, exchange rates are not refreshed automatically.
+Kashew has no internet permission, so it can't send your data anywhere or download anything. It also opts out of Android's own backup, which would copy the data to your Google account. Notification detection reads notifications on the phone only. There are no accounts, no analytics and no ads. With the app lock on, Kashew asks to unlock again after it has been in the background for a while (1 minute by default; change it under "Lock again after" in Settings). With the app lock or hidden amounts on, the list of recent apps shows Kashew blank; before Android 13 this also blocks screenshots. Because nothing is online, exchange rates are not refreshed automatically.
 
 ## Attribution
 
@@ -65,6 +68,7 @@ Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 
 - **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
+- **Receipt photos:** are copied to a `kashew-receipts` folder next to the backups, once per photo, and encrypted if a password is set. To get them back, import your data first, choose the same backup folder, then use "Restore receipt photos". Photos you delete are removed there too. A photo of a deleted transaction is kept for 30 days. Exported data files don't contain photos.
 - **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup. When nothing changed since the last backup, no new one is made, so the 3 copies go back further. Changed settings alone don't count; "Back up now" always makes one.
 - **When:** at 2 AM local time, every night or about once a week. A backup made during the day doesn't skip the coming night. The settings show when the next one runs. The first backup runs as soon as you turn it on.
 - **Password (optional):** encrypts automatic backups and exported data files (AES-256), which then end in `.enc`. Importing asks for the password, except on the phone where it is set. **A forgotten password can't be recovered.** Older backups in the folder stay unencrypted until new ones replace them.

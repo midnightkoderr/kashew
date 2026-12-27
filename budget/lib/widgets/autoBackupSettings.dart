@@ -1,5 +1,6 @@
 import 'package:budget/functions.dart';
 import 'package:budget/struct/backupEncryption.dart';
+import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openSnackbar.dart';
@@ -139,6 +140,33 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
     ));
   }
 
+  Future<void> restorePhotos() async {
+    if (backingUp) return;
+    backingUp = true;
+    try {
+      int? restored = await restoreReceipts(context);
+      if (restored != null) {
+        openSnackbar(SnackbarMessage(
+          title: "receipt-photos-restored"
+              .tr(namedArgs: {"count": restored.toString()}),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.receipt_long_outlined
+              : Icons.receipt_long_rounded,
+        ));
+      }
+    } catch (e) {
+      print("Could not restore the receipt photos: " + e.toString());
+      openSnackbar(SnackbarMessage(
+        title: "receipt-photos-restore-failed".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.warning_outlined
+            : Icons.warning_rounded,
+      ));
+    } finally {
+      backingUp = false;
+    }
+  }
+
   String formatMillis(int? millis) {
     if (millis == null || millis <= 0) return "never".tr().capitalizeFirst;
     return intl.DateFormat.yMMMd()
@@ -232,7 +260,9 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           SettingsContainer(
             title: "back-up-now".tr(),
             description: lastFailed
-                ? "backup-failed".tr()
+                ? (status!["lastResult"] == "receipts"
+                    ? "receipt-photos-backup-failed".tr()
+                    : "backup-failed".tr())
                 : "last-backup".tr() +
                     ": " +
                     formatMillis(status!["lastBackupMillis"] as int?) +
@@ -258,6 +288,15 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
                     ))
                 : backupNow,
           ),
+          if (folder != null)
+            SettingsContainer(
+              title: "restore-receipt-photos".tr(),
+              description: "restore-receipt-photos-description".tr(),
+              icon: appStateSettings["outlinedIcons"]
+                  ? Icons.receipt_long_outlined
+                  : Icons.receipt_long_rounded,
+              onTap: restorePhotos,
+            ),
           if (enabled && status!["batteryRestricted"] == true)
             SettingsContainer(
               title: "allow-background".tr(),

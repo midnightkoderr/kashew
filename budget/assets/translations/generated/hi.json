@@ -1303,5 +1303,17 @@
   "budget-alerts": "बजट अलर्ट",
   "budget-alerts-description": "जब बजट का 80% और 100% खर्च हो जाए",
   "budget-alert-spent": "{budget}: {percent} खर्च",
-  "budget-alert-over": "{budget}: बजट से ज़्यादा खर्च"
+  "budget-alert-over": "{budget}: बजट से ज़्यादा खर्च",
+  "receipt-photo": "रसीद की फ़ोटो",
+  "add-receipt-photo": "रसीद की फ़ोटो जोड़ें",
+  "camera": "कैमरा",
+  "gallery": "गैलरी",
+  "receipt-photo-failed": "फ़ोटो सहेजी या खोली नहीं जा सकी",
+  "delete-receipt-photo-question": "यह फ़ोटो मिटाएं?",
+  "restore-receipt-photos": "रसीद की फ़ोटो वापस लाएं",
+  "restore-receipt-photos-description": "बैकअप फ़ोल्डर से वे फ़ोटो लाता है जो इस फ़ोन पर नहीं हैं। पहले अपना डेटा आयात करें",
+  "receipt-photos-restored": "वापस लाई गई फ़ोटो: {count}",
+  "receipt-photos-restore-failed": "फ़ोटो वापस नहीं लाई जा सकीं",
+  "receipt-photos-backup-failed": "डेटा का बैकअप हो गया, पर रसीद की सभी फ़ोटो का नहीं",
+  "export-without-receipt-photos": "रसीद की फ़ोटो के बिना: उन्हें ऑटो बैकअप सहेजता है"
 }

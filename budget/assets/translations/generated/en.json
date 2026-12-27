@@ -1303,5 +1303,17 @@
   "budget-alerts": "Budget alerts",
   "budget-alerts-description": "When 80% and 100% of a budget is spent",
   "budget-alert-spent": "{budget}: {percent} spent",
-  "budget-alert-over": "{budget}: over budget"
+  "budget-alert-over": "{budget}: over budget",
+  "receipt-photo": "Receipt photo",
+  "add-receipt-photo": "Add receipt photo",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "receipt-photo-failed": "Could not save or open the photo",
+  "delete-receipt-photo-question": "Delete this photo?",
+  "restore-receipt-photos": "Restore receipt photos",
+  "restore-receipt-photos-description": "Copies photos missing on this phone from the backup folder. Import your data first",
+  "receipt-photos-restored": "Photos restored: {count}",
+  "receipt-photos-restore-failed": "Could not restore the photos",
+  "receipt-photos-backup-failed": "Data backed up, but not all receipt photos",
+  "export-without-receipt-photos": "Without receipt photos: automatic backup saves those"
 }

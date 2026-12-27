@@ -26,6 +26,17 @@ class BackupCryptoTest {
     }
 
     @Test
+    fun oneKeyOpensAllFilesMadeWithIt() {
+        val first = BackupCrypto.encrypt(data, key)
+        val second = BackupCrypto.encrypt(data.copyOf(10), key)
+        val made = BackupCrypto.keyFor(first, "पासवर्ड 123")
+        assertTrue(BackupCrypto.isMadeWith(second, made))
+        assertArrayEquals(data.copyOf(10), BackupCrypto.decrypt(second, null, made))
+        checkRefused(second, null, BackupCrypto.keyFor(second, "other"))
+        assertFalse(BackupCrypto.isMadeWith(second, BackupCrypto.createKey("पासवर्ड 123")))
+    }
+
+    @Test
     fun refusesAWrongPasswordAndDamagedFiles() {
         val file = BackupCrypto.encrypt(data, key)
         checkRefused(file, "wrong")

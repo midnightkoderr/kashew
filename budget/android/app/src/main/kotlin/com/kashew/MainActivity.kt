@@ -245,6 +245,12 @@ class MainActivity : FlutterFragmentActivity() {
                         applicationContext, File(call.argument<String>("path")!!), call.argument<String>("password"),
                     ).path
                 }
+                "restoreReceipts" -> inBackground(result) {
+                    ReceiptBackup.restore(
+                        applicationContext, call.argument<List<String>>("transactionPks").orEmpty().toSet(),
+                        call.argument<String>("password"),
+                    )
+                }
                 "backupNow" -> {
                     Thread {
                         val ok = AutoBackup.runBackup(applicationContext, force = true)

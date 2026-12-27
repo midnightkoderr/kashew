@@ -11,6 +11,7 @@ import 'package:budget/pages/settingsPage.dart';
 import 'package:budget/pages/transactionsListPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/navBarIconsData.dart';
+import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/upcomingTransactionsFunctions.dart';
 import 'package:flutter/scheduler.dart';
@@ -29,6 +30,7 @@ import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
 import 'package:budget/widgets/radioItems.dart';
+import 'package:budget/widgets/receiptPhotos.dart';
 import 'package:budget/widgets/selectAmount.dart';
 import 'package:budget/widgets/selectCategory.dart';
 import 'package:budget/widgets/tappable.dart';
@@ -162,6 +164,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       appStateSettings["noDefaultAccount"] != true;
   String? templatePk;
   bool notesInputFocused = false;
+  // Photos for a transaction that isn't saved yet
+  final List<String> waitingReceiptPhotos = [];
   bool showMoreOptions = false;
   List<String> selectedExcludedBudgetPks = [];
   late bool isAddedToLoanObjective =
@@ -602,6 +606,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (rowId != null) {
         final Transaction transactionJustAdded =
             await database.getTransactionFromRowId(rowId);
+        await saveWaitingReceiptPhotos(transactionJustAdded.transactionPk);
 
         // Do the flash animation only if the date was changed
         if (transactionJustAdded.dateCreated !=
@@ -655,6 +660,24 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ));
       }
       return false;
+    }
+  }
+
+  // The transaction is saved by now, so a photo that fails must not undo that
+  Future<void> saveWaitingReceiptPhotos(String transactionPk) async {
+    for (String path in [...waitingReceiptPhotos]) {
+      try {
+        await saveReceiptPhoto(transactionPk, path);
+        waitingReceiptPhotos.remove(path);
+      } catch (e) {
+        print("Could not save a receipt photo: " + e.toString());
+        openSnackbar(SnackbarMessage(
+          title: "receipt-photo-failed".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.warning_outlined
+              : Icons.warning_rounded,
+        ));
+      }
     }
   }
 
@@ -751,7 +774,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   // When creating a new entry only
   void showDiscardChangesPopupIfNotEditing() {
     Transaction transactionCreated = createTransaction();
-    if (transactionCreated != transactionInitial &&
+    if ((transactionCreated != transactionInitial ||
+            waitingReceiptPhotos.isNotEmpty) &&
         widget.transaction == null) {
       discardChangesPopup(context, forceShow: true);
     } else {
@@ -1147,6 +1171,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               });
             },
             setSelectedNoteController: setSelectedNoteController,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+              start: 22, end: 22, top: 10),
+          child: ReceiptPhotos(
+            transactionPk: widget.transaction?.transactionPk,
+            waitingPhotos: waitingReceiptPhotos,
           ),
         ),
       ],
