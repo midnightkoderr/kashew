@@ -7195,6 +7195,13 @@ class FinanceDatabase extends _$FinanceDatabase {
     return totalDoubleStream(mergedStreams);
   }
 
+  Future<List<Transaction>> getTransactionsFromPks(
+      List<String> transactionPks) {
+    return (select(transactions)
+          ..where((t) => t.transactionPk.isIn(transactionPks)))
+        .get();
+  }
+
   Future<Transaction> getTransactionFromPk(String transactionPk) {
     return (select(transactions)
           ..where((t) => t.transactionPk.equals(transactionPk)))

@@ -5,6 +5,7 @@ import 'package:budget/pages/editWalletsPage.dart';
 import 'package:budget/pages/settingsPage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
+import 'package:budget/struct/repeatDates.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/button.dart';
@@ -1098,12 +1099,11 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
 
   // The next date after `from` for the chosen repeat
   DateTime nextRepeatDate(DateTime from) {
-    return DateTime(
-      from.year + (repeat == BudgetReoccurence.yearly ? 1 : 0),
-      from.month + (repeat == BudgetReoccurence.monthly ? 1 : 0),
-      from.day + (repeat == BudgetReoccurence.weekly ? 7 : 0),
-      from.hour,
-      from.minute,
+    return RepeatDates.next(
+      DateTime(from.year, from.month, from.day, from.hour, from.minute),
+      years: repeat == BudgetReoccurence.yearly ? 1 : 0,
+      months: repeat == BudgetReoccurence.monthly ? 1 : 0,
+      days: repeat == BudgetReoccurence.weekly ? 7 : 0,
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
+import 'package:budget/struct/repeatDates.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/struct/initializeNotifications.dart';
@@ -36,19 +37,17 @@ Future createNewSubscriptionTransaction(
       } else if (transaction.reoccurrence == BudgetReoccurence.daily) {
         dayOffset = transaction.periodLength ?? 0;
       }
-      DateTime newDate = DateTime(
-        transaction.dateCreated.year + yearOffset,
-        transaction.dateCreated.month + monthOffset,
-        transaction.dateCreated.day + dayOffset,
-        transaction.dateCreated.hour,
-        transaction.dateCreated.minute,
-        transaction.dateCreated.second,
-        transaction.dateCreated.millisecond,
+      DateTime newDate = RepeatDates.next(
+        transaction.dateCreated,
+        years: yearOffset,
+        months: monthOffset,
+        days: dayOffset,
+        anchorDay: await getRepeatAnchorDay(transaction),
       );
 
       // After end date
       if (transaction.endDate != null &&
-          transaction.endDate!.isBefore(newDate)) {
+          RepeatDates.isAfterEnd(newDate, transaction.endDate!)) {
         String transactionName = await getTransactionLabel(transaction);
         openSnackbar(
           SnackbarMessage(
@@ -132,6 +131,20 @@ Future createNewSubscriptionTransaction(
   }
 }
 
+// The day of the month this repeating transaction was set up with, see RepeatDates
+Future<int> getRepeatAnchorDay(Transaction transaction) async {
+  DateTime date = transaction.dateCreated;
+  if (RepeatDates.isLastDayOfMonth(date) == false) return date.day;
+  List<Transaction> earlier = await database
+      .getTransactionsFromPks(getEarlierPredictableKeys(transaction.transactionPk));
+  return RepeatDates.anchorDay(date, [
+    for (Transaction transaction in earlier) ...[
+      transaction.dateCreated,
+      if (transaction.originalDateDue != null) transaction.originalDateDue!,
+    ]
+  ]);
+}
+
 int? countTransactionOccurrences({
   required TransactionSpecialType? type,
   required BudgetReoccurence? reoccurrence,
@@ -162,31 +175,8 @@ int? countTransactionOccurrences({
     dayOffset = periodLength;
   }
 
-  DateTime currentDate = dateCreated;
-
-  int occurrenceCount = 0;
-
-  while (!endDate.isBefore(currentDate)) {
-    occurrenceCount++;
-
-    currentDate = DateTime(
-      currentDate.year + yearOffset,
-      currentDate.month + monthOffset,
-      currentDate.day + dayOffset,
-      currentDate.hour,
-      currentDate.minute,
-      currentDate.second,
-      currentDate.millisecond,
-    );
-
-    if (endDate.isBefore(currentDate)) {
-      break;
-    } else if (occurrenceCount > 999) {
-      return null;
-    }
-  }
-
-  return occurrenceCount;
+  return RepeatDates.count(dateCreated, endDate,
+      years: yearOffset, months: monthOffset, days: dayOffset);
 }
 
 // We create a predictable key when a new repeat transaction is made
@@ -209,6 +199,19 @@ String updatePredictableKey(String originalKey) {
   } else {
     return "$originalKey::predict::1";
   }
+}
+
+// The keys of the transactions this one was repeated from, see updatePredictableKey
+List<String> getEarlierPredictableKeys(String key) {
+  List<String> parts = key.split("::predict::");
+  int? number = parts.length == 2 ? int.tryParse(parts[1]) : null;
+  if (number == null) return [];
+  return [
+    parts[0],
+    // The most recent ones are enough
+    for (int i = number - 1; i > 0 && i >= number - 60; i--)
+      "${parts[0]}::predict::$i",
+  ];
 }
 
 Future openPayPopup(
