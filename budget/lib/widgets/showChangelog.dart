@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 2.8.0
+    Budgets with a custom period, such as a trip, show as Completed after their end date, and 7 days later they no longer appear when adding a transaction
+
     < 2.7.1
     You can now remove the star from an account on the Accounts page: with no starred account, new transactions ask which account to use
     The bill splitter and CSV import also ask which account to use when no account is starred, and deleting the starred account no longer stars another one
