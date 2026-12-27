@@ -495,6 +495,21 @@ void mergeWalletPopup(
   }
 }
 
+// The account to save new entries to: the starred one, or ask when there is none.
+// Returns null if the user closed the popup without choosing
+Future<String?> getWalletPkForNewEntries(BuildContext context) async {
+  if (appStateSettings["noDefaultAccount"] != true ||
+      Provider.of<AllWallets>(context, listen: false).list.length <= 1) {
+    return appStateSettings["selectedWalletPk"];
+  }
+  TransactionWallet? wallet = await selectWalletPopup(
+    context,
+    allowEditWallet: true,
+    allowDeleteWallet: false,
+  );
+  return wallet?.walletPk;
+}
+
 Future<TransactionWallet?> selectWalletPopup(
   BuildContext context, {
   List<String>? removeWalletPks,

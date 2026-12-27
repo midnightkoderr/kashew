@@ -395,16 +395,20 @@ class AmountAccount extends StatelessWidget {
 // removes the star, then new transactions ask which account to use
 Future<void> toggleDefaultWallet(String walletPk,
     {AllWallets? allWallets}) async {
-  bool isStarred = appStateSettings["noDefaultAccount"] != true &&
-      appStateSettings["selectedWalletPk"] == walletPk;
-  await updateSettings("noDefaultAccount", isStarred, updateGlobalState: false);
-  if (isStarred) {
-    // Notify listeners so the star is redrawn
-    selectedWalletPkController
-        .add(SelectedWalletPk(selectedWalletPk: walletPk));
+  if (appStateSettings["noDefaultAccount"] != true &&
+      appStateSettings["selectedWalletPk"] == walletPk) {
+    await removeDefaultWallet();
   } else {
+    await updateSettings("noDefaultAccount", false, updateGlobalState: false);
     await setPrimaryWallet(walletPk, allWallets: allWallets);
   }
+}
+
+Future<void> removeDefaultWallet() async {
+  await updateSettings("noDefaultAccount", true, updateGlobalState: false);
+  // Notify listeners so the star is redrawn
+  selectedWalletPkController.add(
+      SelectedWalletPk(selectedWalletPk: appStateSettings["selectedWalletPk"]));
 }
 
 // set selectedWallet, update selectedWallet
