@@ -253,6 +253,8 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
     String timeRangeString = startDateString == endDateString
         ? startDateString
         : startDateString + " – " + endDateString;
+    if (isBudgetCompleted(widget.budget))
+      timeRangeString += " • " + "completed".tr();
     bool showingSelectedPeriodAppBar = widget.openedFromHistory == true;
     return WillPopScope(
       onWillPop: () async {
@@ -1047,13 +1049,17 @@ class _BudgetLineGraphState extends State<BudgetLineGraph> {
   List<DateTimeRange> dateTimeRanges = [];
   int longestDateRange = 0;
 
-  void didUpdateWidget(oldWidget) {
+  @override
+  void didUpdateWidget(covariant BudgetLineGraph oldWidget) {
+    super.didUpdateWidget(oldWidget);
     if (oldWidget != widget) {
       _init();
     }
   }
 
-  initState() {
+  @override
+  void initState() {
+    super.initState();
     _init();
   }
 

@@ -527,9 +527,6 @@ void discardChangesPopup(context,
     currentObject,
     Function? onDiscard,
     bool forceShow = false}) async {
-  print(previousObject);
-  print(currentObject);
-
   if (forceShow == false &&
       previousObject == currentObject &&
       previousObject != null &&
@@ -548,9 +545,6 @@ void discardChangesPopup(context,
       previousObject != null &&
       currentObject != null &&
       previousObject.toString() == currentObject.toString()) {
-    print(previousObject.toString());
-    print(currentObject.toString());
-
     popRoute(context);
   } else {
     await openPopup(
