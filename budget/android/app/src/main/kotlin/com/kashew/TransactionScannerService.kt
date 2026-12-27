@@ -36,8 +36,18 @@ class TransactionScannerService : NotificationListenerService() {
         private const val KEEPALIVE_NOTIFICATION_ID = 911
         private const val OWN_PACKAGE = "com.kashew"
         private const val PAYLOAD_EXTRA = "transaction_payload"
-        private const val DEDUP_WINDOW_MS = 10 * 60 * 1000L
-        private val recentMatches = LinkedHashMap<String, Long>()
+        private const val SAME_TEXT_MS = 10 * 60 * 1000L
+        private const val OTHER_APP_MS = 3 * 60 * 1000L
+
+        private class Recent(val amount: Double, val income: Boolean?, val app: String, val text: String, val time: Long)
+        private val recent = ArrayList<Recent>()
+
+        // People talk about money here. A template still works for these apps
+        private val CHAT_APPS = setOf(
+            "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thoughtcrime.securesms",
+            "com.facebook.orca", "com.instagram.android", "com.discord", "com.Slack",
+            "com.microsoft.teams", "com.snapchat.android",
+        )
 
         /**
          * Whether the system has actually bound the listener service.
@@ -268,43 +278,76 @@ class TransactionScannerService : NotificationListenerService() {
 
     private fun handleNotification(context: Context, sbn: StatusBarNotification) {
         try {
-            val message = buildMessage(sbn)
-            val templates = loadTemplates(context)
-            for (template in templates) {
-                if (template.ignore) continue
-                if (!message.contains(template.contains)) continue
+            if (!isScanningEnabled(context)) return
+            // A summary only repeats the notifications grouped under it
+            if (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
-                val amount = getAmount(message, template.amountBefore, template.amountAfter)
-                if (amount == null) break
+            val text = readText(sbn)
+            if (text.isBlank()) return
+            // Templates are matched against this form since the first versions
+            val message = "Package name: ${sbn.packageName}\n" +
+                "Notification removed: false\n\n----\n\n" + text
+            val templates = loadTemplates(context).filter { message.contains(it.contains) }
+            if (templates.any { it.ignore }) return
+            val template = templates.firstOrNull()
 
-                // Auto mode needs no title; other modes extract the title using before/after anchor strings
-                val title = if (template.amountBefore == "auto" && template.amountAfter == "auto") {
-                    null
-                } else {
-                    getTitle(message, template.titleBefore, template.titleAfter)
-                }
+            val payment = when {
+                // Without a template the text has to look like a payment that happened
+                template == null -> if (sbn.packageName in CHAT_APPS) null else PaymentParser.parse(text)
+                template.amountBefore == "auto" -> PaymentParser.parse(text, anyAmount = true)
+                else -> parseWithTemplate(message, text, template)
+            } ?: return
+            if (isDuplicate(payment, sbn.packageName, text)) return
 
-                val key = "${template.pk}_${amount}_${message.hashCode()}"
-                if (isDuplicate(key)) return
-                markCaptured(key)
-
-                showPromptNotification(context, template.pk, amount, title)
-                break
-            }
+            val stored = DetectedPayments.add(context, payment, template?.pk, appName(context, sbn.packageName), text)
+            showPromptNotification(context, payment, stored.toString())
         } catch (e: Exception) {
             Log.e(TAG, "handleNotification error", e)
         }
     }
 
-    private fun buildMessage(sbn: StatusBarNotification): String {
-        val extras = sbn.notification?.extras
-        val title = extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
-        val content = extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
-        return "Package name: ${sbn.packageName}\n" +
-            "Notification removed: false\n" +
-            "\n----\n\n" +
-            "Notification Title: $title\n\n" +
-            "Notification Content: $content"
+    /** The app stores its settings as JSON, see updateSettings in settings.dart */
+    private fun isScanningEnabled(context: Context): Boolean = try {
+        val settings = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getString("flutter.userSettings", null)
+        settings != null && JSONObject(settings).optBoolean("notificationScanning", false)
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun readText(sbn: StatusBarNotification): String {
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
+        // The big text is the full message, the normal one can be cut off
+        val content = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.takeIf { it.isNotBlank() }
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        return "$title\n$content".trim()
+    }
+
+    private fun appName(context: Context, packageName: String): String = try {
+        val manager = context.packageManager
+        manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0)).toString()
+    } catch (e: Exception) {
+        packageName
+    }
+
+    /** Old templates mark the text around the amount and the title */
+    private fun parseWithTemplate(message: String, text: String, template: Template): DetectedPayment? {
+        val number = textBetween(message, template.amountBefore, template.amountAfter)
+            ?.filter { it.isDigit() || it == '.' || it == ',' }?.trim('.', ',') ?: return null
+        val amount = PaymentParser.parseNumber(number)?.takeIf { it > 0 } ?: return null
+        val parsed = PaymentParser.parse(text, anyAmount = true)
+        val title = textBetween(message, template.titleBefore, template.titleAfter)
+            ?.replace("\n", " ")?.trim()?.takeIf { it.isNotEmpty() }
+        return DetectedPayment(amount, parsed?.currency ?: "", parsed?.income, title ?: parsed?.title)
+    }
+
+    private fun textBetween(message: String, before: String, after: String): String? {
+        if (before.isEmpty() || after.isEmpty()) return null
+        val start = message.indexOf(before)
+        if (start == -1) return null
+        val end = message.indexOf(after, start + before.length)
+        return if (end == -1) null else message.substring(start + before.length, end)
     }
 
     private fun loadTemplates(context: Context): List<Template> {
@@ -353,82 +396,28 @@ class TransactionScannerService : NotificationListenerService() {
         return list
     }
 
-    private fun getAmount(message: String, before: String, after: String): Double? {
-        return try {
-            if (before == "auto" && after == "auto") {
-                var amount: Double? = null
-                amount = parseAmount(Regex("[¥\$€£]\\s*([\\d,]+\\.?\\d*)").find(message)?.groupValues?.getOrNull(1))
-                if (amount == null) {
-                    amount = parseAmount(Regex("[¥\$€£]([\\d,]+\\.?\\d*)").find(message)?.groupValues?.getOrNull(1))
-                }
-                if (amount == null) {
-                    amount = parseAmount(Regex("([\\d,]+\\.?\\d*)\\s*[¥\$€£元角分]").find(message)?.groupValues?.getOrNull(1))
-                }
-                amount
-            } else {
-                val start = message.indexOf(before) + before.length
-                if (start < before.length) return null
-                val end = message.indexOf(after, start)
-                val amountString = message.substring(start, end)
-                val clean = amountString
-                    .replace(Regex("[\\s]"), "")
-                    .replace(Regex("[¥\$€£]"), "")
-                    .replace(",", "")
-                clean.toDoubleOrNull()
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun parseAmount(raw: String?): Double? {
-        if (raw == null) return null
-        return raw.replace(",", "").toDoubleOrNull()
-    }
-
-    private fun getTitle(message: String, before: String, after: String): String? {
-        return try {
-            val start = message.indexOf(before) + before.length
-            val end = message.indexOf(after, start)
-            var title = message.substring(start, end)
-            title = title.replace("\n", "")
-            title = title.lowercase()
-            if (title.isNotEmpty()) {
-                title = title.substring(0, 1).uppercase() + title.substring(1)
-            }
-            title
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun isDuplicate(key: String): Boolean {
-        prune()
-        return recentMatches.containsKey(key)
-    }
-
-    private fun markCaptured(key: String) {
-        prune()
-        recentMatches[key] = System.currentTimeMillis()
-    }
-
-    private fun prune() {
+    /**
+     * One payment often gives several notifications: from the bank's app, the payment app and an SMS.
+     * The same amount in the same direction from another app shortly after is taken as the same payment.
+     * From the same app only the same text is, because two equal payments are possible.
+     */
+    private fun isDuplicate(payment: DetectedPayment, app: String, text: String): Boolean = synchronized(recent) {
         val now = System.currentTimeMillis()
-        val it = recentMatches.entries.iterator()
-        while (it.hasNext()) {
-            if (now - it.next().value > DEDUP_WINDOW_MS) it.remove()
+        recent.removeAll { now - it.time > SAME_TEXT_MS }
+        val duplicate = recent.any {
+            it.amount == payment.amount && (
+                (it.app == app && it.text == text) ||
+                    (
+                        it.app != app && now - it.time <= OTHER_APP_MS &&
+                            (it.income == null || payment.income == null || it.income == payment.income)
+                        )
+                )
         }
+        if (!duplicate) recent.add(Recent(payment.amount, payment.income, app, text, now))
+        duplicate
     }
 
-    private fun showPromptNotification(context: Context, templatePk: String, amount: Double, title: String?) {
-        val payload = JSONObject().apply {
-            put("type", "addTransaction")
-            put("amount", amount.toString())
-            put("templatePk", templatePk)
-            if (title != null) put("title", title)
-        }
-        val payloadJson = payload.toString()
-
+    private fun showPromptNotification(context: Context, payment: DetectedPayment, payloadJson: String) {
         createChannel(context)
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -449,7 +438,15 @@ class TransactionScannerService : NotificationListenerService() {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
         }
-        val amountString = String.format(Locale.US, "%.2f", amount)
+        val symbol = when (payment.currency) {
+            "inr" -> "₹"
+            "usd" -> "$"
+            "eur" -> "€"
+            "gbp" -> "£"
+            "cny" -> "¥"
+            else -> ""
+        }
+        val amountString = symbol + String.format(Locale.US, "%.2f", payment.amount)
         builder.setSmallIcon(R.drawable.notification_icon_android2)
             .setContentTitle(context.getString(R.string.scanner_detected_title))
             .setContentText(context.getString(R.string.scanner_detected_text, amountString))

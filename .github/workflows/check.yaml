@@ -95,6 +95,11 @@ jobs:
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
             "kashew-${VERSION}-pr${PR_NUMBER}-arm64-v8a.apk"
 
+      # After the build, which creates the Gradle wrapper and compiles the code
+      - name: Test payment detection
+        if: steps.keystore.outputs.signed == 'true'
+        run: cd android && ./gradlew :app:testReleaseUnitTest --tests 'com.kashew.*' --console=plain
+
       - name: Build debug APK (no signing secrets)
         if: steps.keystore.outputs.signed != 'true'
         run: flutter build apk --debug --target-platform android-arm64
