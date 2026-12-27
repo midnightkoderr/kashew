@@ -28,6 +28,7 @@ String getChangelogString() {
   return """
     < 2.10.0
     Fixed nightly backups being skipped: a backup made during the day no longer cancels the one at 2 AM, and Android can't delay it as easily
+    Nothing is saved on nights without changes, so the 3 backups that are kept go back further
     The backup settings show when the next backup runs, and warn when battery saving can stop it
     New Backup Password: encrypt automatic backups and exported data files. Without the password they can't be opened, so keep it safe
 

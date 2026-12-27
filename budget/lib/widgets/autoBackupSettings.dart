@@ -236,6 +236,11 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
                 : "last-backup".tr() +
                     ": " +
                     formatMillis(status!["lastBackupMillis"] as int?) +
+                    // Checked later than that, but there was nothing new
+                    (((status!["lastUnchangedMillis"] as int?) ?? 0) >
+                            ((status!["lastBackupMillis"] as int?) ?? 0)
+                        ? " (" + "backup-no-changes".tr() + ")"
+                        : "") +
                     (status!["nextBackupMillis"] == null
                         ? ""
                         : "\n" +

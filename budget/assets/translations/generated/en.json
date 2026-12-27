@@ -1293,5 +1293,6 @@
   "enter-backup-password": "Enter Backup Password",
   "wrong-backup-password": "Wrong password, or the file is damaged. Try again.",
   "password": "Password",
-  "repeat-password": "Repeat password"
+  "repeat-password": "Repeat password",
+  "backup-no-changes": "no changes since"
 }

@@ -65,7 +65,7 @@ Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 
 - **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
-- **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup.
+- **How many:** the 3 most recent backups are kept. Older ones are deleted after each new backup. When nothing changed since the last backup, no new one is made, so the 3 copies go back further. Changed settings alone don't count; "Back up now" always makes one.
 - **When:** at 2 AM local time, every night or about once a week. A backup made during the day doesn't skip the coming night. The settings show when the next one runs. The first backup runs as soon as you turn it on.
 - **Password (optional):** encrypts automatic backups and exported data files (AES-256), which then end in `.enc`. Importing asks for the password, except on the phone where it is set. **A forgotten password can't be recovered.** Older backups in the folder stay unencrypted until new ones replace them.
 - **Checked first:** every backup is copied and checked before it is saved to the folder. A failed backup never replaces a good one.

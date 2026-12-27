@@ -1293,5 +1293,6 @@
   "enter-backup-password": "बैकअप पासवर्ड डालें",
   "wrong-backup-password": "पासवर्ड गलत है या फ़ाइल खराब है। फिर कोशिश करें।",
   "password": "पासवर्ड",
-  "repeat-password": "पासवर्ड दोबारा डालें"
+  "repeat-password": "पासवर्ड दोबारा डालें",
+  "backup-no-changes": "तब से कोई बदलाव नहीं"
 }

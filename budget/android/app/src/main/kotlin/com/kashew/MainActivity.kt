@@ -69,6 +69,7 @@ class MainActivity : FlutterFragmentActivity() {
             "intervalDays" to AutoBackup.intervalDays(this),
             "lastBackupMillis" to prefs.getLong("lastBackupMillis", 0L),
             "lastResult" to prefs.getString("lastResult", null),
+            "lastUnchangedMillis" to prefs.getLong("lastUnchangedMillis", 0L),
             "nextBackupMillis" to AutoBackup.nextBackupMillis(this),
             "encrypted" to AutoBackup.isEncrypted(this),
             "batteryRestricted" to !(getSystemService(POWER_SERVICE) as PowerManager)
@@ -232,7 +233,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "backupNow" -> {
                     Thread {
-                        val ok = AutoBackup.runBackup(applicationContext)
+                        val ok = AutoBackup.runBackup(applicationContext, force = true)
                         runOnUiThread { result.success(ok) }
                     }.start()
                 }

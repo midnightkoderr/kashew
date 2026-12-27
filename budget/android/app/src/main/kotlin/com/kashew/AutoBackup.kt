@@ -59,13 +59,15 @@ object AutoBackup {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun lastBackupMillis(context: Context) = prefs(context).getLong("lastBackupMillis", 0L)
+    /** The last time the data was backed up, or was found to be the same as in the last backup */
+    private fun lastRunMillis(context: Context) =
+        maxOf(prefs(context).getLong("lastBackupMillis", 0L), prefs(context).getLong("lastUnchangedMillis", 0L))
 
     private fun isReady(context: Context) = isEnabled(context) && treeUri(context) != null
 
     /** When the next backup runs, or null when automatic backups are off */
     fun nextBackupMillis(context: Context): Long? =
-        if (isReady(context)) BackupSchedule.nextDueMillis(lastBackupMillis(context), intervalDays(context)) else null
+        if (isReady(context)) BackupSchedule.nextDueMillis(lastRunMillis(context), intervalDays(context)) else null
 
     /**
      * Schedules the next backup as a one-shot alarm for 2 AM (see BackupSchedule).
@@ -169,12 +171,17 @@ object AutoBackup {
 
     // ---- the backup itself -----------------------------------------------------------
 
-    /** Returns true when a new backup file was written. Never throws. */
+    /**
+     * Returns false when it failed, never throws. Without [force] nothing is written when the data is the same
+     * as in the last backup, so the copies that are kept go back further.
+     */
     @Synchronized
-    fun runBackup(context: Context): Boolean {
+    fun runBackup(context: Context, force: Boolean = false): Boolean {
         val prefs = prefs(context)
         val copy = File(context.cacheDir, "auto-backup.sqlite")
         var target: Uri? = null
+        var dataHash = ""
+        var name = ""
         try {
             val tree = treeUri(context) ?: throw IllegalStateException("No backup folder selected")
             if (!hasWritePermission(context, tree)) throw IllegalStateException("No access to the backup folder")
@@ -183,11 +190,20 @@ object AutoBackup {
             // Only a checked copy goes to the folder, so a bad one never replaces a good backup
             AppDatabase.copyTo(dbFile, copy)
 
+            // A new folder or password needs a new file, even for the same data
+            dataHash = AppDatabase.dataHash(copy) + "|" + tree + "|" + prefs.getString("encryptionSalt", "")
+            if (!force && dataHash == prefs.getString("lastDataHash", null) &&
+                listBackups(context, tree).any { it.first == prefs.getString("lastBackupName", null) }
+            ) {
+                prefs.edit().putLong("lastUnchangedMillis", System.currentTimeMillis()).putString("lastResult", "ok").apply()
+                return true
+            }
+
             val resolver = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
             val encrypted = encrypt(context, copy.readBytes())
-            val name = FILE_PREFIX + stamp + (if (encrypted != null) ENCRYPTED_SUFFIX else FILE_SUFFIX)
+            name = FILE_PREFIX + stamp + (if (encrypted != null) ENCRYPTED_SUFFIX else FILE_SUFFIX)
             val created = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
                 ?: throw IllegalStateException("Could not create the backup file")
             target = created
@@ -208,6 +224,7 @@ object AutoBackup {
         } catch (e: Exception) {
             Log.w(TAG, "Could not remove old backups", e)
         }
+        prefs.edit().putString("lastDataHash", dataHash).putString("lastBackupName", name).apply()
         saveResult(prefs, true, "ok")
         return true
     }
@@ -230,6 +247,19 @@ object AutoBackup {
 
     /** Keeps the KEEP newest backup files (names sort by their timestamp) and deletes the rest. */
     private fun trimOldBackups(context: Context, tree: Uri) {
+        for ((name, id) in listBackups(context, tree).sortedByDescending { it.first }.drop(KEEP)) {
+            try {
+                DocumentsContract.deleteDocument(
+                    context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, id),
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not delete old backup $name", e)
+            }
+        }
+    }
+
+    /** The backup files in the folder: display name to document id */
+    private fun listBackups(context: Context, tree: Uri): List<Pair<String, String>> {
         val resolver = context.contentResolver
         val treeId = DocumentsContract.getTreeDocumentId(tree)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId)
@@ -245,14 +275,7 @@ object AutoBackup {
                 if (name.startsWith(FILE_PREFIX) && (name.endsWith(FILE_SUFFIX) || name.endsWith(ENCRYPTED_SUFFIX))) backups.add(name to id)
             }
         }
-        backups.sortByDescending { it.first }
-        for ((name, id) in backups.drop(KEEP)) {
-            try {
-                DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, id))
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not delete old backup $name", e)
-            }
-        }
+        return backups
     }
 }
 

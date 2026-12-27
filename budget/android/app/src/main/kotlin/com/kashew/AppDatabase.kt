@@ -1,11 +1,16 @@
 package com.kashew
 
 import android.content.Context
+import android.database.Cursor
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import java.io.DataOutputStream
 import java.io.File
+import java.io.OutputStream
 import java.io.RandomAccessFile
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 
 /** Access to the app's database file from native code. The app itself (Dart) owns the file. */
 object AppDatabase {
@@ -52,6 +57,47 @@ object AppDatabase {
             it.readInt().toLong()
         }
         return listOf(database.length(), database.lastModified(), counter)
+    }
+
+    /**
+     * A hash of everything the user entered. The stored settings are left out: they are written each time
+     * the app closes and hold things like how often it was opened, so they always look changed.
+     */
+    fun dataHash(database: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val out = DataOutputStream(DigestOutputStream(object : OutputStream() {
+            override fun write(b: Int) = Unit
+        }, digest))
+        openReadOnly(database).use { db ->
+            val tables = db.rawQuery(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' " +
+                    "AND name NOT IN ('app_settings', 'android_metadata') ORDER BY name", null,
+            ).use { cursor -> generateSequence { if (cursor.moveToNext()) cursor.getString(0) else null }.toList() }
+            for (table in tables) {
+                out.writeUTF(table)
+                db.rawQuery("SELECT * FROM \"$table\" ORDER BY rowid", null).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        for (column in 0 until cursor.columnCount) {
+                            val type = cursor.getType(column)
+                            out.writeInt(type)
+                            when (type) {
+                                Cursor.FIELD_TYPE_INTEGER -> out.writeLong(cursor.getLong(column))
+                                Cursor.FIELD_TYPE_FLOAT -> out.writeDouble(cursor.getDouble(column))
+                                Cursor.FIELD_TYPE_STRING -> writeBytes(out, cursor.getString(column).toByteArray())
+                                Cursor.FIELD_TYPE_BLOB -> writeBytes(out, cursor.getBlob(column))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        out.flush()
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun writeBytes(out: DataOutputStream, bytes: ByteArray) {
+        out.writeInt(bytes.size)
+        out.write(bytes)
     }
 
     private fun isHealthy(database: File): Boolean {
