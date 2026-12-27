@@ -10,7 +10,7 @@ import java.io.File
 /** Keeps a copy of the receipt photos in the backup folder. The app's side is lib/struct/receiptStore.dart */
 object ReceiptBackup {
     private const val TAG = "KashewReceipts"
-    private const val FOLDER = "kashew-receipts"
+    private const val FOLDER = "imported-receipts"
 
     private fun photos(context: Context) = File(AppDatabase.file(context).parentFile, "receipts")
 
