@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - 'budget/**'
+      # Tests are not part of the app
+      - '!budget/test/**'
   workflow_dispatch:
     inputs:
       reason:
