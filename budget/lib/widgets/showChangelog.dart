@@ -28,7 +28,9 @@ String getChangelogString() {
   return """
     < 2.7.1
     You can now remove the star from an account on the Accounts page: with no starred account, new transactions ask which account to use
+    The bill splitter and CSV import also ask which account to use when no account is starred, and deleting the starred account no longer stars another one
     Fixed Chinese text and untranslated labels showing up in other languages
+    Fixed the app name in Hindi, Bengali, Marathi, Tamil, Telugu, Urdu and other languages, and Traditional Chinese when the language is set to System
 
     < 2.7.0
     Savings goals with an end date now show how much to put aside each month, and can set up a monthly transfer that counts toward the goal, for example to pay a yearly deposit in one go

@@ -129,6 +129,27 @@ void main() {
     }
   });
 
+  test('the {app} placeholder is not translated', () {
+    for (final file in Directory('assets/translations/generated')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))) {
+      final strings = json.decode(file.readAsStringSync()) as Map;
+      for (final key in [
+        'about-app',
+        'app-is-open-source',
+        'rate-app',
+        'rate-app-subtitle',
+        'onboarding-title-1',
+        'onboarding-title-3',
+      ]) {
+        final text = (strings[key] ?? '').toString();
+        expect(text.replaceAll('{app}', ''), isNot(contains('{')),
+            reason: '"$key" in ${file.path} must use {app}');
+      }
+    }
+  });
+
   test('every launcher icon referenced in the manifest exists', () {
     final manifest = _read('android/app/src/main/AndroidManifest.xml');
     final names = RegExp(r'@mipmap/([a-z0-9_]+)')
