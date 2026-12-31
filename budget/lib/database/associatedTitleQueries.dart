@@ -58,14 +58,6 @@ extension AssociatedTitleQueries on FinanceDatabase {
         .get();
   }
 
-  (Stream<TransactionAssociatedTitle>, Future<TransactionAssociatedTitle>)
-      getAssociatedTitleInstance(String associatedTitlePk) {
-    final SimpleSelectStatement<$AssociatedTitlesTable,
-        TransactionAssociatedTitle> query = (select(associatedTitles)
-      ..where((t) => t.associatedTitlePk.equals(associatedTitlePk)));
-    return (query.watchSingle(), query.getSingle());
-  }
-
   Future<List<TransactionAssociatedTitleWithCategory>>
       getSimilarAssociatedTitles({
     required String title,
@@ -233,47 +225,8 @@ extension AssociatedTitleQueries on FinanceDatabase {
     }
   }
 
-  Future<TransactionCategory?> getRelatingCategory(String searchFor,
-      {bool onlySubCategories = false,
-      String? mainCategoryPkMustBe = null}) async {
-    Future<TransactionCategory?> getCategory(
-            Expression<bool> nameMatching) async =>
-        (await (select(categories)
-                  ..where((c) =>
-                      (onlySubCategories
-                          ? onlyShowMainCategoryListing(c).not()
-                          : onlyShowMainCategoryListing(c)) &
-                      evaluateIfNull(
-                          c.mainCategoryPk.equals(mainCategoryPkMustBe ?? ""),
-                          mainCategoryPkMustBe,
-                          true) &
-                      nameMatching)
-                  ..orderBy([(c) => OrderingTerm.desc(c.order)])
-                  ..limit(1))
-                .get())
-            .firstOrNull;
-
-    TransactionCategory? category;
-    category = await getCategory(categories.name.equals(searchFor));
-    if (category == null)
-      category = await getCategory(categories.name
-          .lower()
-          .trim()
-          .equals(searchFor.toLowerCase().trim()));
-    if (category == null)
-      category = await getCategory(
-          categories.name.collate(Collate.noCase).like("%" + searchFor + "%"));
-    return category;
-  }
-
   Future<int> getAmountOfAssociatedTitles() async {
     return (await select(associatedTitles).get()).length;
-  }
-
-  Future<List<int?>> getTotalCountOfAssociatedTitles() async {
-    final totalCount = associatedTitles.associatedTitlePk.count();
-    final query = selectOnly(associatedTitles)..addColumns([totalCount]);
-    return query.map((row) => row.read(totalCount)).get();
   }
 
   //create or update a new associatedTitle

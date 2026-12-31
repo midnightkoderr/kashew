@@ -134,31 +134,6 @@ extension CategoryQueries on FinanceDatabase {
         .get();
   }
 
-  Future<Map<String, TransactionCategory>> getAllCategoriesIndexed() async {
-    List<TransactionCategory> allCategories = (await ((select(categories)
-          ..orderBy([(w) => OrderingTerm.asc(w.order)]))
-        .get()));
-    Map<String, TransactionCategory> indexedByPk = {
-      for (TransactionCategory category in allCategories)
-        category.categoryPk: category,
-    };
-    return indexedByPk;
-  }
-
-  Future<List<String>> getAllCategoryPks(
-      {int? limit,
-      int? offset,
-      List<String>? categoryFks,
-      bool? allCategories}) {
-    return (select(categories)
-          ..where((c) => onlyShowMainCategoryListing(categories))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .get()
-        .then(
-            (result) => result.map((category) => category.categoryPk).toList());
-  }
-
   Stream<TransactionCategory> watchCategory(String categoryPk) {
     return (select(categories)..where((t) => t.categoryPk.equals(categoryPk)))
         .watchSingle();
@@ -174,11 +149,6 @@ extension CategoryQueries on FinanceDatabase {
     final SimpleSelectStatement<$CategoriesTable, TransactionCategory> query =
         (select(categories)..where((c) => c.categoryPk.equals(categoryPk)));
     return (query.watchSingle(), query.getSingle());
-  }
-
-  Future<TransactionCategory> getCategoryFromRowId(int rowId) {
-    return (select(categories)..where((c) => c.rowId.equals(rowId)))
-        .getSingle();
   }
 
   // get category given key
@@ -377,24 +347,6 @@ extension CategoryQueries on FinanceDatabase {
         .get();
   }
 
-  Future<List<Transaction>> getAllTransactionsSharedInCategory(categoryFk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.sharedKey.isNotNull() &
-                tbl.categoryFk.equals(categoryFk);
-          }))
-        .get();
-  }
-
-  Stream<List<int?>> watchTotalCountOfTransactionsInCategory(
-      String categoryPk) {
-    final totalCount = transactions.transactionPk.count();
-    final query = selectOnly(transactions)
-      ..addColumns([totalCount])
-      ..where(transactions.categoryFk.equals(categoryPk));
-    return query.map((row) => row.read(totalCount)).watch();
-  }
-
   Stream<List<int?>> watchTotalCountOfTransactionsInSubCategory(
       String categoryPk) {
     final totalCount = transactions.transactionPk.count();
@@ -454,14 +406,6 @@ extension CategoryQueries on FinanceDatabase {
     await deleteCategoryTransactions(categoryPk);
     await unAssignSubCategoryFromTransactions(categoryPk);
     await deleteCategoryBudgetLimitsInCategory(categoryPk);
-    // List<Transaction> sharedTransactionsInCategory =
-    //     await getAllTransactionsSharedInCategory(categoryPk);
-    // print(sharedTransactionsInCategory);
-    // await Future.wait([
-    //   for (Transaction transaction in sharedTransactionsInCategory)
-    //     // delete shared transactions one by one, need to update the server
-    //     deleteTransaction(transaction.transactionPk)
-    // ]);
     TransactionCategory category = await getCategoryInstance(categoryPk);
     if (category.mainCategoryPk != null) {
       // a subcategory
