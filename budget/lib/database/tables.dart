@@ -22,9 +22,11 @@ import 'package:budget/pages/activityPage.dart';
 
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
+part 'associatedTitleQueries.dart';
 part 'batchWrites.dart';
 part 'budgetQueries.dart';
 part 'categoryLimitQueries.dart';
+part 'categoryQueries.dart';
 part 'deleteLogQueries.dart';
 part 'migrations.dart';
 part 'objectiveQueries.dart';
@@ -1462,173 +1464,6 @@ class FinanceDatabase extends _$FinanceDatabase {
   //       .watch();
   // }
 
-  List<TransactionAssociatedTitleWithCategory>
-      removeDuplicateTransactionAssociatedTitleWithCategory(
-    List<TransactionAssociatedTitleWithCategory> inputList,
-  ) {
-    Set<String> uniqueTitlePks = Set<String>();
-    List<TransactionAssociatedTitleWithCategory> result = [];
-
-    for (TransactionAssociatedTitleWithCategory associatedTitleWithCategory
-        in inputList) {
-      if (uniqueTitlePks
-          .add(associatedTitleWithCategory.title.associatedTitlePk)) {
-        result.add(associatedTitleWithCategory);
-      }
-    }
-
-    return result;
-  }
-
-  Future<List<TransactionAssociatedTitleWithCategory>>
-      getSimilarAssociatedTitles({
-    required String title,
-    List<String> excludeTitles = const [],
-    int? limit,
-    int? offset,
-    bool alsoSearchCategories = true,
-    bool tryToCompleteSearch = false,
-  }) async {
-    limit = limit ?? DEFAULT_LIMIT;
-
-    List<TransactionAssociatedTitleWithCategory> list =
-        (await (select(associatedTitles).join([
-      innerJoin(categories,
-          categories.categoryPk.equalsExp(associatedTitles.categoryFk)),
-    ])
-                  ..where(associatedTitles.title
-                          .collate(Collate.noCase)
-                          .like("%" + title + "%") &
-                      associatedTitles.title.isNotIn(excludeTitles))
-                  // Group by happens before the orderby,
-                  // so we get titles with the least order if they are grouped
-                  // Therefore we cannot use group by
-                  //..groupBy([associatedTitles.title])
-                  // Remove duplicate title titles only if not searching categories
-                  ..orderBy([OrderingTerm.desc(associatedTitles.order)])
-                  ..limit(limit, offset: offset ?? DEFAULT_OFFSET))
-                .get())
-            .map((rows) {
-      return TransactionAssociatedTitleWithCategory(
-        title: rows.readTable(associatedTitles),
-        category: rows.readTable(categories),
-        type: TitleType.TitleExists,
-      );
-    }).toList();
-
-    if (list.length > limit) return list;
-    if (limit - list.length < 0)
-      limit = 0;
-    else
-      limit = limit - list.length;
-
-    // Search based on individual words
-    if (tryToCompleteSearch)
-      list.addAll((await (select(associatedTitles).join([
-        innerJoin(categories,
-            categories.categoryPk.equalsExp(associatedTitles.categoryFk)),
-      ])
-                ..where(associatedTitles.title
-                    .collate(Collate.noCase)
-                    .isIn(title.split(" ")))
-                ..orderBy([OrderingTerm.desc(associatedTitles.order)])
-                ..limit(limit, offset: offset ?? DEFAULT_OFFSET))
-              .get())
-          .map((rows) {
-        TransactionAssociatedTitle foundTitle =
-            rows.readTable(associatedTitles);
-        return TransactionAssociatedTitleWithCategory(
-          title: foundTitle.copyWith(
-              title: completePartialTitle(title, foundTitle.title)),
-          category: rows.readTable(categories),
-          type: TitleType.PartialTitleExists,
-          partialTitleString: foundTitle.title,
-        );
-      }).toList());
-
-    if (list.length > limit)
-      return removeDuplicateTransactionAssociatedTitleWithCategory(list);
-    if (limit - list.length < 0)
-      limit = 0;
-    else
-      limit = limit - list.length;
-
-    // // Search based on last word, complete last word
-    // String? lastWord = title.split(" ").lastOrNull;
-    // if (lastWord != null && lastWord.trim() != "" && lastWord.length > 1)
-    //   list.addAll((await (select(associatedTitles).join([
-    //     innerJoin(categories,
-    //         categories.categoryPk.equalsExp(associatedTitles.categoryFk)),
-    //   ])
-    //             ..where(associatedTitles.title
-    //                 .collate(Collate.noCase)
-    //                 .like("%" + lastWord + "%"))
-    //             ..orderBy([OrderingTerm.desc(associatedTitles.order)])
-    //             ..limit(limit, offset: offset ?? DEFAULT_OFFSET))
-    //           .get())
-    //       .map((rows) {
-    //     TransactionAssociatedTitle foundTitle =
-    //         rows.readTable(associatedTitles);
-    //     return TransactionAssociatedTitleWithCategory(
-    //       title: foundTitle.copyWith(
-    //           title: completePartialTitle(title, foundTitle.title)),
-    //       category: rows.readTable(categories),
-    //       type: TitleType.PartialTitleExists,
-    //       partialTitleString: foundTitle.title,
-    //     );
-    //   }).toList());
-
-    // if (alsoSearchCategories == false || list.length > limit)
-    //   return removeDuplicateTransactionAssociatedTitleWithCategory(list);
-    // if (limit - list.length < 0)
-    //   limit = 0;
-    // else
-    //   limit = limit - list.length;
-
-    // Search category names
-    if (alsoSearchCategories)
-      list.addAll((await (select(categories)
-                ..where((c) =>
-                    c.name.collate(Collate.noCase).like("%" + title + "%"))
-                ..orderBy([
-                  (c) => OrderingTerm.asc(c.mainCategoryPk),
-                  (c) => OrderingTerm.asc(c.order),
-                ])
-                ..limit(limit, offset: offset ?? DEFAULT_OFFSET))
-              .get())
-          .map((TransactionCategory category) {
-        return TransactionAssociatedTitleWithCategory(
-          title: TransactionAssociatedTitle(
-            associatedTitlePk: "-1",
-            categoryFk: category.categoryPk,
-            title: category.name,
-            dateCreated: category.dateCreated,
-            order: -1,
-            isExactMatch: false,
-          ),
-          category: category,
-          type: category.mainCategoryPk == null
-              ? TitleType.CategoryName
-              : TitleType.SubCategoryName,
-        );
-      }).toList());
-
-    return removeDuplicateTransactionAssociatedTitleWithCategory(list);
-  }
-
-  String completePartialTitle(String typedText, String titleText) {
-    if (typedText.toLowerCase().contains(titleText.toLowerCase())) {
-      return typedText.replaceAllMapped(
-          RegExp(titleText, caseSensitive: false), (match) => titleText);
-    } else {
-      List<String> splitText = typedText.split(" ");
-      if (splitText.isNotEmpty) {
-        splitText.removeLast();
-      }
-      return splitText.join(" ") + " " + titleText;
-    }
-  }
-
   (Stream<List<TransactionWallet>>, Future<List<TransactionWallet>>)
       getAllPinnedWallets(HomePageWidgetDisplay homePageWidgetDisplay) {
     final query = (select(wallets)
@@ -1649,17 +1484,6 @@ class FinanceDatabase extends _$FinanceDatabase {
               tbl.methodAdded.equalsValue(MethodAdded.preview) &
               tbl.methodAdded.isNotNull()))
         .get();
-  }
-
-  Future<Map<String, TransactionCategory>> getAllCategoriesIndexed() async {
-    List<TransactionCategory> allCategories = (await ((select(categories)
-          ..orderBy([(w) => OrderingTerm.asc(w.order)]))
-        .get()));
-    Map<String, TransactionCategory> indexedByPk = {
-      for (TransactionCategory category in allCategories)
-        category.categoryPk: category,
-    };
-    return indexedByPk;
   }
 
   Stream<AllWallets> watchAllWalletsIndexed() {
@@ -1955,74 +1779,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .insert((companionToInsert), mode: InsertMode.insertOrReplace);
   }
 
-  Stream<List<TransactionAssociatedTitleWithCategory>> watchAllAssociatedTitles(
-      {String? searchFor, int? limit, int? offset}) {
-    return (select(associatedTitles).join([
-      // Inner instead of outer because transaction category is required
-      // If we do an outer join and the title does not have a category, the query will fail
-      innerJoin(categories,
-          categories.categoryPk.equalsExp(associatedTitles.categoryFk)),
-    ])
-          ..where(searchFor == null
-              ? Constant(true)
-              : associatedTitles.title
-                  .collate(Collate.noCase)
-                  .like("%" + (searchFor) + "%"))
-          ..orderBy([OrderingTerm.desc(associatedTitles.order)])
-        // ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET)
-        )
-        .watch()
-        .map((rows) => rows.map((row) {
-              return TransactionAssociatedTitleWithCategory(
-                title: row.readTable(associatedTitles),
-                category: row.readTable(categories),
-                type: TitleType.TitleExists,
-              );
-            }).toList());
-  }
-
-  Future<List<TransactionAssociatedTitle>> getAllAssociatedTitles(
-      {int? limit, int? offset}) {
-    return (select(associatedTitles)
-          ..orderBy([(t) => OrderingTerm.desc(t.order)])
-        // ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET)
-        )
-        .get();
-  }
-
-  Future<TransactionCategory?> getRelatingCategory(String searchFor,
-      {bool onlySubCategories = false,
-      String? mainCategoryPkMustBe = null}) async {
-    Future<TransactionCategory?> getCategory(
-            Expression<bool> nameMatching) async =>
-        (await (select(categories)
-                  ..where((c) =>
-                      (onlySubCategories
-                          ? onlyShowMainCategoryListing(c).not()
-                          : onlyShowMainCategoryListing(c)) &
-                      evaluateIfNull(
-                          c.mainCategoryPk.equals(mainCategoryPkMustBe ?? ""),
-                          mainCategoryPkMustBe,
-                          true) &
-                      nameMatching)
-                  ..orderBy([(c) => OrderingTerm.desc(c.order)])
-                  ..limit(1))
-                .get())
-            .firstOrNull;
-
-    TransactionCategory? category;
-    category = await getCategory(categories.name.equals(searchFor));
-    if (category == null)
-      category = await getCategory(categories.name
-          .lower()
-          .trim()
-          .equals(searchFor.toLowerCase().trim()));
-    if (category == null)
-      category = await getCategory(
-          categories.name.collate(Collate.noCase).like("%" + searchFor + "%"));
-    return category;
-  }
-
   Future<TransactionWallet?> getRelatingWallet(String searchFor) async {
     Future<TransactionWallet?> getCategory(
             Expression<bool> nameMatching) async =>
@@ -2042,18 +1798,6 @@ class FinanceDatabase extends _$FinanceDatabase {
       wallet = await getCategory(
           wallets.name.collate(Collate.noCase).like("%" + searchFor + "%"));
     return wallet;
-  }
-
-  Stream<List<TransactionAssociatedTitle>> watchAllAssociatedTitlesInCategory(
-      String categoryFk,
-      {int? limit}) {
-    return (select(associatedTitles)
-          ..where((t) => t.categoryFk.equals(categoryFk))
-          ..orderBy([(t) => OrderingTerm.desc(t.order)])
-          ..limit(
-            limit ?? DEFAULT_LIMIT,
-          ))
-        .watch();
   }
 
   Stream<List<MethodAdded?>> watchAllDistinctMethodAdded(
@@ -2076,142 +1820,10 @@ class FinanceDatabase extends _$FinanceDatabase {
         .watch();
   }
 
-  Future<List<TransactionAssociatedTitle>> getAllAssociatedTitlesInCategory(
-    String categoryFk,
-  ) {
-    return (select(associatedTitles)
-          ..where((t) => t.categoryFk.equals(categoryFk))
-          ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-        .get();
-  }
-
   Expression<bool> evaluateIfNull(
       Expression<bool> expression, value, evaluationIfValueNull) {
     if (value == null) return Constant(evaluationIfValueNull);
     return expression;
-  }
-
-  Stream<TransactionCategory> watchCategory(String categoryPk) {
-    return (select(categories)..where((t) => t.categoryPk.equals(categoryPk)))
-        .watchSingle();
-  }
-
-  Stream<TransactionCategory?> watchBalanceCorrectionCategory() {
-    return (select(categories)..where((t) => t.categoryPk.equals("0")))
-        .watchSingleOrNull();
-  }
-
-  (Stream<TransactionCategory>, Future<TransactionCategory>) getCategory(
-      String categoryPk) {
-    final SimpleSelectStatement<$CategoriesTable, TransactionCategory> query =
-        (select(categories)..where((c) => c.categoryPk.equals(categoryPk)));
-    return (query.watchSingle(), query.getSingle());
-  }
-
-  (Stream<TransactionAssociatedTitle>, Future<TransactionAssociatedTitle>)
-      getAssociatedTitleInstance(String associatedTitlePk) {
-    final SimpleSelectStatement<$AssociatedTitlesTable,
-        TransactionAssociatedTitle> query = (select(associatedTitles)
-      ..where((t) => t.associatedTitlePk.equals(associatedTitlePk)));
-    return (query.watchSingle(), query.getSingle());
-  }
-
-  //create or update a new associatedTitle
-  Future<int> createOrUpdateAssociatedTitle(
-    TransactionAssociatedTitle associatedTitle, {
-    insert = false,
-  }) {
-    associatedTitle =
-        associatedTitle.copyWith(title: associatedTitle.title.trim());
-    associatedTitle =
-        associatedTitle.copyWith(dateTimeModified: Value(DateTime.now()));
-    AssociatedTitlesCompanion companionToInsert =
-        associatedTitle.toCompanion(true);
-
-    if (insert) {
-      // Use auto incremented ID when inserting
-      companionToInsert =
-          companionToInsert.copyWith(associatedTitlePk: Value.absent());
-    }
-
-    return into(associatedTitles)
-        .insert((companionToInsert), mode: InsertMode.insertOrReplace);
-  }
-
-  Future moveAssociatedTitle(
-      String associatedTitlePk, int newPosition, int oldPosition) async {
-    List<TransactionAssociatedTitle> associatedTitlesList =
-        await (select(associatedTitles)
-              ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-            .get();
-    await batch((batch) {
-      if (newPosition > oldPosition) {
-        for (TransactionAssociatedTitle associatedTitle
-            in associatedTitlesList) {
-          batch.update(
-            associatedTitles,
-            AssociatedTitlesCompanion(
-              order: Value(associatedTitle.order - 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (t) =>
-                t.associatedTitlePk.equals(associatedTitle.associatedTitlePk) &
-                t.order.isBiggerOrEqualValue(oldPosition) &
-                t.order.isSmallerOrEqualValue(newPosition),
-          );
-        }
-      } else {
-        for (TransactionAssociatedTitle associatedTitle
-            in associatedTitlesList) {
-          batch.update(
-            associatedTitles,
-            AssociatedTitlesCompanion(
-              order: Value(associatedTitle.order + 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (t) =>
-                t.associatedTitlePk.equals(associatedTitle.associatedTitlePk) &
-                t.order.isBiggerOrEqualValue(newPosition) &
-                t.order.isSmallerOrEqualValue(oldPosition),
-          );
-        }
-      }
-      batch.update(
-        associatedTitles,
-        AssociatedTitlesCompanion(
-          order: Value(newPosition),
-          dateTimeModified: Value(DateTime.now()),
-        ),
-        where: (t) => t.associatedTitlePk.equals(associatedTitlePk),
-      );
-    });
-  }
-
-  Future<bool> fixOrderCategories(
-      {String? mainCategoryPkIfSubCategoryOrderFixing}) async {
-    List<TransactionCategory> categoriesList = await (select(categories)
-          ..where((c) => mainCategoryPkIfSubCategoryOrderFixing == null
-              ? onlyShowMainCategoryListing(c)
-              : c.mainCategoryPk.equals(mainCategoryPkIfSubCategoryOrderFixing))
-          ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-        .get();
-    bool requiresUpdate = false;
-    for (int i = 0; i < categoriesList.length; i++) {
-      if (categoriesList[i].order != i && requiresUpdate == false)
-        requiresUpdate = true;
-      categoriesList[i] = categoriesList[i].copyWith(
-        order: i,
-        // Don't update the dateTimeModified, opening the page will cause them all to have a new dateTimeModified... when something was actually not modified
-        // dateTimeModified: Value(DateTime.now()),
-      );
-    }
-    if (requiresUpdate) {
-      print("Fixing order for categories");
-      await batch((batch) {
-        batch.insertAll(categories, categoriesList, mode: InsertMode.replace);
-      });
-    }
-    return true;
   }
 
   Future<bool> fixOrderWallets() async {
@@ -2237,98 +1849,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     return true;
   }
 
-  Future<bool> fixDuplicateAssociatedTitles() async {
-    List<Map<String, String>> duplicatedTitles = (await customSelect(
-      'SELECT associated_titles.* FROM (SELECT title, category_fk FROM associated_titles GROUP BY title, category_fk HAVING COUNT(*) >= 2) T1 JOIN associated_titles ON T1.title = associated_titles.title AND T1.category_fk = associated_titles.category_fk ORDER BY associated_titles.title, associated_titles."order" DESC',
-      readsFrom: {associatedTitles},
-    ).get())
-        .map((row) {
-      return {
-        "associated_title_pk": row.read<String>('associated_title_pk'),
-        "title": row.read<String>('title')
-      };
-    }).toList();
-
-    Set<String> seenTitles = {};
-    Set<String> titlesToDelete = {};
-
-    for (Map<String, String> entry in duplicatedTitles) {
-      String title = entry['title']!;
-      if (seenTitles.contains(title)) {
-        titlesToDelete.add(entry['associated_title_pk'] ?? "");
-      } else {
-        seenTitles.add(title);
-      }
-    }
-
-    if (duplicatedTitles.length > 0) {
-      await batch((batch) {
-        batch.deleteWhere(
-            associatedTitles, (t) => t.associatedTitlePk.isIn(titlesToDelete));
-      });
-      print("Removed " + duplicatedTitles.length.toString() + " titles");
-    }
-
-    return true;
-  }
-
-  Future<bool> fixOrderAssociatedTitles() async {
-    List<TransactionAssociatedTitle> associatedTitlesList =
-        await (select(associatedTitles)
-              ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-            .get();
-    bool requiresUpdate = false;
-    for (int i = 0; i < associatedTitlesList.length; i++) {
-      if (associatedTitlesList[i].order != i && requiresUpdate == false)
-        requiresUpdate = true;
-      associatedTitlesList[i] = associatedTitlesList[i].copyWith(
-        order: i,
-        // Don't update the dateTimeModified, opening the page will cause them all to have a new dateTimeModified... when something was actually not modified
-        // dateTimeModified: Value(DateTime.now()),
-      );
-    }
-    if (requiresUpdate) {
-      print("Fixing order for titles");
-      await batch((batch) {
-        batch.insertAll(associatedTitles, associatedTitlesList,
-            mode: InsertMode.replace);
-      });
-    }
-
-    return true;
-  }
-
-  Future<bool> shiftAssociatedTitles(
-      int direction, int pastIndexIncluding) async {
-    List<TransactionAssociatedTitle> associatedTitlesList =
-        await (select(associatedTitles)
-              ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-            .get();
-    if (direction == -1 || direction == 1) {
-      List<TransactionAssociatedTitle> associatedTitlesNeedUpdating = [];
-      for (TransactionAssociatedTitle associatedTitle in associatedTitlesList) {
-        if (associatedTitle.order >= pastIndexIncluding)
-          associatedTitlesNeedUpdating.add(associatedTitle.copyWith(
-            order: associatedTitle.order + direction,
-            dateTimeModified: Value(DateTime.now()),
-          ));
-      }
-      await batch((batch) {
-        batch.insertAll(associatedTitles, associatedTitlesNeedUpdating,
-            mode: InsertMode.replace);
-      });
-    } else {
-      return false;
-    }
-    return true;
-  }
-
-  Future<List<int?>> getTotalCountOfAssociatedTitles() async {
-    final totalCount = associatedTitles.associatedTitlePk.count();
-    final query = selectOnly(associatedTitles)..addColumns([totalCount]);
-    return query.map((row) => row.read(totalCount)).get();
-  }
-
   Future<Transaction> getTransactionFromRowId(int rowId) {
     return (select(transactions)..where((t) => t.rowId.equals(rowId)))
         .getSingle();
@@ -2336,11 +1856,6 @@ class FinanceDatabase extends _$FinanceDatabase {
 
   Future<TransactionWallet> getWalletFromRowId(int rowId) {
     return (select(wallets)..where((w) => w.rowId.equals(rowId))).getSingle();
-  }
-
-  Future<TransactionCategory> getCategoryFromRowId(int rowId) {
-    return (select(categories)..where((c) => c.rowId.equals(rowId)))
-        .getSingle();
   }
 
   Transaction cleanseTransactionForLongTermLoan(Transaction transaction) {
@@ -2465,49 +1980,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .insert((companionToInsert), mode: InsertMode.insertOrReplace);
   }
 
-  // create or update a category
-  Future<int> createOrUpdateCategory(
-    TransactionCategory category, {
-    DateTime? customDateTimeModified,
-    bool insert = false,
-  }) async {
-    category = category.copyWith(name: category.name.trim());
-    category = category.copyWith(
-        dateTimeModified: Value(customDateTimeModified ?? DateTime.now()));
-    CategoriesCompanion companionToInsert = category.toCompanion(true);
-
-    if (insert) {
-      // Use auto incremented ID when inserting
-      companionToInsert =
-          companionToInsert.copyWith(categoryPk: Value.absent());
-    }
-
-    // We need to ensure the value is set back to null, so insert/replace
-    int result = await into(categories)
-        .insert((companionToInsert), mode: InsertMode.insertOrReplace);
-
-    return result;
-  }
-
-  Future<List<Transaction>> getAllTransactionsFromCategory(String categoryPk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.categoryFk.equals(categoryPk);
-          })
-          ..orderBy([(t) => OrderingTerm.desc(t.dateCreated)]))
-        .get();
-  }
-
-  Future<List<Transaction>> getAllTransactionsFromSubCategory(
-      String categoryPk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.subCategoryFk.equals(categoryPk);
-          })
-          ..orderBy([(t) => OrderingTerm.desc(t.dateCreated)]))
-        .get();
-  }
-
   Future<List<Transaction>> getAllTransactionsFromWallet(String walletPk) {
     return (select(transactions)
           ..where((tbl) {
@@ -2530,63 +2002,6 @@ class FinanceDatabase extends _$FinanceDatabase {
               tbl.dateCreated.isBiggerOrEqualValue(from) &
               tbl.dateCreated.isSmallerThanValue(to)))
         .get();
-  }
-
-  // get category given key
-  Future<TransactionCategory> getCategoryInstance(String categoryPk) {
-    return (select(categories)..where((c) => c.categoryPk.equals(categoryPk)))
-        .getSingle();
-  }
-
-  Future<TransactionCategory?> getCategoryInstanceOrNull(String categoryPk) {
-    return (select(categories)..where((c) => c.categoryPk.equals(categoryPk)))
-        .getSingleOrNull();
-  }
-
-  // get category given name
-  // Returns either subcategory or category!
-  Future<TransactionCategory> getCategoryInstanceGivenName(String name) async {
-    return (await (select(categories)..where((c) => c.name.equals(name))).get())
-        .first;
-  }
-
-  // Returns either subcategory or category!
-  Future<TransactionCategory> getCategoryInstanceGivenNameTrim(
-      String name) async {
-    return (await (select(categories)
-              ..where((c) =>
-                  c.name.lower().trim().equals(name.toLowerCase().trim())))
-            .get())
-        .first;
-  }
-
-  Stream<List<TransactionCategory>> watchAllCategories({
-    String? searchFor,
-    int? limit,
-    int? offset,
-    List<String>? mainCategoryPks,
-    bool? selectedIncome,
-  }) {
-    return (select(categories)
-          ..where((c) => ((mainCategoryPks == null
-                  ? onlyShowMainCategoryListing(c)
-                  : c.mainCategoryPk.isIn(mainCategoryPks)) &
-              (selectedIncome == true
-                  ? c.income.equals(true) & c.categoryPk.equals("0").not()
-                  : selectedIncome == false
-                      ? c.income.equals(false) & c.categoryPk.equals("0").not()
-                      : Constant(true)) &
-              (searchFor == null
-                  ? Constant(true)
-                  : c.name
-                      .collate(Collate.noCase)
-                      .like("%" + (searchFor) + "%"))))
-          ..orderBy([
-            (c) => OrderingTerm.asc(c.mainCategoryPk),
-            (c) => OrderingTerm.asc(c.order),
-          ])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .watch();
   }
 
   Stream<List<TransactionActivityLog>> watchAllTransactionActivityLog(
@@ -2650,63 +2065,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         }).toList());
   }
 
-  Stream<List<CategoryWithDetails>> watchAllMainCategoriesWithDetails({
-    String? searchFor,
-  }) {
-    JoinedSelectStatement<HasResultSet, dynamic> query;
-    final totalCount = transactions.transactionPk.count();
-    query = (select(categories)
-          ..where((c) => (onlyShowMainCategoryListing(c) &
-              (searchFor == null
-                  ? Constant(true)
-                  : c.name
-                      .collate(Collate.noCase)
-                      .like("%" + (searchFor) + "%"))))
-          ..orderBy([
-            (c) => OrderingTerm.asc(c.order),
-          ]))
-        .join([
-      leftOuterJoin(transactions,
-          transactions.categoryFk.equalsExp(categories.categoryPk)),
-    ])
-      ..groupBy([categories.categoryPk])
-      ..addColumns([totalCount]);
-
-    return query.watch().map((rows) => rows.map((row) {
-          return CategoryWithDetails(
-            category: row.readTable(categories),
-            numberTransactions: row.read(totalCount),
-          );
-        }).toList());
-  }
-
-  Stream<Map<String, TransactionCategory>> watchAllCategoriesIndexed() {
-    return (select(categories)..orderBy([(w) => OrderingTerm.asc(w.order)]))
-        .watch()
-        .map((categories) {
-      Map<String, TransactionCategory> indexedByPk = {
-        for (TransactionCategory category in categories)
-          category.categoryPk: category,
-      };
-      return indexedByPk;
-    });
-  }
-
-  Stream<Map<String, List<TransactionCategory>>>
-      watchAllSubCategoriesIndexedByMainCategoryPk() {
-    return (select(categories)..orderBy([(w) => OrderingTerm.asc(w.order)]))
-        .watch()
-        .map((categories) {
-      Map<String, List<TransactionCategory>> indexedByPk = {
-        for (TransactionCategory category in categories)
-          category.categoryPk: categories
-              .where((c) => c.mainCategoryPk == category.categoryPk)
-              .toList(),
-      };
-      return indexedByPk;
-    });
-  }
-
   // Stream<Map<String, ListSubCategoriesWithMainCategory>>
   //     watchAllSubCategoriesIndexedByMainCategoryPk() {
   //   final totalCount = transactions.transactionPk.count();
@@ -2736,162 +2094,6 @@ class FinanceDatabase extends _$FinanceDatabase {
   //     return indexedByPk;
   //   });
   // }
-
-  Stream<List<TransactionCategory>> watchAllSubCategoriesOfMainCategory(
-      String mainCategoryPk) {
-    return (select(categories)
-          ..where((c) => (c.mainCategoryPk.equals(mainCategoryPk)))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .watch();
-  }
-
-  Future<List<TransactionCategory>> getAllSubCategoriesOfMainCategory(
-      String mainCategoryPk) {
-    return (select(categories)
-          ..where((c) => (c.mainCategoryPk.equals(mainCategoryPk)))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-  }
-
-  Stream<Map<String, TransactionCategory>> watchAllCategoriesMapped(
-      {int? limit, int? offset}) {
-    return (select(categories)
-          ..where((c) => onlyShowMainCategoryListing(c))
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .watch()
-        .map((categoryList) => {
-              for (TransactionCategory category in categoryList)
-                category.categoryPk: category
-            });
-  }
-
-  Future<List<TransactionCategory>> getAllCategories(
-      {int? limit,
-      int? offset,
-      List<String>? categoryFks,
-      bool? allCategories,
-      bool includeSubCategories = false}) {
-    return (select(categories)
-          ..where((c) => ((includeSubCategories == false
-                  ? onlyShowMainCategoryListing(c)
-                  : Constant(true)) &
-              (allCategories != false
-                  ? Constant(true)
-                  : c.categoryPk.isIn(categoryFks ?? []))))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .get();
-  }
-
-  Future<List<String>> getAllCategoryPks(
-      {int? limit,
-      int? offset,
-      List<String>? categoryFks,
-      bool? allCategories}) {
-    return (select(categories)
-          ..where((c) => onlyShowMainCategoryListing(categories))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .get()
-        .then(
-            (result) => result.map((category) => category.categoryPk).toList());
-  }
-
-  Future<int> getAmountOfCategories() async {
-    return (await (select(categories)
-              ..where((c) => onlyShowMainCategoryListing(c)))
-            .get())
-        .length;
-  }
-
-  Future<int> getAmountOfSubCategories(String mainCategoryPk) async {
-    return (await (select(categories)
-              ..where((c) => c.mainCategoryPk.equals(mainCategoryPk)))
-            .get())
-        .length;
-  }
-
-  Future<int> getAmountOfAssociatedTitles() async {
-    return (await select(associatedTitles).get()).length;
-  }
-
-  Future moveCategory(String categoryPk, int newPosition, int oldPosition,
-      {String? mainCategoryPk}) async {
-    List<TransactionCategory> categoriesList = await (select(categories)
-          ..where((c) => mainCategoryPk == null
-              ? onlyShowMainCategoryListing(c)
-              : c.mainCategoryPk.equals(mainCategoryPk))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-    await batch((batch) {
-      if (newPosition > oldPosition) {
-        for (TransactionCategory category in categoriesList) {
-          batch.update(
-            categories,
-            CategoriesCompanion(
-              order: Value(category.order - 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (c) =>
-                c.categoryPk.equals(category.categoryPk) &
-                c.order.isBiggerOrEqualValue(oldPosition) &
-                c.order.isSmallerOrEqualValue(newPosition),
-          );
-        }
-      } else {
-        for (TransactionCategory category in categoriesList) {
-          batch.update(
-            categories,
-            CategoriesCompanion(
-              order: Value(category.order + 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (c) =>
-                c.categoryPk.equals(category.categoryPk) &
-                c.order.isBiggerOrEqualValue(newPosition) &
-                c.order.isSmallerOrEqualValue(oldPosition),
-          );
-        }
-      }
-      batch.update(
-        categories,
-        CategoriesCompanion(
-          order: Value(newPosition),
-          dateTimeModified: Value(DateTime.now()),
-        ),
-        where: (c) => c.categoryPk.equals(categoryPk),
-      );
-    });
-  }
-
-  Future<bool> shiftCategories(int direction, int pastIndexIncluding,
-      {String? mainCategoryPk}) async {
-    List<TransactionCategory> categoryList = await (select(categories)
-          ..where((c) => mainCategoryPk == null
-              ? onlyShowMainCategoryListing(c)
-              : c.mainCategoryPk.equals(mainCategoryPk))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-    if (direction == -1 || direction == 1) {
-      for (TransactionCategory category in categoryList) {
-        await (update(categories)
-              ..where(
-                (c) =>
-                    c.order.isBiggerOrEqualValue(pastIndexIncluding) &
-                    c.categoryPk.equals(category.categoryPk),
-              ))
-            .write(
-          CategoriesCompanion(
-            order: Value(category.order + direction),
-            dateTimeModified: Value(DateTime.now()),
-          ),
-        );
-      }
-    } else {
-      return false;
-    }
-    return true;
-  }
 
   // get wallet given name
   Future<TransactionWallet> getWalletInstanceGivenName(String name) async {
@@ -2940,17 +2142,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .go();
   }
 
-  Future unAssignSubCategoryFromTransactions(String categoryPk) async {
-    List<Transaction> transactionsWithSubCategory =
-        await getAllTransactionsFromSubCategory(categoryPk);
-    List<Transaction> transactionsInserting = [];
-    for (Transaction transaction in transactionsWithSubCategory) {
-      transactionsInserting.add(transaction.copyWith(
-          subCategoryFk: Value(null), dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchTransactionsOnly(transactionsInserting);
-  }
-
   Future changeTransactionsTitle(
       List<Transaction> transactionsToUpdate, String title) async {
     List<Transaction> transactionsInserting = [];
@@ -2959,76 +2150,6 @@ class FinanceDatabase extends _$FinanceDatabase {
           name: title, dateTimeModified: Value(DateTime.now())));
     }
     await updateBatchTransactionsOnly(transactionsInserting);
-  }
-
-  //delete category given key
-  Future deleteCategory(String categoryPk, int order) async {
-    await deleteCategoryTitles(categoryPk);
-    await deleteCategoryTransactions(categoryPk);
-    await unAssignSubCategoryFromTransactions(categoryPk);
-    await deleteCategoryBudgetLimitsInCategory(categoryPk);
-    // List<Transaction> sharedTransactionsInCategory =
-    //     await getAllTransactionsSharedInCategory(categoryPk);
-    // print(sharedTransactionsInCategory);
-    // await Future.wait([
-    //   for (Transaction transaction in sharedTransactionsInCategory)
-    //     // delete shared transactions one by one, need to update the server
-    //     deleteTransaction(transaction.transactionPk)
-    // ]);
-    TransactionCategory category = await getCategoryInstance(categoryPk);
-    if (category.mainCategoryPk != null) {
-      // a subcategory
-      await shiftCategories(-1, order, mainCategoryPk: category.mainCategoryPk);
-    } else {
-      await shiftCategories(-1, order);
-    }
-    // print("DELETING");
-    // print(categoryPk);
-    await createDeleteLog(DeleteLogType.TransactionCategory, categoryPk);
-    // Delete any category with same key, or subcategory with that key
-    return (delete(categories)
-          ..where((c) =>
-              c.categoryPk.equals(categoryPk) |
-              c.mainCategoryPk.equals(categoryPk)))
-        .go();
-  }
-
-  Future<List<Transaction>> getAllTransactionsSharedInCategory(categoryFk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.sharedKey.isNotNull() &
-                tbl.categoryFk.equals(categoryFk);
-          }))
-        .get();
-  }
-
-  //delete transactions that belong to specific category key
-  Future deleteCategoryTransactions(String categoryPk) async {
-    List<Transaction> transactionsToDelete = await (select(transactions)
-          ..where((t) => t.categoryFk.equals(categoryPk)))
-        .get();
-    List<String> transactionPks = transactionsToDelete
-        .map((transaction) => transaction.transactionPk)
-        .toList();
-    await createDeleteLogs(DeleteLogType.Transaction, transactionPks);
-    return (delete(transactions)..where((t) => t.categoryFk.equals(categoryPk)))
-        .go();
-  }
-
-  //delete associatedTitles that belong to specific category key
-  Future deleteCategoryTitles(String categoryPk) async {
-    List<TransactionAssociatedTitle> titlesToDelete =
-        await (select(associatedTitles)
-              ..where((t) => t.categoryFk.equals(categoryPk)))
-            .get();
-    List<String> titlePks =
-        titlesToDelete.map((title) => title.associatedTitlePk).toList();
-    await createDeleteLogs(DeleteLogType.TransactionAssociatedTitle, titlePks);
-    await (delete(associatedTitles)
-          ..where((t) => t.categoryFk.equals(categoryPk)))
-        .go();
-    await fixOrderAssociatedTitles();
-    return;
   }
 
   // Delete an account and its transactions.
@@ -3233,39 +2354,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     await updateBatchTransactionsOnly(allTransactionsToUpdate);
   }
 
-  Future moveTransactionsToCategory(List<Transaction> transactionsToMove,
-      String categoryPk, String? subCategoryPk, bool clearSubcategory) async {
-    List<Transaction> allTransactionsToUpdate = [];
-    if (clearSubcategory == false && subCategoryPk == null) {
-      List<String> subCategories =
-          (await database.getAllSubCategoriesOfMainCategory(categoryPk))
-              .map((c) => c.categoryPk)
-              .toList();
-      for (Transaction transaction in transactionsToMove) {
-        bool clearSubCategory = true;
-        if (subCategories.contains(transaction.subCategoryFk)) {
-          clearSubCategory = false;
-        }
-        allTransactionsToUpdate.add(transaction.copyWith(
-          categoryFk: categoryPk,
-          dateTimeModified: Value(DateTime.now()),
-          subCategoryFk: Value(
-              clearSubCategory == true ? null : transaction.subCategoryFk),
-        ));
-      }
-    } else {
-      for (Transaction transaction in transactionsToMove) {
-        allTransactionsToUpdate.add(transaction.copyWith(
-          categoryFk: categoryPk,
-          dateTimeModified: Value(DateTime.now()),
-          subCategoryFk: Value(subCategoryPk),
-        ));
-      }
-    }
-
-    return await updateBatchTransactionsOnly(allTransactionsToUpdate);
-  }
-
   Future deleteScannerTemplate(String scannerTemplatePk) async {
     await createDeleteLog(DeleteLogType.ScannerTemplate, scannerTemplatePk);
     return (delete(scannerTemplates)
@@ -3285,137 +2373,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     await createDeleteLogs(DeleteLogType.Transaction, transactionPks);
     return (delete(transactions)..where((t) => t.walletFk.equals(walletPk)))
         .go();
-  }
-
-  //delete associated title given key
-  Future deleteAssociatedTitle(String associatedTitlePk, int order) async {
-    await database.shiftAssociatedTitles(-1, order);
-    await createDeleteLog(
-        DeleteLogType.TransactionAssociatedTitle, associatedTitlePk);
-    return (delete(associatedTitles)
-          ..where((t) => t.associatedTitlePk.equals(associatedTitlePk)))
-        .go();
-  }
-
-  Future mergeAndDeleteSubCategory(TransactionCategory subCategoryFrom,
-      TransactionCategory subCategoryTo) async {
-    List<Transaction> transactionsToUpdate =
-        await getAllTransactionsFromSubCategory(subCategoryFrom.categoryPk);
-
-    List<Transaction> transactionsEdited = [];
-    for (Transaction transaction in transactionsToUpdate) {
-      transactionsEdited.add(transaction.copyWith(
-          subCategoryFk: Value(subCategoryTo.categoryPk),
-          dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchTransactionsOnly(transactionsEdited);
-
-    // Delete the old subcategory
-    await database.deleteCategory(
-      subCategoryFrom.categoryPk,
-      subCategoryFrom.order,
-    );
-  }
-
-  Future makeMainCategoryIntoSubcategory(
-      TransactionCategory categoryFrom, TransactionCategory categoryTo) async {
-    List<Transaction> transactionsToUpdate =
-        await getAllTransactionsFromCategory(categoryFrom.categoryPk);
-    List<Transaction> transactionsEdited = [];
-    for (Transaction transaction in transactionsToUpdate) {
-      transactionsEdited.add(transaction.copyWith(
-          categoryFk: categoryTo.categoryPk,
-          subCategoryFk: Value(categoryFrom.categoryPk),
-          dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchTransactionsOnly(transactionsEdited);
-
-    await shiftCategories(-1, categoryFrom.order);
-
-    await database.createOrUpdateCategory(
-      categoryFrom.copyWith(
-        mainCategoryPk: Value(categoryTo.categoryPk),
-        order: await database.getAmountOfSubCategories(categoryTo.categoryPk),
-      ),
-    );
-  }
-
-  Future makeSubcategoryIntoMainCategory(
-      TransactionCategory categoryFrom) async {
-    List<Transaction> transactionsToUpdate =
-        await getAllTransactionsFromSubCategory(categoryFrom.categoryPk);
-    List<Transaction> transactionsEdited = [];
-    for (Transaction transaction in transactionsToUpdate) {
-      transactionsEdited.add(
-        transaction.copyWith(
-          categoryFk: categoryFrom.categoryPk,
-          subCategoryFk: Value(null),
-          dateTimeModified: Value(DateTime.now()),
-        ),
-      );
-    }
-    await updateBatchTransactionsOnly(transactionsEdited);
-
-    await shiftCategories(-1, categoryFrom.order,
-        mainCategoryPk: categoryFrom.mainCategoryPk);
-
-    await database.createOrUpdateCategory(
-      categoryFrom.copyWith(
-        mainCategoryPk: Value(null),
-        order: await database.getAmountOfCategories(),
-      ),
-    );
-  }
-
-  Future mergeAndDeleteCategory(
-      TransactionCategory categoryFrom, TransactionCategory categoryTo) async {
-    List<Transaction> transactionsToUpdate =
-        await getAllTransactionsFromCategory(categoryFrom.categoryPk);
-    // This is good for shared budgets, but shared is discontinued
-    // for (Transaction transaction in transactionsToUpdate) {
-    //   Transaction transactionEdited =
-    //       transaction.copyWith(categoryFk: categoryTo.categoryPk);
-    //   await database.createOrUpdateTransaction(transactionEdited);
-    // }
-    List<Transaction> transactionsEdited = [];
-    for (Transaction transaction in transactionsToUpdate) {
-      transactionsEdited.add(transaction.copyWith(
-          categoryFk: categoryTo.categoryPk,
-          subCategoryFk: Value(transaction.subCategoryFk),
-          dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchTransactionsOnly(transactionsEdited);
-
-    List<TransactionAssociatedTitle> associatedTitlesToUpdate =
-        await getAllAssociatedTitlesInCategory(categoryFrom.categoryPk);
-    List<TransactionAssociatedTitle> associatedTitlesEdited = [];
-    for (TransactionAssociatedTitle title in associatedTitlesToUpdate) {
-      associatedTitlesEdited.add(title.copyWith(
-          categoryFk: categoryTo.categoryPk,
-          dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchAssociatedTitlesOnly(associatedTitlesEdited);
-
-    // Move all subcategories into the new category
-    List<TransactionCategory> allSubCategories = await database
-        .getAllSubCategoriesOfMainCategory(categoryFrom.categoryPk);
-    List<TransactionCategory> categoriesEdited = [];
-    int order =
-        await database.getAmountOfSubCategories(categoryFrom.categoryPk);
-    for (TransactionCategory category in allSubCategories) {
-      categoriesEdited.add(
-        category.copyWith(
-          mainCategoryPk: Value(categoryTo.categoryPk),
-          dateTimeModified: Value(DateTime.now()),
-          order: order,
-        ),
-      );
-      order = order + 1;
-    }
-    await updateBatchCategoriesOnly(categoriesEdited);
-
-    // Delete the old category
-    await database.deleteCategory(categoryFrom.categoryPk, categoryFrom.order);
   }
 
   Stream<double?> totalDoubleStream(List<Stream<double?>> mergedStreams) {
@@ -4173,30 +3130,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     return totalTotalWithCountStream(mergedStreams);
   }
 
-  Stream<List<int?>> watchTotalCountOfTransactionsInCategory(
-      String categoryPk) {
-    final totalCount = transactions.transactionPk.count();
-    final query = selectOnly(transactions)
-      ..addColumns([totalCount])
-      ..where(transactions.categoryFk.equals(categoryPk));
-    return query.map((row) => row.read(totalCount)).watch();
-  }
-
-  Stream<List<int?>> watchTotalCountOfTransactionsInSubCategory(
-      String categoryPk) {
-    final totalCount = transactions.transactionPk.count();
-    final query = selectOnly(transactions)
-      ..addColumns([totalCount])
-      ..where(transactions.subCategoryFk.equals(categoryPk));
-    return query.map((row) => row.read(totalCount)).watch();
-  }
-
-  Future<List<int?>> getTotalCountOfCategories() async {
-    final totalCount = categories.categoryPk.count();
-    final query = selectOnly(categories)..addColumns([totalCount]);
-    return query.map((row) => row.read(totalCount)).get();
-  }
-
   Future<List<int?>> getTotalCountOfWallets() async {
     final totalCount = wallets.walletPk.count();
     final query = selectOnly(wallets)..addColumns([totalCount]);
@@ -4442,31 +3375,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     if (wanderingTransactions.isNotEmpty) {
       print(
           "Deleted wandering transactions (transactions without an existing category)");
-    }
-    return true;
-  }
-
-  // titles not belonging to a category should be deleted
-  Future<bool> deleteWanderingTitles() async {
-    List<TransactionCategory> allCategories =
-        await getAllCategories(includeSubCategories: true);
-    List<String> categoryPks =
-        allCategories.map((category) => category.categoryPk).toList();
-
-    Set<String> wanderingTitles = (await (select(associatedTitles)
-              ..where((t) => t.categoryFk.isNotIn(categoryPks)))
-            .get())
-        .map((e) => e.associatedTitlePk)
-        .toSet();
-
-    if (wanderingTitles.isNotEmpty) {
-      await batch((batch) {
-        batch.deleteWhere(
-            associatedTitles, (t) => t.associatedTitlePk.isIn(wanderingTitles));
-      });
-      print("Deleted wandering titles (titles without an existing category) " +
-          wanderingTitles.length.toString());
-      await fixOrderAssociatedTitles();
     }
     return true;
   }
