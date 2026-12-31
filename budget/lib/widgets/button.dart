@@ -82,7 +82,7 @@ class _ButtonState extends State<Button> with TickerProviderStateMixin {
       text: widget.label,
       fontSize: widget.fontSize,
       textColor: widget.textColor ??
-          (appStateSettings["materialYou"]
+          (UserSettings.materialYou
               ? dynamicPastel(context, Theme.of(context).colorScheme.onPrimary,
                   amount: 0.2)
               : Theme.of(context).colorScheme.onSecondaryContainer),
@@ -104,12 +104,12 @@ class _ButtonState extends State<Button> with TickerProviderStateMixin {
             : Alignment.center,
         child: Tappable(
           color: widget.disabled
-              ? appStateSettings["materialYou"]
+              ? UserSettings.materialYou
                   ? Colors.grey
                   : getColor(context, "lightDarkAccentHeavy")
               : widget.color != null
                   ? widget.color
-                  : appStateSettings["materialYou"]
+                  : UserSettings.materialYou
                       ? dynamicPastel(
                           context, Theme.of(context).colorScheme.primary,
                           amount: 0.15)
@@ -185,7 +185,7 @@ class TappableOpacityButtonBreak extends StatelessWidget {
     return HorizontalBreak(
       padding: EdgeInsetsDirectional.zero,
       color: color ??
-          (appStateSettings["materialYou"]
+          (UserSettings.materialYou
               ? Theme.of(context).colorScheme.secondary.withOpacity(0.5)
               : getColor(context, "lightDarkAccentHeavy")),
     );
@@ -224,7 +224,7 @@ class TappableOpacityButton extends StatelessWidget {
           text: label,
           fontSize: fontSize,
           textColor: textColor ??
-              (appStateSettings["materialYou"]
+              (UserSettings.materialYou
                   ? dynamicPastel(
                       context, Theme.of(context).colorScheme.onPrimary,
                       amount: 0.3)

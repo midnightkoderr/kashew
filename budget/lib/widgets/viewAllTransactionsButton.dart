@@ -53,7 +53,7 @@ class LowKeyButton extends StatelessWidget {
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
       child: Tappable(
         color: color ??
-            (appStateSettings["materialYou"]
+            (UserSettings.materialYou
                 ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
                 : getColor(context, "lightDarkAccent")),
         child: Padding(

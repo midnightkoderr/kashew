@@ -31,7 +31,7 @@ class AddFAB extends StatelessWidget {
       colorIcon: colorIcon,
       color: color,
       tooltip: tooltip,
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.add_outlined
           : Icons.add_rounded,
       openPage: openPage,

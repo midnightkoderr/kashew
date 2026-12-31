@@ -12,10 +12,10 @@ class SelectIncludeAmount extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerSwitch(
       icon: selectedPaid
-          ? appStateSettings["outlinedIcons"]
+          ? UserSettings.outlinedIcons
               ? Icons.check_circle_outlined
               : Icons.check_circle_rounded
-          : appStateSettings["outlinedIcons"]
+          : UserSettings.outlinedIcons
               ? Icons.cancel_outlined
               : Icons.cancel_rounded,
       title: "include-amount".tr(),
@@ -48,7 +48,7 @@ class SelectedWalletButton extends StatelessWidget {
           children: [
             ButtonIcon(
               onTap: onTap,
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.account_balance_wallet_outlined
                   : Icons.account_balance_wallet_rounded,
               size: 41,
@@ -121,7 +121,7 @@ class _DateButtonState extends State<DateButton> {
           openSnackbar(
             SnackbarMessage(
               title: "date-reset".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.today_outlined
                   : Icons.today_rounded,
               description: "set-to-current-date-and-time".tr(),
@@ -157,7 +157,7 @@ class _DateButtonState extends State<DateButton> {
             IgnorePointer(
               child: ButtonIcon(
                 onTap: () {},
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.calendar_month_outlined
                     : Icons.calendar_month_rounded,
                 size: 41,
@@ -325,7 +325,7 @@ class _SelectTitleState extends State<SelectTitle> {
       outsideExtraWidget: customDateTimeSelected
           ? null
           : OutsideExtraWidgetIconButton(
-              iconData: appStateSettings["outlinedIcons"]
+              iconData: UserSettings.outlinedIcons
                   ? Icons.calendar_month_outlined
                   : Icons.calendar_month_rounded,
               onPressed: () async {
@@ -373,7 +373,7 @@ class _SelectTitleState extends State<SelectTitle> {
                     widget.setSelectedDateTime(selectedDateTime);
                     enterTitleFocus.requestFocus();
                   },
-                  timeBackgroundColor: (appStateSettings["materialYou"]
+                  timeBackgroundColor: (UserSettings.materialYou
                       ? Theme.of(context).colorScheme.secondaryContainer
                       : getColor(context, "canvasContainer")),
                 ),
@@ -384,7 +384,7 @@ class _SelectTitleState extends State<SelectTitle> {
               ? [widget.customTitleInputWidgetBuilder!(enterTitleFocus)]
               : [
                   TextInput(
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.title_outlined
                         : Icons.title_rounded,
                     initialValue: widget.selectedTitle,
@@ -675,7 +675,7 @@ class _SelectTextState extends State<SelectText> {
                 textCapitalization: widget.textCapitalization,
                 icon: widget.icon != null
                     ? widget.icon
-                    : appStateSettings["outlinedIcons"]
+                    : UserSettings.outlinedIcons
                         ? Icons.title_outlined
                         : Icons.title_rounded,
                 initialValue: widget.selectedText,
@@ -884,7 +884,7 @@ class _TitleInputState extends State<TitleInput> {
                 borderRadius: BorderRadius.zero,
                 padding: EdgeInsetsDirectional.zero,
                 labelText: widget.labelText ?? "title-placeholder".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.title_outlined
                     : Icons.title_rounded,
                 controller: _titleInputController,
@@ -946,7 +946,7 @@ class _TitleInputState extends State<TitleInput> {
                           for (TransactionAssociatedTitleWithCategory foundAssociatedTitle
                               in foundAssociatedTitles)
                             Container(
-                              color: appStateSettings["materialYou"]
+                              color: UserSettings.materialYou
                                   ? Theme.of(context)
                                       .colorScheme
                                       .secondaryContainer
@@ -1043,16 +1043,14 @@ class _TitleInputState extends State<TitleInput> {
                                                       .symmetric(
                                                       horizontal: 7.5),
                                               child: Icon(
-                                                appStateSettings[
-                                                        "outlinedIcons"]
+                                                UserSettings.outlinedIcons
                                                     ? Icons.category_outlined
                                                     : Icons.category_rounded,
                                                 size: 20,
                                               ),
                                             )
                                           : IconButtonScaled(
-                                              iconData: appStateSettings[
-                                                      "outlinedIcons"]
+                                              iconData: UserSettings.outlinedIcons
                                                   ? Icons.clear_outlined
                                                   : Icons.clear_rounded,
                                               iconSize: 18,
@@ -1149,7 +1147,7 @@ class _TransactionNotesTextInputState extends State<TransactionNotesTextInput> {
               borderRadius: BorderRadius.zero,
               padding: EdgeInsetsDirectional.zero,
               labelText: "notes-placeholder".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.sticky_note_2_outlined
                   : Icons.sticky_note_2_rounded,
               controller: widget.noteInputController,
@@ -1172,7 +1170,7 @@ class _TransactionNotesTextInputState extends State<TransactionNotesTextInput> {
           ),
           HorizontalBreak(
             padding: EdgeInsetsDirectional.zero,
-            color: appStateSettings["materialYou"]
+            color: UserSettings.materialYou
                 ? dynamicPastel(
                     context,
                     Theme.of(context).colorScheme.secondaryContainer,
@@ -1213,7 +1211,7 @@ class LinkInNotes extends StatelessWidget {
       onLongPress: onLongPress,
       color: color ??
           darkenPastel(
-            (appStateSettings["materialYou"]
+            (UserSettings.materialYou
                 ? Theme.of(context).colorScheme.secondaryContainer
                 : getColor(context, "canvasContainer")),
             amount:
@@ -1226,7 +1224,7 @@ class LinkInNotes extends StatelessWidget {
           children: [
             Icon(
               iconData ??
-                  (appStateSettings["outlinedIcons"]
+                  (UserSettings.outlinedIcons
                       ? Icons.link_outlined
                       : Icons.link_rounded),
             ),

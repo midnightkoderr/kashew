@@ -98,7 +98,7 @@ class _EditObjectivesPageState extends State<EditObjectivesPage> {
                 label: widget.objectiveType == ObjectiveType.loan
                     ? "add-loan".tr()
                     : "add-goal".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.add_outlined
                     : Icons.add_rounded,
                 action: () => pushRoute(
@@ -112,7 +112,7 @@ class _EditObjectivesPageState extends State<EditObjectivesPage> {
               DropdownItemMenu(
                 id: "settings",
                 label: "settings".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.more_vert_outlined
                     : Icons.more_vert_rounded,
                 action: () => openBottomSheet(
@@ -137,7 +137,7 @@ class _EditObjectivesPageState extends State<EditObjectivesPage> {
                   labelText: widget.objectiveType == ObjectiveType.loan
                       ? "search-loans-placeholder".tr()
                       : "search-goals-placeholder".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.search_outlined
                       : Icons.search_rounded,
                   onSubmitted: (value) {
@@ -196,10 +196,10 @@ class _EditObjectivesPageState extends State<EditObjectivesPage> {
                     return EditRowEntry(
                       key: ValueKey(objective.objectivePk),
                       extraIcon: objective.archived
-                          ? appStateSettings["outlinedIcons"]
+                          ? UserSettings.outlinedIcons
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_off_rounded
-                          : appStateSettings["outlinedIcons"]
+                          : UserSettings.outlinedIcons
                               ? Icons.visibility_outlined
                               : Icons.visibility_rounded,
                       onExtra: () async {
@@ -426,7 +426,7 @@ Future<DeletePopupAction?> deleteObjectivePopup(
         description: objective.type == ObjectiveType.loan
             ? "delete-loan-warning".tr()
             : "delete-goal-warning".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.warning_outlined
             : Icons.warning_rounded,
         onCancel: () {

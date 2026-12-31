@@ -89,7 +89,7 @@ class _ImportCSVState extends State<ImportCSV> {
           popRoute(context);
         },
         onCancelLabel: "get-template".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.error_outlined
             : Icons.error_rounded,
         onSubmitLabel: "ok".tr(),
@@ -221,7 +221,7 @@ class _ImportCSVState extends State<ImportCSV> {
       }
 
       GlobalKey<_CustomDateFormatInputState> customDateFormatKey = GlobalKey();
-      Color containerColor = appStateSettings["materialYou"]
+      Color containerColor = UserSettings.materialYou
           ? dynamicPastel(
               context,
               Theme.of(context).colorScheme.secondaryContainer,
@@ -375,7 +375,7 @@ class _ImportCSVState extends State<ImportCSV> {
                     } catch (e) {
                       openPopup(
                         context,
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.warning_outlined
                             : Icons.warning_rounded,
                         title: "csv-error".tr(),
@@ -410,7 +410,7 @@ class _ImportCSVState extends State<ImportCSV> {
           popRoute(context);
         },
         onCancelLabel: "get-template".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.error_outlined
             : Icons.error_rounded,
         onSubmitLabel: "ok".tr(),
@@ -436,7 +436,7 @@ class _ImportCSVState extends State<ImportCSV> {
 
     dynamic result = await openPopup(
       context,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.calendar_month_outlined
           : Icons.calendar_month_rounded,
       title: "csv-date-order-question"
@@ -516,7 +516,7 @@ class _ImportCSVState extends State<ImportCSV> {
           popRoute(context);
           openPopup(
             context,
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.check_circle_outline_outlined
                 : Icons.check_circle_outline_rounded,
             title: "done".tr() + "!",
@@ -587,7 +587,7 @@ class _ImportCSVState extends State<ImportCSV> {
           },
           title: "import-csv".tr(),
           // description: "import-csv-description".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.file_open_outlined
               : Icons.file_open_rounded,
           afterWidget: Builder(builder: (boxContext) {
@@ -598,7 +598,7 @@ class _ImportCSVState extends State<ImportCSV> {
               extraWidget: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4),
                 child: Icon(
-                  appStateSettings["outlinedIcons"]
+                  UserSettings.outlinedIcons
                       ? Icons.download_outlined
                       : Icons.download_rounded,
                   size: 18,
@@ -708,7 +708,7 @@ class _CustomDateFormatInputState extends State<CustomDateFormatInput> {
                   Padding(
                     padding: const EdgeInsetsDirectional.all(8.0),
                     child: Icon(
-                      appStateSettings["outlinedIcons"]
+                      UserSettings.outlinedIcons
                           ? Icons.arrow_forward_outlined
                           : Icons.arrow_forward_rounded,
                     ),
@@ -1213,7 +1213,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
             popRoute(context);
           },
           onCancelLabel: "get-template".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.error_outlined
               : Icons.error_rounded,
           onSubmitLabel: "ok".tr(),
@@ -1235,7 +1235,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
           popRoute(context);
         },
         onCancelLabel: "get-template".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.error_outlined
             : Icons.error_rounded,
         onSubmitLabel: "ok".tr(),

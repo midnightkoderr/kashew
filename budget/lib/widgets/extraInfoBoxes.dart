@@ -57,7 +57,7 @@ class _TipBoxState extends State<TipBox> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 12),
                   child: Icon(
-                    appStateSettings["outlinedIcons"]
+                    UserSettings.outlinedIcons
                         ? Icons.lightbulb_outlined
                         : Icons.lightbulb_outline_rounded,
                     color: Theme.of(context).colorScheme.secondary,
@@ -90,7 +90,7 @@ class _TipBoxState extends State<TipBox> {
                           updateGlobalState: false);
                     },
                     icon: Icon(
-                      appStateSettings["outlinedIcons"]
+                      UserSettings.outlinedIcons
                           ? Icons.close_outlined
                           : Icons.close_rounded,
                     ),

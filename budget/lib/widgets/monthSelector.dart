@@ -234,7 +234,7 @@ class MonthSelectorState extends State<MonthSelector> {
                                             topEnd: Radius.circular(40),
                                             topStart: Radius.circular(40),
                                           ),
-                                          color: appStateSettings["materialYou"]
+                                          color: UserSettings.materialYou
                                               ? dynamicPastel(
                                                   context,
                                                   Theme.of(context)
@@ -258,7 +258,7 @@ class MonthSelectorState extends State<MonthSelector> {
                             child: Container(
                               width: 100,
                               height: 2,
-                              color: appStateSettings["materialYou"]
+                              color: UserSettings.materialYou
                                   ? dynamicPastel(
                                       context,
                                       Theme.of(context)
@@ -324,7 +324,7 @@ class MonthSelectorState extends State<MonthSelector> {
                           child: Transform.scale(
                             scale: 1.5,
                             child: Icon(
-                              appStateSettings["outlinedIcons"]
+                              UserSettings.outlinedIcons
                                   ? Icons.arrow_left_outlined
                                   : Icons.arrow_left_rounded,
                               color: Theme.of(context).colorScheme.onPrimary,
@@ -361,7 +361,7 @@ class MonthSelectorState extends State<MonthSelector> {
                           child: Transform.scale(
                             scale: 1.5,
                             child: Icon(
-                                appStateSettings["outlinedIcons"]
+                                UserSettings.outlinedIcons
                                     ? Icons.arrow_right_outlined
                                     : Icons.arrow_right_rounded,
                                 color: Theme.of(context).colorScheme.onPrimary),

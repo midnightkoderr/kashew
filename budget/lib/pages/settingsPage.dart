@@ -99,7 +99,7 @@ class MoreActionsPageState extends State<MoreActionsPage> {
               pushRoute(context, AboutPage());
             },
             icon: Icon(
-              appStateSettings["outlinedIcons"] 
+              UserSettings.outlinedIcons 
                   ? Icons.info_outline_rounded
                   : Icons.info_rounded,
               size: 24,
@@ -141,7 +141,7 @@ class MorePages extends StatelessWidget {
                                   pushRoute(context, AboutPage());
                                 },
                                 icon: Icon(
-                                  appStateSettings["outlinedIcons"] 
+                                  UserSettings.outlinedIcons 
                                       ? Icons.info_outline_rounded
                                       : Icons.info_rounded,
                                   size: 24,
@@ -235,7 +235,7 @@ class MorePages extends StatelessWidget {
                   child: SettingsContainerOpenPage(
                     openPage: BillSplitter(),
                     title: "bill-splitter".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.summarize_outlined
                         : Icons.summarize_rounded,
                     isOutlined: true,
@@ -245,7 +245,7 @@ class MorePages extends StatelessWidget {
                   child: SettingsContainerOpenPage(
                     openPage: ActivityPage(),
                     title: "activity-log".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.history_outlined
                         : Icons.history_rounded,
                     isOutlined: true,
@@ -341,7 +341,7 @@ Future<String> enterNameBottomSheet(context,
       title: "enter-name".tr(),
       child: SelectText(
         buttonLabel: "set-name".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.person_outlined
             : Icons.person_rounded,
         setSelectedText: (_) {},
@@ -422,7 +422,7 @@ class SettingsPageContent extends StatelessWidget {
                                         updateGlobalState: true);
                                   },
                                   initialValue: appStateSettings["materialYou"],
-                                  icon: appStateSettings["outlinedIcons"]
+                                  icon: UserSettings.outlinedIcons
                                       ? Icons.brush_outlined
                                       : Icons.brush_rounded,
                                   enableBorderRadius: true,
@@ -450,7 +450,7 @@ class SettingsPageContent extends StatelessWidget {
               },
               title: "accent-color".tr(),
               description: "accent-color-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.color_lens_outlined
                   : Icons.color_lens_rounded,
             );
@@ -465,7 +465,7 @@ class SettingsPageContent extends StatelessWidget {
                   updateSettings("materialYou", value, updateGlobalState: true);
                 },
                 initialValue: appStateSettings["materialYou"],
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.brush_outlined
                     : Icons.brush_rounded,
               ),
@@ -477,7 +477,7 @@ class SettingsPageContent extends StatelessWidget {
         SettingsContainerOpenPage(
           openPage: EditHomePage(),
           title: "edit-home-page".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.home_outlined
               : Icons.home_rounded,
         ),
@@ -487,7 +487,7 @@ class SettingsPageContent extends StatelessWidget {
             ? SettingsContainerOpenPage(
                 openPage: NotificationsPage(),
                 title: navBarIconsData["notifications"]!.label.tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.notifications_outlined
                     : Icons.notifications_rounded,
               )
@@ -497,7 +497,7 @@ class SettingsPageContent extends StatelessWidget {
         SettingsContainerOpenPage(
             openPage: AutoTransactionsPageEmail(),
             title: "notification-transactions".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.edit_notifications_outlined
                 : Icons.edit_notifications_rounded,
         ),
@@ -508,7 +508,7 @@ class SettingsPageContent extends StatelessWidget {
 
         SettingsContainer(
           title: "language".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.language_outlined
               : Icons.language_rounded,
           afterWidget: Tappable(
@@ -533,7 +533,7 @@ class SettingsPageContent extends StatelessWidget {
           openPage: MoreOptionsPagePreferences(),
           title: "more-options".tr(),
           description: "more-options-description".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.app_registration_outlined
               : Icons.app_registration_rounded,
         ),
@@ -572,10 +572,10 @@ class _ThemeSettingsDropdownState extends State<ThemeSettingsDropdown> {
       key: ValueKey(appStateSettings["materialYou"].toString()),
       title: "theme-mode".tr(),
       icon: Theme.of(context).brightness == Brightness.light
-          ? appStateSettings["outlinedIcons"]
+          ? UserSettings.outlinedIcons
               ? Icons.lightbulb_outlined
               : Icons.lightbulb_rounded
-          : appStateSettings["outlinedIcons"]
+          : UserSettings.outlinedIcons
               ? Icons.dark_mode_outlined
               : Icons.dark_mode_rounded,
       initial: appStateSettings["theme"].toString() == "black" &&
@@ -675,13 +675,13 @@ class WidgetSettings extends StatelessWidget {
             // We need to resfresh the widget rendering since it exists on the homepage!
             homePageStateKey.currentState?.refreshState();
           },
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.area_chart_outlined
               : Icons.area_chart_rounded,
         ),
         SettingsContainerDropdown(
           title: "widget-theme".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.contrast_outlined
               : Icons.contrast_rounded,
           initial: appStateSettings["widgetTheme"].toString(),
@@ -698,7 +698,7 @@ class WidgetSettings extends StatelessWidget {
         ),
         SettingsContainer(
           title: "widget-background-opacity".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.blur_on_outlined
               : Icons.blur_on_rounded,
           descriptionWidget: Container(
@@ -775,7 +775,7 @@ class _BiometricsSettingToggleState extends State<BiometricsSettingToggle> {
                   if (authResult == AuthResult.error) {
                     openPopup(
                       context,
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.warning_outlined
                           : Icons.warning_rounded,
                       title: getPlatform() == PlatformOS.isIOS
@@ -818,10 +818,10 @@ class _BiometricsSettingToggleState extends State<BiometricsSettingToggle> {
                 },
                 initialValue: isLocked,
                 icon: isLocked
-                    ? appStateSettings["outlinedIcons"]
+                    ? UserSettings.outlinedIcons
                         ? Icons.lock_outlined
                         : Icons.lock_rounded
-                    : appStateSettings["outlinedIcons"]
+                    : UserSettings.outlinedIcons
                         ? Icons.lock_open_outlined
                         : Icons.lock_open_rounded,
               )
@@ -831,7 +831,7 @@ class _BiometricsSettingToggleState extends State<BiometricsSettingToggle> {
           child: SettingsContainerDropdown(
             title: "lock-again-after".tr(),
             description: "lock-again-after-description".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.timer_outlined
                 : Icons.timer_rounded,
             initial: (AppLock.choices
@@ -877,7 +877,7 @@ class HeaderHeightSetting extends StatelessWidget {
           getPlatform() != PlatformOS.isIOS,
       child: SettingsContainerDropdown(
         title: "header-height".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.subtitles_outlined
             : Icons.subtitles_rounded,
         initial: appStateSettings["forceSmallHeader"].toString(),
@@ -934,7 +934,7 @@ class OutlinedIconsSetting extends StatelessWidget {
       initial:
           appStateSettings["outlinedIcons"] == true ? "outlined" : "rounded",
       title: "icon-style".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.star_outline
           : Icons.star_rounded,
     );
@@ -948,7 +948,7 @@ class CountingNumberAnimationSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "number-animation".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.pin_outlined
           : Icons.pin_rounded,
       initial: appStateSettings["numberCountUpAnimation"] == true
@@ -977,7 +977,7 @@ class AppAnimationSetting extends StatelessWidget {
     return SettingsContainerDropdown(
       title: "app-animations".tr(),
       description: "app-animations-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.animation_outlined
           : Icons.animation_rounded,
       initial: appStateSettings["appAnimations"] == AppAnimations.all.index
@@ -1024,7 +1024,7 @@ class IncreaseTextContrastSetting extends StatelessWidget {
             updateGlobalState: true);
       },
       initialValue: appStateSettings["increaseTextContrast"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.exposure_outlined
           : Icons.exposure_rounded,
       descriptionColor: appStateSettings["increaseTextContrast"]
@@ -1047,7 +1047,7 @@ class SubcategoryColorFollowsMainSetting extends StatelessWidget {
             updateGlobalState: false);
       },
       initialValue: appStateSettings["subcategoryColorFollowsMain"] == true,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.palette_outlined
           : Icons.palette_rounded,
     );
@@ -1092,7 +1092,7 @@ class _AppIconSettingState extends State<AppIconSetting> {
       key: ValueKey(currentIcon),
       title: "app-icon".tr(),
       description: "app-icon-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.apps_outlined
           : Icons.apps_rounded,
       initial: currentIcon!,
@@ -1127,7 +1127,7 @@ class FontPickerSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainer(
       title: "font".tr().capitalizeFirst,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.font_download_outlined
           : Icons.font_download_rounded,
       afterWidget: Tappable(
@@ -1205,7 +1205,7 @@ class NumberFormattingSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainer(
       title: "number-format".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.one_x_mobiledata_outlined
           : Icons.one_x_mobiledata_rounded,
       afterWidget: IgnorePointer(
@@ -1259,7 +1259,7 @@ class Time24HourFormatSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "clock-format".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.history_toggle_off_outlined
           : Icons.history_toggle_off_rounded,
       initial: appStateSettings["use24HourFormat"].toString(),
@@ -1302,7 +1302,7 @@ class _SetNumberFormatPopupState extends State<SetNumberFormatPopup> {
             },
             initialValue: appStateSettings["shortNumberFormat"] == "compact",
             enableBorderRadius: true,
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.one_k_outlined
                 : Icons.one_k_rounded,
           ),
@@ -1342,7 +1342,7 @@ class _SetNumberFormatPopupState extends State<SetNumberFormatPopup> {
                         ],
                       ),
                     ),
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.check_circle_outlined
                         : Icons.check_circle_rounded,
                     onTap: () {
@@ -1378,7 +1378,7 @@ class _SetNumberFormatPopupState extends State<SetNumberFormatPopup> {
                         customNumberFormat = true;
                       });
                     }),
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.tune_outlined
                         : Icons.tune_rounded,
                     onTap: () {
@@ -1467,7 +1467,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
                 isOutlined: true,
                 isOutlinedColumn: true,
                 title: "delimiter".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Symbols.decimal_decrease_sharp
                     : Symbols.decimal_decrease_rounded,
                 onTap: () {
@@ -1484,7 +1484,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
                         popContext: false,
                         setSelectedText: (_) {},
                         placeholder: "delimiter-symbol".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Symbols.decimal_decrease_sharp
                             : Symbols.decimal_decrease_rounded,
                         selectedText: customDelimiter,
@@ -1512,7 +1512,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
                     (numberFormatCurrencyFirst
                         ? "before".tr().capitalizeFirst
                         : "after".tr().capitalizeFirst),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.monetization_on_outlined
                     : Icons.monetization_on_rounded,
                 onTap: () {
@@ -1533,7 +1533,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
                 isOutlined: true,
                 isOutlinedColumn: true,
                 title: "decimal".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Symbols.decimal_increase_sharp
                     : Symbols.decimal_increase_rounded,
                 onTap: () {
@@ -1550,7 +1550,7 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
                         popContext: false,
                         setSelectedText: (_) {},
                         placeholder: "decimal-symbol".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Symbols.decimal_increase_sharp
                             : Symbols.decimal_increase_rounded,
                         selectedText: customDecimal,
@@ -1588,7 +1588,7 @@ class NumberPadFormatSetting extends StatelessWidget {
           NumberPadFormatSettingPopup(),
         );
       },
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.dialpad_sharp
           : Icons.dialpad_rounded,
     );
@@ -1745,7 +1745,7 @@ class ExtraZerosButtonSetting extends StatelessWidget {
     return SettingsContainerDropdown(
       enableBorderRadius: enableBorderRadius,
       title: "extra-zeros-button".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Symbols.counter_0_sharp
           : Symbols.counter_0_rounded,
       initial: appStateSettings["extraZerosButton"].toString(),
@@ -1775,7 +1775,7 @@ class NumberPadHapticFeedbackSetting extends StatelessWidget {
     return SettingsContainerSwitch(
       enableBorderRadius: enableBorderRadius,
       title: "haptic-feedback".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.vibration_outlined
           : Symbols.vibration_rounded,
       initialValue: appStateSettings["numberPadHapticFeedback"] == true,
@@ -1797,7 +1797,7 @@ class PercentagePrecisionSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "percentage-precision".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.percent_outlined
           : Icons.percent_rounded,
       initial: appStateSettings["percentagePrecision"] == 2
@@ -1837,7 +1837,7 @@ class FirstDayOfWeekSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "first-weekday".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.calendar_month_outlined
           : Icons.calendar_month_rounded,
       initial: appStateSettings["firstDayOfWeek"].toString(),

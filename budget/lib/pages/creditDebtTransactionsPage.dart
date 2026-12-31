@@ -111,7 +111,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                                 .colorScheme
                                 .secondaryContainer
                                 .withOpacity(0.4),
-                            icon: appStateSettings["outlinedIcons"]
+                            icon: UserSettings.outlinedIcons
                                 ? Icons.av_timer_outlined
                                 : Icons.av_timer_rounded,
                             text: "view-long-term-loans".tr(),
@@ -284,7 +284,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
               padding: const EdgeInsetsDirectional.only(top: 8),
               child: TextInput(
                 labelText: "search-loans-placeholder".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.search_outlined
                     : Icons.search_rounded,
                 focusNode: _searchFocusNode,
@@ -350,7 +350,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                               DropdownItemMenu(
                                 id: "edit-loans",
                                 label: "edit".tr(),
-                                icon: appStateSettings["outlinedIcons"]
+                                icon: UserSettings.outlinedIcons
                                     ? Icons.edit_outlined
                                     : Icons.edit_rounded,
                                 action: () {
@@ -450,7 +450,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                                             tabController: _tabController,
                                             expenseLabel: "one-time".tr(),
                                             expenseCustomIcon: Icon(
-                                              appStateSettings["outlinedIcons"]
+                                              UserSettings.outlinedIcons
                                                   ? Icons
                                                       .event_available_outlined
                                                   : Icons
@@ -458,7 +458,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                                             ),
                                             incomeLabel: "long-term".tr(),
                                             incomeCustomIcon: Icon(
-                                              appStateSettings["outlinedIcons"]
+                                              UserSettings.outlinedIcons
                                                   ? Icons.av_timer_outlined
                                                   : Icons.av_timer_rounded,
                                             ),
@@ -497,8 +497,7 @@ class CreditDebtTransactionsState extends State<CreditDebtTransactions>
                                                           ),
                                                         );
                                                       },
-                                                      icon: appStateSettings[
-                                                              "outlinedIcons"]
+                                                      icon: UserSettings.outlinedIcons
                                                           ? Icons.edit_outlined
                                                           : Icons.edit_rounded,
                                                     ),
@@ -585,7 +584,7 @@ class AddLoanPopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "long-term-loan".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.av_timer_outlined
                       : Icons.av_timer_rounded,
                   onTap: () {
@@ -623,7 +622,7 @@ class AddLoanPopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "one-time-loan".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.event_available_outlined
                       : Icons.event_available_rounded,
                   onTap: () {

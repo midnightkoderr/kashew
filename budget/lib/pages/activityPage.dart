@@ -86,7 +86,7 @@ void restoreTransaction(
       onSubmit: () async {
         popRoute(context);
       },
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.search_off_outlined
           : Icons.search_off_rounded,
     );
@@ -99,7 +99,7 @@ void restoreTransaction(
       onCancelLabel: "cancel".tr(),
       onCancel: () => popRoute(context),
       onSubmitLabel: "restore".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.restore_page_outlined
           : Icons.restore_page_rounded,
       onSubmit: () async {
@@ -110,7 +110,7 @@ void restoreTransaction(
             SnackbarMessage(
               title: "transaction-restored".tr(),
               description: transactionLabel,
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.restore_page_outlined
                   : Icons.restore_page_rounded,
             ),
@@ -120,7 +120,7 @@ void restoreTransaction(
             SnackbarMessage(
               title: "error-restoring".tr(),
               description: e.toString(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.warning_outlined
                   : Icons.warning_rounded,
             ),

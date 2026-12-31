@@ -35,7 +35,7 @@ class IncomeOutcomeArrow extends StatelessWidget {
           clipBehavior: Clip.hardEdge,
           alignment: AlignmentDirectional.center,
           child: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.arrow_drop_down_outlined
                 : Icons.arrow_drop_down_rounded,
             color: color == null

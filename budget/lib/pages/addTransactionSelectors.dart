@@ -377,7 +377,7 @@ class SelectTransactionTypePopup extends StatelessWidget {
               setTransactionType(null);
               popRoute(context);
             },
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.check_circle_outlined
                 : Icons.check_circle_rounded,
           ),
@@ -713,7 +713,7 @@ Future<MainAndSubcategory> selectCategorySequence(
                             : 66,
                         child: Center(
                           child: Icon(
-                            appStateSettings["outlinedIcons"]
+                            UserSettings.outlinedIcons
                                 ? Icons.block_outlined
                                 : Icons.block_rounded,
                             size: 40,
@@ -826,7 +826,7 @@ class _SelectCategoryWithIncomeExpenseSelectorState
                             ? "only-income-categories".tr()
                             : "only-expense-categories".tr())
                         : "show-all-categories".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.grid_on_outlined
                         : Icons.grid_on_rounded,
                     action: () {
@@ -845,7 +845,7 @@ class _SelectCategoryWithIncomeExpenseSelectorState
                   DropdownItemMenu(
                     id: "reorder-categories",
                     label: "reorder-categories".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.flip_to_front_outlined
                         : Icons.flip_to_front_rounded,
                     action: () async {

@@ -74,7 +74,7 @@ class TappableTextEntry extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadiusDirectional.circular(5),
-                color: (appStateSettings["materialYou"]
+                color: (UserSettings.materialYou
                     ? dynamicPastel(context,
                         Theme.of(context).colorScheme.secondaryContainer,
                         amountLight: 0, amountDark: 0.6)
@@ -101,7 +101,7 @@ class TappableTextEntry extends StatelessWidget {
                           width: disabled ? 0 : 1.5,
                           color: disabled
                               ? Colors.transparent
-                              : appStateSettings["materialYou"]
+                              : UserSettings.materialYou
                                   ? Theme.of(context)
                                       .colorScheme
                                       .primary

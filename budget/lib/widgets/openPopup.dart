@@ -67,7 +67,7 @@ Future<T?> openPopup<T extends Object?>(
               Theme.of(context).brightness == Brightness.light
           ? dynamicPastel(context, Theme.of(context).colorScheme.tertiary,
               amount: 0.3)
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? dynamicPastel(context, Theme.of(context).colorScheme.tertiary,
                   amount: 0.15)
               : dynamicPastel(
@@ -82,7 +82,7 @@ Future<T?> openPopup<T extends Object?>(
               Theme.of(context).brightness == Brightness.light
           ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
               amount: 0.3)
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
                   amount: 0.15)
               : Theme.of(context).colorScheme.secondaryContainer;
@@ -111,7 +111,7 @@ Future<T?> openPopup<T extends Object?>(
                 bottom: MediaQuery.paddingOf(context).bottom + 20,
               ),
               decoration: BoxDecoration(
-                color: appStateSettings["materialYou"]
+                color: UserSettings.materialYou
                     ? dynamicPastel(context,
                         Theme.of(context).colorScheme.secondaryContainer,
                         amount: 0.5)
@@ -326,7 +326,7 @@ Future<DeletePopupAction?> openDeletePopup(
     title: title,
     subtitle: subtitle,
     description: description,
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.delete_outlined
         : Icons.delete_rounded,
     onCancel: () {
@@ -394,7 +394,7 @@ Future<T?> openPopupCustom<T extends Object?>(
               bottom: MediaQuery.paddingOf(context).bottom,
             ),
             decoration: BoxDecoration(
-              color: appStateSettings["materialYou"]
+              color: UserSettings.materialYou
                   ? dynamicPastel(
                       context, Theme.of(context).colorScheme.secondaryContainer,
                       amount: 0.5)
@@ -475,7 +475,7 @@ Future<T?> openLoadingPopup<T extends Object?>(BuildContext context) {
               bottom: MediaQuery.paddingOf(context).bottom,
             ),
             decoration: BoxDecoration(
-              color: appStateSettings["materialYou"]
+              color: UserSettings.materialYou
                   ? dynamicPastel(
                       context, Theme.of(context).colorScheme.secondaryContainer,
                       amount: 0.5)
@@ -512,7 +512,7 @@ Future openLoadingPopupTryCatch(
       openSnackbar(
         SnackbarMessage(
           title: "an-error-occured".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
           description: e.toString(),
@@ -551,7 +551,7 @@ void discardChangesPopup(context,
       context,
       title: "discard-changes".tr(),
       description: "discard-changes-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.warning_outlined
           : Icons.warning_rounded,
       onSubmitLabel: "discard".tr(),

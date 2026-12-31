@@ -204,7 +204,7 @@ class TransactionsSearchPageState extends State<TransactionsSearchPage>
                         controller: searchInputController,
                         autoFocus: true,
                         labelText: "search-placeholder".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.search_outlined
                             : Icons.search_rounded,
                         onSubmitted: (value) {
@@ -243,7 +243,7 @@ class TransactionsSearchPageState extends State<TransactionsSearchPage>
                           onTap: () {
                             selectDateRange(context);
                           },
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.calendar_month_outlined
                               : Icons.calendar_month_rounded,
                         ),
@@ -274,7 +274,7 @@ class TransactionsSearchPageState extends State<TransactionsSearchPage>
                         onTap: () {
                           selectFilters(context);
                         },
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.filter_alt_outlined
                             : Icons.filter_alt_rounded,
                       ),
@@ -405,7 +405,7 @@ class AppliedFilterChip extends StatelessWidget {
           openFiltersSelection();
         },
         borderRadius: 8,
-        color: (appStateSettings["materialYou"]
+        color: (UserSettings.materialYou
             ? Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.5)
             : null),
         child: Container(

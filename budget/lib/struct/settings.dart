@@ -26,6 +26,15 @@ import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/pages/activityPage.dart';
 
 Map<String, dynamic> appStateSettings = {};
+
+// Settings with a type, so a typing mistake in a name doesn't compile.
+// Add the others here when you change code that reads them.
+class UserSettings {
+  static bool get outlinedIcons => appStateSettings["outlinedIcons"] == true;
+  static bool get materialYou => appStateSettings["materialYou"] == true;
+  static bool get batterySaver => appStateSettings["batterySaver"] == true;
+}
+
 bool isDatabaseCorrupted = false;
 bool isDatabaseImportedOnThisSession = false;
 PackageInfo? packageInfoGlobal;

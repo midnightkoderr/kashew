@@ -232,7 +232,7 @@ class EditHomePagePinnedWalletsPopup extends StatelessWidget {
                   },
                   initialValue:
                       appStateSettings["walletsListCurrencyBreakdown"],
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.view_list_outlined
                       : Icons.view_list_rounded,
                 ),
@@ -273,7 +273,7 @@ class EditHomePagePinnedWalletsPopup extends StatelessWidget {
           return PopupFramework(
             title: "select-accounts".tr(),
             outsideExtraWidget: OutsideExtraWidgetIconButton(
-              iconData: appStateSettings["outlinedIcons"]
+              iconData: UserSettings.outlinedIcons
                   ? Icons.edit_outlined
                   : Icons.edit_rounded,
               onPressed: () async {

@@ -96,7 +96,7 @@ class DropdownSelectState extends State<DropdownSelect> {
         elevation: 15,
         iconSize: 32,
         borderRadius: BorderRadius.circular(10),
-        icon: Icon(appStateSettings["outlinedIcons"]
+        icon: Icon(UserSettings.outlinedIcons
             ? Icons.arrow_drop_down_outlined
             : Icons.arrow_drop_down_rounded),
         onChanged: (String? value) {
@@ -283,7 +283,7 @@ class CustomPopupMenuButton extends StatelessWidget {
               }
             },
             icon: Icon(
-              appStateSettings["outlinedIcons"]
+              UserSettings.outlinedIcons
                   ? Icons.more_vert_outlined
                   : Icons.more_vert_rounded,
               color: dynamicPastel(

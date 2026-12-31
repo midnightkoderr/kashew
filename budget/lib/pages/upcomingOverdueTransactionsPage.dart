@@ -95,7 +95,7 @@ class UpcomingOverdueTransactionsState
               DropdownItemMenu(
                 id: "settings",
                 label: "settings".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.more_vert_outlined
                     : Icons.more_vert_rounded,
                 action: () {
@@ -191,7 +191,7 @@ class UpcomingOverdueTransactionsState
                                 });
                                 _searchFocusNode.requestFocus();
                               },
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Icons.search_outlined
                                   : Icons.search_rounded,
                             ),
@@ -216,7 +216,7 @@ class UpcomingOverdueTransactionsState
                       const EdgeInsetsDirectional.only(bottom: 4.0, top: 8),
                   child: TextInput(
                     labelText: "search-transactions-placeholder".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.search_outlined
                         : Icons.search_rounded,
                     focusNode: _searchFocusNode,
@@ -499,7 +499,7 @@ class MarkAsPaidOnDaySetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "paid-date".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.event_available_outlined
           : Icons.event_available_rounded,
       initial: appStateSettings["markAsPaidOnOriginalDay"].toString(),

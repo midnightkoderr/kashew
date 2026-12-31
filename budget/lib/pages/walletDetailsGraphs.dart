@@ -502,7 +502,7 @@ class _AllSpendingPastSpendingGraphState
       child: Container(
         decoration: BoxDecoration(
           boxShadow: getPlatform() == PlatformOS.isIOS ||
-                  appStateSettings["materialYou"]
+                  UserSettings.materialYou
               ? []
               : boxShadowCheck(boxShadowGeneral(context)),
         ),

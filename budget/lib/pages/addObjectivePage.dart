@@ -449,7 +449,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                   label: widget.objective?.type == ObjectiveType.loan
                       ? "delete-loan".tr()
                       : "delete-goal".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded,
                   action: () {
@@ -564,7 +564,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                           });
                           determineBottomButton();
                         },
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.hourglass_empty_outlined
                             : Icons.hourglass_empty_rounded,
                         color: isDifferenceOnlyLoan == false
@@ -779,14 +779,14 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                     padding:
                                         const EdgeInsetsDirectional.symmetric(
                                             horizontal: 20 - 5.0),
-                                    iconData: appStateSettings["outlinedIcons"]
+                                    iconData: UserSettings.outlinedIcons
                                         ? Icons.exposure_outlined
                                         : Icons.exposure_rounded,
                                     iconScale: 1,
                                     text: "total-offset".tr(),
                                     infoButton: IconButtonScaled(
                                       iconData:
-                                          appStateSettings["outlinedIcons"]
+                                          UserSettings.outlinedIcons
                                               ? Icons.info_outlined
                                               : Icons.info_outline_rounded,
                                       iconSize: 16,
@@ -798,7 +798,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                                           description:
                                               "total-offset-description".tr(),
                                           icon:
-                                              appStateSettings["outlinedIcons"]
+                                              UserSettings.outlinedIcons
                                                   ? Icons.exposure_outlined
                                                   : Icons.exposure_rounded,
                                           onSubmit: () {
@@ -962,7 +962,7 @@ class SelectObjectiveTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "savings-goal".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.savings_outlined
                       : Icons.savings_rounded,
                   onTap: () {
@@ -1001,7 +1001,7 @@ class SelectObjectiveTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "expense-goal".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.request_quote_outlined
                       : Icons.request_quote_rounded,
                   onTap: () async {
@@ -1149,7 +1149,7 @@ class _InstallmentObjectivePopupState extends State<InstallmentObjectivePopup> {
     Widget editTransferDetails = Column(
       children: [
         TextInput(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.title_outlined
               : Icons.title_rounded,
           autoFocus: false,
@@ -1440,7 +1440,7 @@ class _InstallmentObjectivePopupState extends State<InstallmentObjectivePopup> {
                         title: "cannot-create-installment".tr(),
                         description:
                             "missing-installment-period-and-amount".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.warning_amber_outlined
                             : Icons.warning_amber_rounded,
                       ),

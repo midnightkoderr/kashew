@@ -57,7 +57,7 @@ class _SettleLoanPopupState extends State<SettleLoanPopup> {
           SettingsContainer(
             title: wallet.name,
             description: "account".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.account_balance_wallet_outlined
                 : Icons.account_balance_wallet_rounded,
             onTap: () async {

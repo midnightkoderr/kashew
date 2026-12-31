@@ -724,35 +724,35 @@ String getWelcomeMessage() {
 
 IconData getTransactionTypeIcon(TransactionSpecialType? selectedType) {
   if (selectedType == null) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.payments_outlined
         : Icons.payments_rounded;
   } else if (selectedType == TransactionSpecialType.upcoming) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.event_outlined
         : Icons.event_rounded;
   } else if (selectedType == TransactionSpecialType.subscription) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.event_repeat_outlined
         : Icons.event_repeat_rounded;
   } else if (selectedType == TransactionSpecialType.repetitive) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.repeat_outlined
         : Icons.repeat_rounded;
   } else if (selectedType == TransactionSpecialType.debt) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.archive_outlined
         : Icons.archive_rounded;
   } else if (selectedType == TransactionSpecialType.credit) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.unarchive_outlined
         : Icons.unarchive_rounded;
   } else if (selectedType == TransactionSpecialType.refund) {
-    return appStateSettings["outlinedIcons"]
+    return UserSettings.outlinedIcons
         ? Icons.undo_outlined
         : Icons.undo_rounded;
   }
-  return appStateSettings["outlinedIcons"]
+  return UserSettings.outlinedIcons
       ? Icons.event_repeat_outlined
       : Icons.event_repeat_rounded;
 }
@@ -901,7 +901,7 @@ void restartAppPopup(context,
               padding: const EdgeInsetsDirectional.only(top: 8, bottom: 12),
               child: CodeBlock(text: codeBlock),
             ),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.restart_alt_outlined
           : Icons.restart_alt_rounded,
       barrierDismissible: false,
@@ -1188,7 +1188,7 @@ void copyToClipboard(String text,
       SnackbarMessage(
         title: "copied-to-clipboard".tr(),
         description: customSnackbarDescription ?? text,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.copy_outlined
             : Icons.copy_rounded,
         timeout: Duration(milliseconds: 2500),
@@ -1217,7 +1217,7 @@ Future<String?> readClipboard({bool showSnackbar = true}) async {
     openSnackbar(
       SnackbarMessage(
         title: "pasted-from-clipboard".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.paste_outlined
             : Icons.paste_rounded,
         timeout: Duration(milliseconds: 2500),
@@ -1234,7 +1234,7 @@ Future<double?> readAmountFromClipboard({bool showSnackbar = true}) async {
       openSnackbar(
         SnackbarMessage(
           title: "pasted-from-clipboard".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.paste_outlined
               : Icons.paste_rounded,
           timeout: Duration(milliseconds: 2500),
@@ -1245,7 +1245,7 @@ Future<double?> readAmountFromClipboard({bool showSnackbar = true}) async {
         SnackbarMessage(
           title: "clipboard-error".tr(),
           description: "no-value".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.assignment_late_outlined
               : Icons.assignment_late_rounded,
         ),

@@ -32,7 +32,7 @@ class GhostTransactions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = appStateSettings["materialYou"]
+    Color color = UserSettings.materialYou
         ? Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.4)
         : getColor(context, "lightDarkAccentHeavy").withOpacity(0.3);
     return Padding(

@@ -107,7 +107,7 @@ class NavigationSidebarState extends State<NavigationSidebar> {
             color: Theme.of(context).colorScheme.background,
             border: BorderDirectional(
               end: BorderSide(
-                color: appStateSettings["materialYou"]
+                color: UserSettings.materialYou
                     ? dynamicPastel(context,
                         Theme.of(context).colorScheme.secondaryContainer,
                         amountLight: 0, amountDark: 0.6)
@@ -185,7 +185,7 @@ class NavigationSidebarState extends State<NavigationSidebar> {
                                             updateGlobalState: true);
                                       },
                                       icon: Icon(
-                                        appStateSettings["outlinedIcons"]
+                                        UserSettings.outlinedIcons
                                             ? Icons.chevron_left_outlined
                                             : Icons.chevron_left_rounded,
                                       ),
@@ -596,7 +596,7 @@ class _EdiDatatButtonsState extends State<EditDataButtons> {
             curve: Curves.easeInOutCubicEmphasized,
             turns: showEditDataButtons ? 0 : -0.5,
             child: Icon(
-              appStateSettings["outlinedIcons"]
+              UserSettings.outlinedIcons
                   ? Icons.arrow_drop_up_outlined
                   : Icons.arrow_drop_up_rounded,
             ),

@@ -203,7 +203,7 @@ class _SelectColorState extends State<SelectColor> {
                     });
                   },
                   initialValue: useSystemColor,
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.devices_outlined
                       : Icons.devices_rounded,
                 )
@@ -381,7 +381,7 @@ class ThemeColorIcon extends StatelessWidget {
           onTap: onTap,
           borderRadius: 500,
           child: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.color_lens_outlined
                 : Icons.color_lens_rounded,
             color: Theme.of(context).colorScheme.onPrimary.withOpacity(0.7),
@@ -424,7 +424,7 @@ class _ColorIconCustomState extends State<ColorIconCustom> {
     Widget colorPickerPopup = PopupFramework(
       title: "custom-color".tr(),
       outsideExtraWidget: OutsideExtraWidgetIconButton(
-          iconData: appStateSettings["outlinedIcons"]
+          iconData: UserSettings.outlinedIcons
               ? Icons.numbers_outlined
               : Icons.numbers_rounded,
           onPressed: () async {
@@ -520,7 +520,7 @@ class _ColorIconCustomState extends State<ColorIconCustom> {
           },
           borderRadius: 500,
           child: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.colorize_outlined
                 : Icons.colorize_rounded,
             color: Theme.of(context).colorScheme.secondary,
@@ -581,7 +581,7 @@ class _HexColorPickerState extends State<HexColorPicker> {
   Widget build(BuildContext context) {
     return SelectText(
       buttonLabel: "set-color".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.color_lens_outlined
           : Icons.color_lens_rounded,
       setSelectedText: setColor,

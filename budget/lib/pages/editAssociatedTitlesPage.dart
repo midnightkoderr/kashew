@@ -88,7 +88,7 @@ class _EditAssociatedTitlesPageState extends State<EditAssociatedTitlesPage> {
               DropdownItemMenu(
                 id: "add-title",
                 label: "add-title".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.add_outlined
                     : Icons.add_rounded,
                 action: () {
@@ -102,7 +102,7 @@ class _EditAssociatedTitlesPageState extends State<EditAssociatedTitlesPage> {
               DropdownItemMenu(
                 id: "settings",
                 label: "settings".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.more_vert_outlined
                     : Icons.more_vert_rounded,
                 action: () => openBottomSheet(
@@ -128,7 +128,7 @@ class _EditAssociatedTitlesPageState extends State<EditAssociatedTitlesPage> {
                 },
                 child: TextInput(
                   labelText: "search-titles-placeholder".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.search_outlined
                       : Icons.search_rounded,
                   onSubmitted: (value) {
@@ -323,7 +323,7 @@ class AutoTitlesToggle extends StatelessWidget {
             pagesNeedingRefresh: [], updateGlobalState: false);
       },
       initialValue: appStateSettings["autoAddAssociatedTitles"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.add_box_outlined
           : Icons.add_box_rounded,
     );
@@ -354,7 +354,7 @@ class _AskForTitlesToggleState extends State<AskForTitlesToggle> {
             setState(() {});
           },
           initialValue: appStateSettings["askForTransactionTitle"],
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.text_fields_outlined
               : Icons.text_fields_rounded,
         ),
@@ -389,7 +389,7 @@ class StayAfterAmountToggle extends StatelessWidget {
         );
       },
       initialValue: appStateSettings["stayAfterSettingAmount"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.pause_circle_outline
           : Icons.pause_circle_rounded,
     );
@@ -412,7 +412,7 @@ class AskForNotesToggle extends StatelessWidget {
         );
       },
       initialValue: appStateSettings["askForTransactionNoteWithTitle"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.sticky_note_2_outlined
           : Icons.sticky_note_2_rounded,
     );

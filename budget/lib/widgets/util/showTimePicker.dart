@@ -34,7 +34,7 @@ Future<TimeOfDay?> showCustomTimePicker(
                       Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
             shadowColor: getPlatform() == PlatformOS.isIOS &&
-                    appStateSettings["materialYou"]
+                    UserSettings.materialYou
                 ? Theme.of(context).colorScheme.secondaryContainer
                 : null,
             textTheme: TextTheme(

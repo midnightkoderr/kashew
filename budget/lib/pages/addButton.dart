@@ -35,7 +35,7 @@ class AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = appStateSettings["materialYou"]
+    Color color = UserSettings.materialYou
         ? Theme.of(context).colorScheme.secondary.withOpacity(0.3)
         : getColor(context, "lightDarkAccentHeavy");
     Widget getButton(onTap) {
@@ -60,7 +60,7 @@ class AddButton extends StatelessWidget {
               Center(
                 child: Icon(
                   icon ??
-                      (appStateSettings["outlinedIcons"]
+                      (UserSettings.outlinedIcons
                           ? Icons.add_outlined
                           : Icons.add_rounded),
                   size: 22,

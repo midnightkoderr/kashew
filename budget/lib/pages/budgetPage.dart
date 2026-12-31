@@ -231,7 +231,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
         Theme.of(context).brightness == Brightness.dark &&
                 appStateSettings["forceFullDarkBackground"]
             ? Colors.black
-            : appStateSettings["materialYou"]
+            : UserSettings.materialYou
                 ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
                     amount: 0.92)
                 : null;
@@ -330,7 +330,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
               DropdownItemMenu(
                 id: "edit-budget",
                 label: "edit-budget".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.edit_outlined
                     : Icons.edit_rounded,
                 action: () {
@@ -349,7 +349,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                 DropdownItemMenu(
                   id: "budget-history",
                   label: "budget-history".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.history_outlined
                       : Icons.history_rounded,
                   action: () {
@@ -674,7 +674,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                                             .symmetric(horizontal: 10),
                                         child: IconButtonScaled(
                                           iconData:
-                                              appStateSettings["outlinedIcons"]
+                                              UserSettings.outlinedIcons
                                                   ? Icons.chevron_left_outlined
                                                   : Icons.chevron_left_rounded,
                                           iconSize: 18,
@@ -704,8 +704,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                                         child: DisabledButton(
                                           disabled: dateForRangeIndex == 0,
                                           child: IconButtonScaled(
-                                            iconData: appStateSettings[
-                                                    "outlinedIcons"]
+                                            iconData: UserSettings.outlinedIcons
                                                 ? Icons.chevron_right_outlined
                                                 : Icons.chevron_right_rounded,
                                             iconSize: 18,
@@ -775,12 +774,10 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                                         scale: 1.6,
                                         child: Icon(
                                           showAllCategoriesWithCategoryLimit
-                                              ? appStateSettings[
-                                                      "outlinedIcons"]
+                                              ? UserSettings.outlinedIcons
                                                   ? Icons.arrow_drop_up_outlined
                                                   : Icons.arrow_drop_up_rounded
-                                              : appStateSettings[
-                                                      "outlinedIcons"]
+                                              : UserSettings.outlinedIcons
                                                   ? Icons
                                                       .arrow_drop_down_outlined
                                                   : Icons
@@ -830,7 +827,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                 decoration: BoxDecoration(
                   borderRadius:
                       BorderRadiusDirectional.all(Radius.circular(15)),
-                  color: appStateSettings["materialYou"]
+                  color: UserSettings.materialYou
                       ? dynamicPastel(context,
                           Theme.of(context).colorScheme.secondaryContainer,
                           amount: 0.5)
@@ -884,16 +881,16 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                             );
                           },
                           text: "view-previous-budget-periods".tr(),
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.history_outlined
                               : Icons.history_rounded,
                           color: dynamicPastel(
                             context,
                             Theme.of(context).colorScheme.secondaryContainer,
                             amountLight:
-                                appStateSettings["materialYou"] ? 0.25 : 0.4,
+                                UserSettings.materialYou ? 0.25 : 0.4,
                             amountDark:
-                                appStateSettings["materialYou"] ? 0.4 : 0.55,
+                                UserSettings.materialYou ? 0.4 : 0.55,
                           ),
                           buttonIconColor: dynamicPastel(
                               context,
@@ -1239,10 +1236,10 @@ class _BudgetLineGraphState extends State<BudgetLineGraph> {
                             keyToWatch: showCompressedView.toString(),
                             child: Icon(
                               showCompressedView
-                                  ? appStateSettings["outlinedIcons"]
+                                  ? UserSettings.outlinedIcons
                                       ? Icons.expand_outlined
                                       : Icons.expand_rounded
-                                  : appStateSettings["outlinedIcons"]
+                                  : UserSettings.outlinedIcons
                                       ? Icons.compress_outlined
                                       : Icons.compress_rounded,
                               size: 22,

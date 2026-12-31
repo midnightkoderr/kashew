@@ -45,7 +45,7 @@ class _DetectedPaymentsSettingState extends State<DetectedPaymentsSetting> {
       title: "detected-payments".tr() +
           (count > 0 ? " (" + count.toString() + ")" : ""),
       description: "detected-payments-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.fact_check_outlined
           : Icons.fact_check_rounded,
     );
@@ -76,7 +76,7 @@ class _DetectedPaymentsPageState extends State<DetectedPaymentsPage> {
   Future<void> _dismissAll() async {
     dynamic result = await openPopup(
       context,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.clear_all_outlined
           : Icons.clear_all_rounded,
       title: "dismiss-all-question".tr(),
@@ -105,7 +105,7 @@ class _DetectedPaymentsPageState extends State<DetectedPaymentsPage> {
             padding: EdgeInsetsDirectional.all(15),
             tooltip: "dismiss-all".tr(),
             onPressed: _dismissAll,
-            icon: Icon(appStateSettings["outlinedIcons"]
+            icon: Icon(UserSettings.outlinedIcons
                 ? Icons.clear_all_outlined
                 : Icons.clear_all_rounded),
           ),
@@ -212,7 +212,7 @@ class DetectedPaymentEntry extends StatelessWidget {
               IconButton(
                 tooltip: "dismiss".tr(),
                 onPressed: onDismiss,
-                icon: Icon(appStateSettings["outlinedIcons"]
+                icon: Icon(UserSettings.outlinedIcons
                     ? Icons.close_outlined
                     : Icons.close_rounded),
               ),

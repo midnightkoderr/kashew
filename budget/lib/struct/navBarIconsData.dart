@@ -29,30 +29,30 @@ Map<String, NavBarIconData> navBarIconsData = getNavBarIconsData();
 Map<String, NavBarIconData> getNavBarIconsData() {
   return {
     "home": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.home_outlined
           : Icons.home_rounded,
       label: "home",
       navigationIndexedStackIndex: 0,
     ),
     "transactions": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.payments_outlined
           : Icons.payments_rounded,
       label: "transactions",
       navigationIndexedStackIndex: 1,
     ),
     "budgets": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.donut_small_outlined
           : MoreIcons.chart_pie,
-      iconScale: appStateSettings["outlinedIcons"] ? 1 : 0.87,
-      iconSize: appStateSettings["outlinedIcons"] ? 24 : 20,
+      iconScale: UserSettings.outlinedIcons ? 1 : 0.87,
+      iconSize: UserSettings.outlinedIcons ? 24 : 20,
       label: "budgets",
       navigationIndexedStackIndex: 2,
     ),
     "goals": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.savings_outlined
           : Icons.savings_rounded,
       label: "goals",
@@ -60,7 +60,7 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 14,
     ),
     "subscriptions": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.event_repeat_outlined
           : Icons.event_repeat_rounded,
       label: "subscriptions",
@@ -77,14 +77,14 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 17,
     ),
     "notifications": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.notifications_outlined
           : Icons.notifications_rounded,
       label: "notifications",
       navigationIndexedStackIndex: 6,
     ),
     "allSpending": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.receipt_long_outlined
           : Icons.receipt_long_rounded,
       // This icon is pretty cool, could suit it
@@ -96,7 +96,7 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 7,
     ),
     "settings": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.settings_outlined
           : Icons.settings_rounded,
       label: "settings",
@@ -104,21 +104,21 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 4,
     ),
     "more": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.more_horiz_outlined
           : Icons.more_horiz_rounded,
       label: "more",
       navigationIndexedStackIndex: 4,
     ),
     "about": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.info_outlined
           : Icons.info_outline_rounded,
       label: "about",
       navigationIndexedStackIndex: 13,
     ),
     "accountDetails": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.account_balance_wallet_outlined
           : Icons.account_balance_wallet_rounded,
       label: "accounts",
@@ -126,16 +126,16 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 9,
     ),
     "budgetDetails": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.donut_small_outlined
           : MoreIcons.chart_pie,
       label: "budgets",
       labelLong: "budgets-details",
       navigationIndexedStackIndex: 10,
-      iconScale: appStateSettings["outlinedIcons"] ? 1 : 0.83,
+      iconScale: UserSettings.outlinedIcons ? 1 : 0.83,
     ),
     "categoriesDetails": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.category_outlined
           : Icons.category_rounded,
       label: "categories",
@@ -143,7 +143,7 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 11,
     ),
     "titlesDetails": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.text_fields_outlined
           : Icons.text_fields_rounded,
       label: "titles",
@@ -151,7 +151,7 @@ Map<String, NavBarIconData> getNavBarIconsData() {
       navigationIndexedStackIndex: 12,
     ),
     "goalsDetails": NavBarIconData(
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.savings_outlined
           : Icons.savings_rounded,
       label: "goals",

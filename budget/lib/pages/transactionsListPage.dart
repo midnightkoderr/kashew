@@ -137,7 +137,7 @@ class TransactionsListPageState extends State<TransactionsListPage>
           },
           padding: EdgeInsetsDirectional.all(15 - 8),
           icon: SelectedIconForIconButton(
-            iconData: appStateSettings["outlinedIcons"]
+            iconData: UserSettings.outlinedIcons
                 ? Icons.filter_alt_outlined
                 : Icons.filter_alt_rounded,
             isSelected: searchFilters.isClear() == false,
@@ -150,7 +150,7 @@ class TransactionsListPageState extends State<TransactionsListPage>
             pushRoute(context, TransactionsSearchPage());
           },
           icon: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.search_outlined
                 : Icons.search_rounded,
           ),
@@ -349,7 +349,7 @@ class ShowAllCategoriesWhenSelectingSettingToggle extends StatelessWidget {
             updateGlobalState: false);
       },
       initialValue: appStateSettings["showAllCategoriesWhenSelecting"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.grid_on_outlined
           : Icons.grid_on_rounded,
     );
@@ -364,7 +364,7 @@ class AutoPayTransactionsSetting extends StatelessWidget {
     return SettingsContainer(
       title: "auto-mark-transactions".tr(),
       description: "auto-mark-transactions-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.check_circle_outlined
           : Icons.check_circle_rounded,
       onTap: () {
@@ -394,7 +394,7 @@ class ShowTransactionsMonthlySpendingSummarySettingToggle
             updateGlobalState: false, pagesNeedingRefresh: [1]);
       },
       initialValue: appStateSettings["showTransactionsMonthlySpendingSummary"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.balance_outlined
           : Icons.balance_rounded,
     );
@@ -416,7 +416,7 @@ class ShowTransactionsBalanceTransferTabSettingToggle extends StatelessWidget {
             updateGlobalState: false);
       },
       initialValue: appStateSettings["showTransactionsBalanceTransferTab"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.compare_arrows_outlined
           : Icons.compare_arrows_rounded,
     );
@@ -430,7 +430,7 @@ class NetSpendingDayTotalSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "date-banner-total".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.playlist_add_outlined
           : Icons.playlist_add_rounded,
       initial: appStateSettings["netSpendingDayTotal"].toString(),

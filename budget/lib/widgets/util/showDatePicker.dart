@@ -52,7 +52,7 @@ Future<DateTime?> showCustomDatePicker(
               ),
             ),
             shadowColor: getPlatform() == PlatformOS.isIOS &&
-                    appStateSettings["materialYou"]
+                    UserSettings.materialYou
                 ? Theme.of(context).colorScheme.secondaryContainer
                 : null,
           ),
@@ -182,7 +182,7 @@ class _DateRangePickerPopupState extends State<DateRangePickerPopup> {
           top: 0,
           end: 0,
           child: OutsideExtraWidgetIconButton(
-            iconData: appStateSettings["outlinedIcons"]
+            iconData: UserSettings.outlinedIcons
                 ? Icons.edit_calendar_outlined
                 : Icons.edit_calendar_rounded,
             onPressed: () async {
@@ -191,7 +191,7 @@ class _DateRangePickerPopupState extends State<DateRangePickerPopup> {
               if (result == null) {
                 openSnackbar(
                   SnackbarMessage(
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.event_busy_outlined
                         : Icons.event_busy_rounded,
                     title: "date-not-selected".tr(),
@@ -260,7 +260,7 @@ class _DateRangePickerPopupState extends State<DateRangePickerPopup> {
                           ),
                           Icon(
                             size: 30,
-                            appStateSettings["outlinedIcons"]
+                            UserSettings.outlinedIcons
                                 ? Icons.arrow_right_outlined
                                 : Icons.arrow_right_rounded,
                           ),
@@ -306,7 +306,7 @@ class _DateRangePickerPopupState extends State<DateRangePickerPopup> {
                           child: FAB(
                             borderRadius: materialYou ? 15 : 7,
                             fabSize: 44,
-                            iconData: appStateSettings["outlinedIcons"]
+                            iconData: UserSettings.outlinedIcons
                                 ? Icons.calendar_month_outlined
                                 : Icons.calendar_month_rounded,
                             label: "all-time".tr(),
@@ -408,14 +408,14 @@ Future<DateTime?> selectDateAndTimeSequence(
   DateTime? selectedDateTime = await showCustomDatePicker(
     context,
     initialDate,
-    confirmText: appStateSettings["materialYou"]
+    confirmText: UserSettings.materialYou
         ? "next-date-time".tr()
         : "next-date-time".tr().allCaps,
   );
   if (selectedDateTime == null) {
     openSnackbar(
       SnackbarMessage(
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.event_busy_outlined
             : Icons.event_busy_rounded,
         title: "date-not-selected".tr(),
@@ -429,14 +429,14 @@ Future<DateTime?> selectDateAndTimeSequence(
       hour: initialDate.hour,
       minute: initialDate.minute,
     ),
-    confirmText: appStateSettings["materialYou"]
+    confirmText: UserSettings.materialYou
         ? "set-date-time".tr()
         : "set-date-time".tr().allCaps,
   );
   if (selectedTime == null) {
     openSnackbar(
       SnackbarMessage(
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.timer_off_outlined
             : Icons.timer_off_rounded,
         title: "time-not-selected".tr(),

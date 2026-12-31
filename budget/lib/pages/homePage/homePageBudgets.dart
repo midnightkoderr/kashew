@@ -185,7 +185,7 @@ class EditHomePagePinnedBudgetsPopup extends StatelessWidget {
           return PopupFramework(
             title: "select-budgets".tr(),
             outsideExtraWidget: OutsideExtraWidgetIconButton(
-              iconData: appStateSettings["outlinedIcons"]
+              iconData: UserSettings.outlinedIcons
                   ? Icons.edit_outlined
                   : Icons.edit_rounded,
               onPressed: () async {

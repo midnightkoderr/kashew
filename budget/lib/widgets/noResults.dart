@@ -41,10 +41,10 @@ class NoResults extends StatelessWidget {
                               ? 400
                               : MediaQuery.sizeOf(context).height * 0.4
                           : 270),
-                  child: appStateSettings["materialYou"]
+                  child: UserSettings.materialYou
                       ? ColorFiltered(
                           colorFilter: ColorFilter.mode(
-                            !appStateSettings["materialYou"]
+                            !UserSettings.materialYou
                                 ? getColor(context, "black").withOpacity(0.1)
                                 : tintColor == null
                                     ? Theme.of(context)

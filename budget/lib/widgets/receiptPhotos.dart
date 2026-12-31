@@ -20,7 +20,7 @@ void _showPhotoError(Object error) {
   print("Receipt photo: " + error.toString());
   openSnackbar(SnackbarMessage(
     title: "receipt-photo-failed".tr(),
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.warning_outlined
         : Icons.warning_rounded,
   ));
@@ -30,7 +30,7 @@ Future<void> syncReceiptsOrWarn() async {
   if (await syncReceipts()) return;
   openSnackbar(SnackbarMessage(
     title: "receipt-photo-not-in-folder".tr(),
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.warning_outlined
         : Icons.warning_rounded,
   ));
@@ -89,14 +89,14 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
               (
                 ImageSource.camera,
                 "camera",
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.photo_camera_outlined
                     : Icons.photo_camera_rounded
               ),
               (
                 ImageSource.gallery,
                 "gallery",
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.photo_library_outlined
                     : Icons.photo_library_rounded
               ),
@@ -156,7 +156,7 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
   @override
   Widget build(BuildContext context) {
     if (receiptsSupported == false) return SizedBox.shrink();
-    Color background = appStateSettings["materialYou"]
+    Color background = UserSettings.materialYou
         ? dynamicPastel(
             context, Theme.of(context).colorScheme.secondaryContainer,
             amount: 0.1, inverse: true)
@@ -205,7 +205,7 @@ class _ReceiptPhotosState extends State<ReceiptPhotos> {
                   width: size,
                   height: size,
                   child: Icon(
-                    appStateSettings["outlinedIcons"]
+                    UserSettings.outlinedIcons
                         ? Icons.add_a_photo_outlined
                         : Icons.add_a_photo_rounded,
                     color: Theme.of(context).colorScheme.secondary,
@@ -235,7 +235,7 @@ class _ReceiptPhotoPage extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: "delete".tr(),
-            icon: Icon(appStateSettings["outlinedIcons"]
+            icon: Icon(UserSettings.outlinedIcons
                 ? Icons.delete_outlined
                 : Icons.delete_rounded),
             onPressed: () async {

@@ -41,7 +41,7 @@ class SlidingSelectorIncomeExpense extends StatelessWidget {
                 : const EdgeInsetsDirectional.symmetric(horizontal: 13)),
         child: Container(
           decoration: BoxDecoration(
-            boxShadow: appStateSettings["materialYou"]
+            boxShadow: UserSettings.materialYou
                 ? []
                 : boxShadowCheck(
                     boxShadowGeneral(context),
@@ -54,7 +54,7 @@ class SlidingSelectorIncomeExpense extends StatelessWidget {
               height: alternateTheme ? 40 : 45,
               child: Material(
                 borderRadius: borderRadius,
-                color: appStateSettings["materialYou"]
+                color: UserSettings.materialYou
                     ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
                     : getColor(context, "lightDarkAccentHeavyLight"),
                 child: TabBar(
@@ -69,7 +69,7 @@ class SlidingSelectorIncomeExpense extends StatelessWidget {
                   indicatorColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicator: BoxDecoration(
-                    color: appStateSettings["materialYou"]
+                    color: UserSettings.materialYou
                         ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
                         : getColor(context, "black").withOpacity(0.15),
                     borderRadius: borderRadius,

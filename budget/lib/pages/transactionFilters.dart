@@ -653,7 +653,7 @@ class _TransactionFiltersSelectionState
                 setSearchFilters();
               },
               isOutlined: selectedFilters.subcategoryPks == null,
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.block_outlined
                   : Icons.block_rounded,
             ),
@@ -1216,7 +1216,7 @@ class _TransactionFiltersSelectionState
                   }
                 },
                 initialValue: selectedFilters.noteContains,
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.sticky_note_2_outlined
                     : Icons.sticky_note_2_rounded,
               )

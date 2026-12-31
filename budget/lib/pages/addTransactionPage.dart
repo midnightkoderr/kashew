@@ -653,7 +653,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         openSnackbar(SnackbarMessage(
           title: "cannot-create-transaction".tr(),
           description: "category-no-longer-exists".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_amber_outlined
               : Icons.warning_amber_rounded,
         ));
@@ -662,7 +662,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         openSnackbar(SnackbarMessage(
           title: "cannot-create-transaction".tr(),
           description: e.toString(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_amber_outlined
               : Icons.warning_amber_rounded,
         ));
@@ -682,7 +682,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         print("Could not save a receipt photo: " + e.toString());
         openSnackbar(SnackbarMessage(
           title: "receipt-photo-failed".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
         ));
@@ -1414,7 +1414,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               padding: EdgeInsetsDirectional.zero,
               visualDensity: VisualDensity.compact,
               icon: Icon(
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.info_outlined
                     : Icons.info_outline_rounded,
                 size: 19,
@@ -1727,7 +1727,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                             setSelectedWalletPk(result.walletPk);
                           }
                         },
-                        iconData: appStateSettings["outlinedIcons"]
+                        iconData: UserSettings.outlinedIcons
                             ? Icons.expand_more_outlined
                             : Icons.expand_more_rounded,
                       )
@@ -1771,7 +1771,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       ),
       child: Button(
         flexibleLayout: true,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.undo_outlined
             : Icons.undo_rounded,
         label: "refund".tr(),
@@ -1834,7 +1834,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       ),
       child: Button(
         flexibleLayout: true,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.credit_score_outlined
             : Icons.credit_score_rounded,
         label: "change-to-bill-payment".tr(),
@@ -1912,7 +1912,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           ),
                           child: Button(
                             flexibleLayout: true,
-                            icon: appStateSettings["outlinedIcons"]
+                            icon: UserSettings.outlinedIcons
                                 ? Icons.file_copy_outlined
                                 : Icons.file_copy_rounded,
                             label: "duplicate".tr(),
@@ -2140,7 +2140,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           label: "transfer".tr(),
                           isIncome: true,
                           customIcon: Icon(
-                            appStateSettings["outlinedIcons"]
+                            UserSettings.outlinedIcons
                                 ? Icons.compare_arrows_outlined
                                 : Icons.compare_arrows_rounded,
                           ),
@@ -2458,7 +2458,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         defaultColor: dynamicPastel(
           context,
           Theme.of(context).colorScheme.primary,
-          amount: appStateSettings["materialYou"] ? 0.55 : 0.2,
+          amount: UserSettings.materialYou ? 0.55 : 0.2,
         ),
       ),
       amount: 0.35,
@@ -2547,7 +2547,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                       routesToPopAfterDelete: widget.routesToPopAfterDelete,
                     );
                   },
-                  icon: Icon(appStateSettings["outlinedIcons"]
+                  icon: Icon(UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded),
                 )

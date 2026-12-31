@@ -315,7 +315,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
         onTap: () {
           selectAllSpendingPeriod(onlyShowCycleOption: true);
         },
-        iconData: appStateSettings["outlinedIcons"]
+        iconData: UserSettings.outlinedIcons
             ? Icons.restart_alt_outlined
             : Icons.restart_alt_rounded,
       );
@@ -338,7 +338,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                   SettingsContainerDropdown(
                     enableBorderRadius: true,
                     title: "spending-totals".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.create_new_folder_outlined
                         : Icons.create_new_folder_rounded,
                     initial: appStateSettings["netAllSpendingTotal"].toString(),
@@ -365,7 +365,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
             ),
           );
         },
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.tune_outlined
             : Icons.tune_rounded,
       ),
@@ -390,7 +390,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
           onTap: () {
             selectAllSpendingFilters();
           },
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.filter_alt_outlined
               : Icons.filter_alt_rounded,
         ),
@@ -424,12 +424,12 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
         expenseLabel: "current".tr(),
         incomeLabel: "history".tr(),
         expenseCustomIcon: Icon(
-          appStateSettings["outlinedIcons"]
+          UserSettings.outlinedIcons
               ? Icons.event_note_outlined
               : Icons.event_note_rounded,
         ),
         incomeCustomIcon: Icon(
-          appStateSettings["outlinedIcons"]
+          UserSettings.outlinedIcons
               ? Icons.history_outlined
               : Icons.history_rounded,
         ),
@@ -1179,7 +1179,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                   DropdownItemMenu(
                     id: "edit-account",
                     label: "edit-account".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.edit_outlined
                         : Icons.edit_rounded,
                     action: () {
@@ -1196,7 +1196,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                   DropdownItemMenu(
                     id: "correct-total-balance",
                     label: "correct-total-balance".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.library_add_outlined
                         : Icons.library_add_rounded,
                     action: () {
@@ -1210,7 +1210,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                   DropdownItemMenu(
                     id: "transfer-balance",
                     label: "transfer-balance".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.compare_arrows_outlined
                         : Icons.compare_arrows_rounded,
                     action: () {
@@ -1244,7 +1244,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                     DropdownItemMenu(
                       id: "filters",
                       label: "filters".tr(),
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.filter_alt_outlined
                           : Icons.filter_alt_rounded,
                       action: () async {
@@ -1281,7 +1281,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                   child: DisabledButton(
                     disabled: selectedDateTimeRangeIndex == null,
                     child: IconButtonScaled(
-                      iconData: appStateSettings["outlinedIcons"]
+                      iconData: UserSettings.outlinedIcons
                           ? Icons.chevron_left_outlined
                           : Icons.chevron_left_rounded,
                       iconSize: 18,
@@ -1314,7 +1314,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                     disabled: selectedDateTimeRangeIndex == null ||
                         selectedDateTimeRangeIndex == 0,
                     child: IconButtonScaled(
-                      iconData: appStateSettings["outlinedIcons"]
+                      iconData: UserSettings.outlinedIcons
                           ? Icons.chevron_right_outlined
                           : Icons.chevron_right_rounded,
                       iconSize: 18,
@@ -1367,7 +1367,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
       onTap: () {
         selectAllSpendingPeriod();
       },
-      iconData: appStateSettings["outlinedIcons"]
+      iconData: UserSettings.outlinedIcons
           ? Icons.timelapse_outlined
           : Icons.timelapse_rounded,
     );
@@ -1399,7 +1399,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                           ? timeRangeString
                           : getLabelOfSelectedCustomPeriod(""),
                       onTap: onTap,
-                      iconData: appStateSettings["outlinedIcons"]
+                      iconData: UserSettings.outlinedIcons
                           ? Icons.timelapse_outlined
                           : Icons.timelapse_rounded,
                     ),
@@ -1419,7 +1419,7 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                     selectedDateTimeRange = null;
                   });
                 },
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.close_outlined
                     : Icons.close_rounded,
                 color: Theme.of(context).colorScheme.tertiaryContainer,

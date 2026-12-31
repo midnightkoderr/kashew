@@ -51,7 +51,7 @@ class TimeDigits extends StatelessWidget {
       timeOfDay.minute,
     );
     Color backgroundColor = this.backgroundColor ??
-        (appStateSettings["materialYou"]
+        (UserSettings.materialYou
             ? dynamicPastel(
                 context, Theme.of(context).colorScheme.secondaryContainer,
                 amountLight: 0, amountDark: 0.6)

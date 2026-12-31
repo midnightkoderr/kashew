@@ -223,7 +223,7 @@ class BottomNavBarState extends State<BottomNavBar> {
             lightDarkAccent: getColor(context, "lightDarkAccent"),
           ),
           surfaceTintColor: Colors.transparent,
-          indicatorColor: appStateSettings["materialYou"]
+          indicatorColor: UserSettings.materialYou
               ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
                   amount: 0.6)
               : null,
@@ -530,7 +530,7 @@ class NavBarShortcutSelection extends StatelessWidget {
                       padding: EdgeInsetsDirectional.all(15),
                       onPressed: onSettings,
                       icon: Icon(
-                        appStateSettings["outlinedIcons"]
+                        UserSettings.outlinedIcons
                             ? Icons.settings_outlined
                             : Icons.settings_rounded,
                       ),

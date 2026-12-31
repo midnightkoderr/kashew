@@ -202,7 +202,7 @@ class HeatMap extends StatelessWidget {
                             child: ButtonIcon(
                               padding: EdgeInsetsDirectional.zero,
                               size: dayWidth * 2 + dayPadding * 4,
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Icons.history_outlined
                                   : Icons.history_rounded,
                               onTap: () {
@@ -336,7 +336,7 @@ Color getHeatMapColor({
     return Colors.transparent;
   } else if (amount == 0) {
     return defaultColor ??
-        (appStateSettings["materialYou"]
+        (UserSettings.materialYou
             ? Theme.of(context).colorScheme.onSecondary.withOpacity(0.6)
             : getColor(context, "lightDarkAccent").withOpacity(0.6));
   } else if (amount < 0) {

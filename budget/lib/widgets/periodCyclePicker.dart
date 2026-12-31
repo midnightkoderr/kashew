@@ -48,7 +48,7 @@ class _PeriodCyclePickerState extends State<PeriodCyclePicker> {
           CycleTypeEntry(
             cycleSettingsExtension: widget.cycleSettingsExtension,
             title: "all-time".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.apps_outlined
                 : Icons.apps_rounded,
             cycle: CycleType.allTime,
@@ -62,7 +62,7 @@ class _PeriodCyclePickerState extends State<PeriodCyclePicker> {
         CycleTypeEntry(
           cycleSettingsExtension: widget.cycleSettingsExtension,
           title: "cycle".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.timelapse_outlined
               : Icons.timelapse_rounded,
           cycle: CycleType.cycle,
@@ -84,7 +84,7 @@ class _PeriodCyclePickerState extends State<PeriodCyclePicker> {
           CycleTypeEntry(
             cycleSettingsExtension: widget.cycleSettingsExtension,
             title: "past-days".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.today_outlined
                 : Icons.today_rounded,
             cycle: CycleType.pastDays,
@@ -102,7 +102,7 @@ class _PeriodCyclePickerState extends State<PeriodCyclePicker> {
           CycleTypeEntry(
             cycleSettingsExtension: widget.cycleSettingsExtension,
             title: "date-range".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.date_range_outlined
                 : Icons.date_range_rounded,
             cycle: CycleType.dateRange,

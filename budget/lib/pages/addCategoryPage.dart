@@ -163,7 +163,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
       openSnackbar(
         SnackbarMessage(
           title: "subcategory-created".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.move_to_inbox_outlined
               : Icons.move_to_inbox_rounded,
           description: (selectedTitle ?? "") + " → " + categoryMain.name,
@@ -344,7 +344,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
             child: Column(
               children: [
                 SettingsContainerDropdown(
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.swap_vert_outlined
                       : Icons.swap_vert_rounded,
                   enableBorderRadius: true,
@@ -467,7 +467,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                       routesToPopAfterDelete: widget.routesToPopAfterDelete,
                     );
                   },
-                  icon: Icon(appStateSettings["outlinedIcons"]
+                  icon: Icon(UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded),
                 )
@@ -687,7 +687,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                           title: isSubCategory
                               ? "merge-subcategory".tr()
                               : "merge-category".tr(),
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.merge_outlined
                               : Icons.merge_rounded,
                           iconScale: 1,
@@ -714,7 +714,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                                     widget.routesToPopAfterDelete);
                           },
                           title: "make-main-category".tr(),
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.inbox_outlined
                               : Icons.inbox_rounded,
                           iconScale: 1,
@@ -792,7 +792,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                             );
                         },
                         title: "make-subcategory".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.move_to_inbox_outlined
                             : Icons.move_to_inbox_rounded,
                         iconScale: 1,
@@ -1141,7 +1141,7 @@ class AssociatedTitleContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String titleName = title.title;
-    Color backgroundColor = appStateSettings["materialYou"]
+    Color backgroundColor = UserSettings.materialYou
         ? dynamicPastel(
             context, Theme.of(context).colorScheme.secondaryContainer,
             amountLight: 0, amountDark: 0.6)
@@ -1197,7 +1197,7 @@ class AssociatedTitleContainer extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(14),
                 child: Icon(
-                  appStateSettings["outlinedIcons"]
+                  UserSettings.outlinedIcons
                       ? Icons.close_outlined
                       : Icons.close_rounded,
                   size: 25,
@@ -1230,8 +1230,8 @@ class AssociatedTitleContainer extends StatelessWidget {
 //             ButtonIcon(
 //               onTap: onTap,
 //               icon: selectedIncome
-//                   ? appStateSettings["outlinedIcons"] ? Icons.exit_to_app_outlined : Icons.exit_to_app_rounded
-//                   : appStateSettings["outlinedIcons"] ? Icons.logout_outlined : Icons.logout_rounded,
+//                   ? UserSettings.outlinedIcons ? Icons.exit_to_app_outlined : Icons.exit_to_app_rounded
+//                   : UserSettings.outlinedIcons ? Icons.logout_outlined : Icons.logout_rounded,
 //               size: 41,
 //             ),
 //             SizedBox(width: 15),
@@ -1276,7 +1276,7 @@ class SelectIsSubcategory extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "main-category".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.category_outlined
                       : Icons.category_rounded,
                   onTap: () {
@@ -1298,11 +1298,11 @@ class SelectIsSubcategory extends StatelessWidget {
                   padding:
                       EdgeInsetsDirectional.only(start: 20, end: 12, top: 15),
                   text: "subcategory".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.move_to_inbox_outlined
                       : Icons.move_to_inbox_rounded,
                   infoButton: IconButtonScaled(
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.info_outlined
                         : Icons.info_outline_rounded,
                     iconSize: 16,

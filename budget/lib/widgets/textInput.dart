@@ -150,7 +150,7 @@ class TextInput extends StatelessWidget {
             color: bubbly == false
                 ? Colors.transparent
                 : backgroundColor ??
-                    (appStateSettings["materialYou"]
+                    (UserSettings.materialYou
                         ? Theme.of(context).colorScheme.secondaryContainer
                         : getColor(context, "canvasContainer")),
             borderRadius: borderRadius ??
@@ -260,7 +260,7 @@ class TextInput extends StatelessWidget {
                         borderRadius:
                             BorderRadius.vertical(top: Radius.circular(10)),
                         borderSide: BorderSide(
-                          color: appStateSettings["materialYou"]
+                          color: UserSettings.materialYou
                               ? Theme.of(context)
                                   .colorScheme
                                   .primary

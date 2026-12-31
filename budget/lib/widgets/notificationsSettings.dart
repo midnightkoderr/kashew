@@ -39,7 +39,7 @@ class BudgetAlertsSetting extends StatelessWidget {
         }
       },
       initialValue: appStateSettings["budgetAlerts"] == true,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.notification_important_outlined
           : Icons.notification_important_rounded,
     );
@@ -80,7 +80,7 @@ class _UpcomingTransactionsNotificationsSettingsState
             return true;
           },
           initialValue: appStateSettings["notificationsUpcomingTransactions"],
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.calendar_month_outlined
               : Icons.calendar_month_rounded,
         ),
@@ -88,7 +88,7 @@ class _UpcomingTransactionsNotificationsSettingsState
           SettingsContainerDropdown(
             title: "extra-reminder".tr(),
             description: "extra-reminder-description".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.notification_add_outlined
                 : Icons.notification_add_rounded,
             initial: appStateSettings["extraReminderDaysBefore"].toString(),
@@ -115,7 +115,7 @@ class _UpcomingTransactionsNotificationsSettingsState
               decoration: BoxDecoration(
                 borderRadius: BorderRadiusDirectional.circular(
                     getPlatform() == PlatformOS.isIOS ? 10 : 15),
-                color: appStateSettings["materialYou"]
+                color: UserSettings.materialYou
                     ? dynamicPastel(context,
                         Theme.of(context).colorScheme.secondaryContainer,
                         amountLight: 0, amountDark: 0.6)

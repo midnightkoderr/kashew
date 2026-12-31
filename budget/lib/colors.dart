@@ -26,11 +26,11 @@ AppColors getAppColors(
               themeData.colorScheme.primary,
               amount: 0.96,
             )
-          : appStateSettings["materialYou"]
-              ? (appStateSettings["batterySaver"]
+          : UserSettings.materialYou
+              ? (UserSettings.batterySaver
                   ? lightenPastel(accentColor, amount: 0.8)
                   : lightenPastel(accentColor, amount: 0.92))
-              : (appStateSettings["batterySaver"]
+              : (UserSettings.batterySaver
                   ? Color(0xFFF3F3F3)
                   : Color(0xFFFFFFFF))
       : appStateSettings["accentSystemColor"] == true &&
@@ -40,7 +40,7 @@ AppColors getAppColors(
               themeData.colorScheme.primary,
               amount: 0.85,
             )
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? darkenPastel(accentColor, amount: 0.8)
               : Color(0xFF242424);
   return brightness == Brightness.light
@@ -50,10 +50,10 @@ AppColors getAppColors(
             "black": Colors.black,
             "textLight": appStateSettings["increaseTextContrast"]
                 ? Colors.black.withOpacity(0.7)
-                : appStateSettings["materialYou"]
+                : UserSettings.materialYou
                     ? Colors.black.withOpacity(0.4)
                     : Color(0xFF888888),
-            "lightDarkAccent": appStateSettings["materialYou"]
+            "lightDarkAccent": UserSettings.materialYou
                 ? lightenPastel(accentColor, amount: 0.6)
                 : Color(0xFFF7F7F7),
             "lightDarkAccentHeavyLight": lightDarkAccentHeavyLight,
@@ -67,12 +67,12 @@ AppColors getAppColors(
             "expenseAmount": Color(0xFFCA5A5A),
             "warningOrange": Color(0xFFCA995A),
             "starYellow": Color(0xFFFFD723),
-            "dividerColor": appStateSettings["materialYou"]
+            "dividerColor": UserSettings.materialYou
                 ? Color(0x0F000000)
                 : Color(0xFFF0F0F0),
             "standardContainerColor": getPlatform() == PlatformOS.isIOS
                 ? themeData.colorScheme.background
-                : appStateSettings["materialYou"]
+                : UserSettings.materialYou
                     ? lightenPastel(
                         themeData.colorScheme.secondaryContainer,
                         amount: 0.3,
@@ -86,17 +86,17 @@ AppColors getAppColors(
             "black": Colors.white,
             "textLight": appStateSettings["increaseTextContrast"]
                 ? Colors.white.withOpacity(0.65)
-                : appStateSettings["materialYou"]
+                : UserSettings.materialYou
                     ? Colors.white.withOpacity(0.25)
                     : Color(0xFF494949),
-            "lightDarkAccent": appStateSettings["materialYou"]
+            "lightDarkAccent": UserSettings.materialYou
                 ? darkenPastel(accentColor, amount: 0.83)
                 : Color(0xFF161616),
             "lightDarkAccentHeavyLight": lightDarkAccentHeavyLight,
             "canvasContainer": const Color(0xFF242424),
             "lightDarkAccentHeavy": const Color(0xFF444444),
             "shadowColor": const Color(0x69BDBDBD),
-            "shadowColorLight": appStateSettings["materialYou"]
+            "shadowColorLight": UserSettings.materialYou
                 ? Colors.transparent
                 : Color(0x28747474),
             "unPaidUpcoming": Color(0xFF7DB6CC),
@@ -105,12 +105,12 @@ AppColors getAppColors(
             "expenseAmount": Color(0xFFDA7272),
             "warningOrange": Color(0xFFDA9C72),
             "starYellow": Colors.yellow,
-            "dividerColor": appStateSettings["materialYou"]
+            "dividerColor": UserSettings.materialYou
                 ? Color(0x13FFFFFF)
                 : Color(0x6F363636),
             "standardContainerColor": getPlatform() == PlatformOS.isIOS
                 ? themeData.colorScheme.background
-                : appStateSettings["materialYou"]
+                : UserSettings.materialYou
                     ? darkenPastel(
                         themeData.colorScheme.secondaryContainer,
                         amount: 0.6,
@@ -409,7 +409,7 @@ ColorScheme getColorScheme(Brightness brightness) {
     return ColorScheme.fromSeed(
       seedColor: getSettingConstants(appStateSettings)["accentColor"],
       brightness: Brightness.light,
-      background: appStateSettings["materialYou"]
+      background: UserSettings.materialYou
           ? lightenPastel(getSettingConstants(appStateSettings)["accentColor"],
               amount: 0.91)
           : Colors.white,
@@ -420,7 +420,7 @@ ColorScheme getColorScheme(Brightness brightness) {
       brightness: Brightness.dark,
       background: appStateSettings["forceFullDarkBackground"] == true
           ? Colors.black
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? darkenPastel(
                   getSettingConstants(appStateSettings)["accentColor"],
                   amount: 0.92)
@@ -452,7 +452,7 @@ ColorScheme getGrayScaleColorScheme(Brightness brightness) {
       background: Colors.grey[200]!,
       onBackground: Colors.black,
       surface:
-          appStateSettings["materialYou"] ? Colors.blueGrey[50]! : Colors.white,
+          UserSettings.materialYou ? Colors.blueGrey[50]! : Colors.white,
       onSurface: Colors.black,
       surfaceVariant: Colors.grey[100]!,
       onSurfaceVariant: Colors.black,
@@ -488,7 +488,7 @@ ColorScheme getGrayScaleColorScheme(Brightness brightness) {
       onBackground: Colors.white,
       surface: appStateSettings["forceFullDarkBackground"] == true
           ? Colors.black
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? Color(0xFF0F0F0F)
               : Colors.black,
       onSurface: Colors.white,
@@ -545,9 +545,9 @@ Color getBottomNavbarBackgroundColor({
   if (getPlatform() == PlatformOS.isIOS) {
     return brightness == Brightness.light
         ? lightenPastel(colorScheme.secondaryContainer,
-            amount: appStateSettings["materialYou"] ? 0.4 : 0.55)
+            amount: UserSettings.materialYou ? 0.4 : 0.55)
         : darkenPastel(colorScheme.secondaryContainer,
-            amount: appStateSettings["materialYou"] ? 0.4 : 0.55);
+            amount: UserSettings.materialYou ? 0.4 : 0.55);
   } else if (appStateSettings["materialYou"] == true) {
     if (brightness == Brightness.light) {
       return lightenPastel(
@@ -587,10 +587,10 @@ class CustomColorTheme extends StatelessWidget {
       background: determineBrightnessTheme(context) == Brightness.dark
           ? (appStateSettings["forceFullDarkBackground"] == true
               ? Colors.black
-              : appStateSettings["materialYou"]
+              : UserSettings.materialYou
                   ? darkenPastel(accentColor!, amount: 0.92)
                   : Colors.black)
-          : appStateSettings["materialYou"]
+          : UserSettings.materialYou
               ? lightenPastel(accentColor!, amount: 0.91)
               : Colors.white,
     );
@@ -643,7 +643,7 @@ ThemeData getLightTheme() {
     typography: Typography.material2014(),
     splashColor: getPlatform() == PlatformOS.isIOS
         ? Colors.transparent
-        : appStateSettings["materialYou"]
+        : UserSettings.materialYou
             ? darkenPastel(
                     lightenPastel(
                         getSettingConstants(appStateSettings)["accentColor"],
@@ -676,7 +676,7 @@ ThemeData getDarkTheme() {
     typography: Typography.material2014(),
     splashColor: getPlatform() == PlatformOS.isIOS
         ? Colors.transparent
-        : appStateSettings["materialYou"]
+        : UserSettings.materialYou
             ? darkenPastel(
                     lightenPastel(
                         getSettingConstants(appStateSettings)["accentColor"],

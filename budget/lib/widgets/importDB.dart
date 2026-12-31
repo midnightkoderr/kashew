@@ -19,7 +19,7 @@ Future<String?> importDBFileFromDevice(BuildContext context) async {
     openSnackbar(SnackbarMessage(
       title: "error-importing".tr(),
       description: "no-file-selected".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.warning_outlined
           : Icons.warning_rounded,
     ));
@@ -52,7 +52,7 @@ Future<String?> importDBFileFromDevice(BuildContext context) async {
     openSnackbar(SnackbarMessage(
       title: "import-warning".tr(),
       description: "import-warning-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.warning_outlined
           : Icons.warning_rounded,
     ));
@@ -71,7 +71,7 @@ Future importDB(BuildContext context, {ignoreOverwriteWarning = false}) async {
       ? true
       : await openPopup(
           context,
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
           title: "data-overwrite-warning".tr(),
@@ -88,7 +88,7 @@ Future importDB(BuildContext context, {ignoreOverwriteWarning = false}) async {
   if (result == true) {
     await openPopup(
       context,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.file_open_outlined
           : Icons.file_open_rounded,
       title: "select-backup-file".tr(),
@@ -108,7 +108,7 @@ Future importDB(BuildContext context, {ignoreOverwriteWarning = false}) async {
           description: error is BackupRejected
               ? getBackupProblemMessage(error.problem)
               : error.toString(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
           timeout: Duration(milliseconds: 6000),
@@ -142,7 +142,7 @@ String getBackupProblemMessage(BackupProblem problem) {
 Future<void> undoRestore(BuildContext context) async {
   dynamic result = await openPopup(
     context,
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.undo_outlined
         : Icons.undo_rounded,
     title: "undo-last-restore".tr() + "?",
@@ -181,7 +181,7 @@ Future<void> openDatabaseCorruptedPopup(BuildContext context) async {
   await openPopup(
     context,
     barrierDismissible: false,
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.heart_broken_outlined
         : Icons.heart_broken_rounded,
     title: "database-corrupted".tr(),
@@ -226,7 +226,7 @@ class _UndoRestoreState extends State<UndoRestore> {
       },
       title: "undo-last-restore".tr(),
       description: "undo-last-restore-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.undo_outlined
           : Icons.undo_rounded,
     );
@@ -243,7 +243,7 @@ class ImportDB extends StatelessWidget {
         await importDB(context);
       },
       title: "import-data-file".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.download_outlined
           : Icons.download_rounded,
     );

@@ -138,7 +138,7 @@ class _CurrencyPickerState extends State<CurrencyPicker> {
                         },
                         child: TextInput(
                           labelText: "search-currencies-placeholder".tr(),
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.search_outlined
                               : Icons.search_rounded,
                           onChanged: (text) {
@@ -158,7 +158,7 @@ class _CurrencyPickerState extends State<CurrencyPicker> {
                               title: "exchange-rate-notice".tr(),
                               description:
                                   "exchange-rate-notice-description".tr(),
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Icons.info_outlined
                                   : Icons.info_outline_rounded,
                               onCancel: () {
@@ -174,7 +174,7 @@ class _CurrencyPickerState extends State<CurrencyPicker> {
                               onSubmitLabel: "exchange-rates".tr(),
                             );
                           },
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.info_outlined
                               : Icons.info_outline_rounded,
                         ),
@@ -291,7 +291,7 @@ class CurrencyItem extends StatelessWidget {
         color: selected
             ? Theme.of(context).colorScheme.secondaryContainer
             : unSelectedColor ??
-                (appStateSettings["materialYou"]
+                (UserSettings.materialYou
                     ? dynamicPastel(context,
                         Theme.of(context).colorScheme.secondaryContainer,
                         amountLight: 0.4, amountDark: 0.6)
@@ -301,7 +301,7 @@ class CurrencyItem extends StatelessWidget {
             borderRadius: BorderRadiusDirectional.circular(
                 getPlatform() == PlatformOS.isIOS ? 10 : 15),
             border: Border.all(
-              width: appStateSettings["materialYou"] ? 2 : 0,
+              width: UserSettings.materialYou ? 2 : 0,
               color: appStateSettings["materialYou"] == true && selected
                   ? Theme.of(context).colorScheme.secondary
                   : Colors.transparent,

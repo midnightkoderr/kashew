@@ -278,7 +278,7 @@ class MoreChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Icon(
-      appStateSettings["outlinedIcons"]
+      UserSettings.outlinedIcons
           ? Icons.chevron_right_outlined
           : Icons.chevron_right_rounded,
       size: size,
@@ -394,7 +394,7 @@ class SettingsContainerOutlined extends StatelessWidget {
       content = Container(
         decoration: BoxDecoration(
           border: Border.all(
-            color: (appStateSettings["materialYou"]
+            color: (UserSettings.materialYou
                 ? Theme.of(context).colorScheme.secondary.withOpacity(0.5)
                 : getColor(context, "lightDarkAccentHeavy")),
             width: 2,
@@ -468,7 +468,7 @@ class SettingsContainerOutlined extends StatelessWidget {
       content = Container(
         decoration: BoxDecoration(
           border: Border.all(
-            color: (appStateSettings["materialYou"]
+            color: (UserSettings.materialYou
                 ? Theme.of(context).colorScheme.secondary.withOpacity(0.5)
                 : getColor(context, "lightDarkAccentHeavy")),
             width: 2,

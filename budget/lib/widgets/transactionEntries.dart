@@ -765,7 +765,7 @@ class PastTransactionsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = appStateSettings["materialYou"]
+    Color color = UserSettings.materialYou
         ? dynamicPastel(
             context, Theme.of(context).colorScheme.secondaryContainer,
             amountDark: 0.5, amountLight: 0)
@@ -826,7 +826,7 @@ class FutureTransactionsDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = appStateSettings["materialYou"]
+    Color color = UserSettings.materialYou
         ? dynamicPastel(
             context, Theme.of(context).colorScheme.secondaryContainer,
             amountDark: 0.5, amountLight: 0)
@@ -946,7 +946,7 @@ class FutureTransactionsDivider extends StatelessWidget {
                               duration: const Duration(milliseconds: 425),
                               curve: Curves.fastOutSlowIn,
                               child: Icon(
-                                appStateSettings["outlinedIcons"]
+                                UserSettings.outlinedIcons
                                     ? Icons.arrow_drop_down_outlined
                                     : Icons.arrow_drop_down_rounded,
                                 size: 30,
@@ -1026,7 +1026,7 @@ class TransactionsEntriesSpendingSummary extends StatelessWidget {
           button: (openContainer) {
             return Tappable(
               borderRadius: borderRadius,
-              color: appStateSettings["materialYou"]
+              color: UserSettings.materialYou
                   ? dynamicPastel(
                       context, Theme.of(context).colorScheme.secondaryContainer,
                       amountDark: 0.5, amountLight: 0)

@@ -448,7 +448,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
       openPopup(
         context,
         title: "balance-correction-selected".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.bar_chart_outlined
             : Icons.bar_chart_rounded,
         description: "balance-correction-selected-info".tr(),
@@ -545,7 +545,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                 DropdownItemMenu(
                   id: "duplicate-budget",
                   label: "duplicate-budget".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.copy_outlined
                       : Icons.copy_rounded,
                   action: () async {
@@ -562,7 +562,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                 DropdownItemMenu(
                   id: "delete-budget",
                   label: "delete-budget".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded,
                   action: () {
@@ -708,7 +708,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                         context,
                         title: "increase-budget-warning".tr(),
                         description: "increase-budget-warning-description".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.warning_outlined
                             : Icons.warning_rounded,
                         onSubmitLabel: "ok".tr(),
@@ -798,7 +798,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                       title: selectedIncome
                           ? "set-saving-goals".tr()
                           : "set-spending-goals".tr(),
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.fact_check_outlined
                           : Icons.fact_check_rounded,
                       iconScale: 1,
@@ -821,7 +821,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                     BudgetCarryOver.setEnabled(widget.budget!, value);
                   },
                   enableBorderRadius: true,
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.savings_outlined
                       : Icons.savings_rounded,
                 ),
@@ -857,7 +857,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                             padding: EdgeInsetsDirectional.zero,
                             visualDensity: VisualDensity.compact,
                             icon: Icon(
-                              appStateSettings["outlinedIcons"]
+                              UserSettings.outlinedIcons
                                   ? Icons.info_outlined
                                   : Icons.info_outline_rounded,
                               size: 19,
@@ -923,7 +923,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                                 padding: EdgeInsetsDirectional.zero,
                                 visualDensity: VisualDensity.compact,
                                 icon: Icon(
-                                  appStateSettings["outlinedIcons"]
+                                  UserSettings.outlinedIcons
                                       ? Icons.info_outlined
                                       : Icons.info_outline_rounded,
                                   size: 19,
@@ -1792,7 +1792,7 @@ class SelectBudgetIncomeTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "savings-budget".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.savings_outlined
                       : Icons.savings_rounded,
                   onTap: () {
@@ -1822,7 +1822,7 @@ class SelectBudgetIncomeTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "expense-budget".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.request_quote_outlined
                       : Icons.request_quote_rounded,
                   onTap: () async {
@@ -1875,7 +1875,7 @@ class SelectBudgetTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "added-only".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.folder_outlined
                       : Icons.folder_rounded,
                   onTap: () {
@@ -1915,7 +1915,7 @@ class SelectBudgetTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "all-transactions".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.category_outlined
                       : Icons.category_rounded,
                   onTap: () async {
@@ -2031,7 +2031,7 @@ class _ViewBudgetTransactionFilterInfoState
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "default".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.check_circle_outlined
                       : Icons.check_circle_rounded,
                   onTap: () {
@@ -2062,7 +2062,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "include-income-description-2".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.arrow_drop_up_outlined
                   : Icons.arrow_drop_up_rounded,
               onTap: onTap,
@@ -2081,7 +2081,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "include-expense-description-2".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.arrow_drop_down_outlined
                   : Icons.arrow_drop_down_rounded,
               onTap: onTap,
@@ -2097,7 +2097,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "include-debt-and-credit-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.archive_outlined
                 : Icons.archive_rounded,
             onTap: onTap,
@@ -2113,7 +2113,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "added-to-other-budgets-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.add_outlined
                 : Icons.add_rounded,
             onTap: onTap,
@@ -2128,7 +2128,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "added-to-goal-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.savings_outlined
                 : Icons.savings_rounded,
             onTap: onTap,
@@ -2145,7 +2145,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "balance-correction-description-1".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.bar_chart_outlined
                   : Icons.bar_chart_rounded,
               onTap: onTap,

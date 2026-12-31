@@ -168,7 +168,7 @@ class OutlinedContainer extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border.all(
           color: borderColor ??
-              (appStateSettings["materialYou"]
+              (UserSettings.materialYou
                   ? Theme.of(context).colorScheme.secondary.withOpacity(0.5)
                   : getColor(context, "lightDarkAccentHeavy")),
           width: 2,
