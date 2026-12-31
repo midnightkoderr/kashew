@@ -27,7 +27,7 @@ import 'listItem.dart';
 String getChangelogString() {
   return """
     < 4.0.0
-    New Credit Card accounts: turn on Credit Card when you add or edit an account, and enter its limit if you like. The account then shows what you owe and what is still available
+    New Credit Card accounts: turn on Credit Card when you add or edit an account, and enter its limit if you like. The account then shows what you owe and what is still available, also on the page where you edit it
     What you buy with the card counts as spending on the day you buy it, and shows as Borrowed until you pay the bill
     New Pay Bill button on the card: paying the bill no longer counts as spending a second time
     Bill payments you saved as an expense can be corrected: open the expense and choose Change to bill payment

@@ -12,6 +12,7 @@ import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openContainerNavigation.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
+import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -159,6 +160,37 @@ class CreditCardSummary extends StatelessWidget {
               },
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+// "You owe ₹5" and "₹195 available", on the page where a card is edited
+class CreditCardBalanceRow extends StatelessWidget {
+  const CreditCardBalanceRow({required this.card, super.key});
+  // With the limit as it is entered, also when it is not saved yet
+  final TransactionWallet card;
+
+  @override
+  Widget build(BuildContext context) {
+    AllWallets allWallets = Provider.of<AllWallets>(context);
+    return StreamBuilder<double?>(
+      stream: database.watchTotalOfWalletNoConversion(card.walletPk),
+      builder: (context, snapshot) {
+        double balance = snapshot.data ?? 0;
+        double overLimit =
+            CreditCards.overLimit(balance, card.creditLimit, card.decimals);
+        return SettingsContainer(
+          title: getCardBalanceText(allWallets, card, balance),
+          description: overLimit > 0
+              ? "amount-over-limit"
+                  .tr()
+                  .replaceAll("{}", _cardMoney(allWallets, card, overLimit))
+              : getCardAvailableText(allWallets, card, balance),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.account_balance_wallet_outlined
+              : Icons.account_balance_wallet_rounded,
         );
       },
     );

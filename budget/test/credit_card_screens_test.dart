@@ -1,6 +1,9 @@
 // Opens the credit card screens, to catch errors that only show when drawing
+// ignore_for_file: implementation_imports
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ffi' hide Size;
+import 'dart:io';
 
 import 'package:budget/database/tables.dart';
 import 'package:budget/pages/addWalletPage.dart';
@@ -13,6 +16,8 @@ import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/walletEntry.dart';
 import 'package:drift/drift.dart' hide isNull, Column;
 import 'package:drift/native.dart';
+import 'package:easy_localization/src/localization.dart';
+import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -144,5 +149,46 @@ void main() {
       expect(tester.takeException(), isNull);
       await close(tester);
     }
+  });
+
+  testWidgets('editing a card shows what is owed and what is left',
+      (tester) async {
+    await prepare(tester);
+    await tester.runAsync(() async {
+      Localization.load(const Locale('en'),
+          translations: Translations(json.decode(
+              File('assets/translations/generated/en.json')
+                  .readAsStringSync())));
+      await database.into(database.categories).insert(
+          CategoriesCompanion.insert(
+              categoryPk: const Value('food'), name: 'food', order: 0));
+      await database.into(database.transactions).insert(
+          TransactionsCompanion.insert(
+              name: 'test',
+              amount: -5,
+              note: '',
+              categoryFk: 'food',
+              walletFk: const Value('card'),
+              paid: const Value(true)));
+    });
+    await show(
+        tester,
+        AddWalletPage(
+          wallet: allWallets.indexedByPk['card']!
+              .copyWith(creditLimit: const Value(200)),
+          routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+        ));
+    // The database answers in real time
+    for (int i = 0; i < 10; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.textContaining(RegExp(r'^You owe \D*5\b')).hitTestable(),
+        findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\D*195\b.*available$')).hitTestable(),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
   });
 }

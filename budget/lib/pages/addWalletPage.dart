@@ -10,6 +10,7 @@ import 'package:budget/struct/repeatDates.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/button.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/dropdownSelect.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/navigationSidebar.dart';
@@ -29,6 +30,7 @@ import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/widgets/currencyPicker.dart';
 import 'package:budget/widgets/transactionEntry/incomeAmountArrow.dart';
 import 'package:budget/widgets/util/widgetSize.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -558,6 +560,17 @@ class _AddWalletPageState extends State<AddWalletPage> {
                           : Icons.speed_rounded,
                     ),
                   ),
+                  if (widget.wallet != null)
+                    AnimatedExpanded(
+                      expand: selectedIsCredit,
+                      child: CreditCardBalanceRow(
+                        card: widget.wallet!.copyWith(
+                          currency: Value(selectedCurrency),
+                          decimals: selectedDecimals,
+                          creditLimit: Value(selectedCreditLimit),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
