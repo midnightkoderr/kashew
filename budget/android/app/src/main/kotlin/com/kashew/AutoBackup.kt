@@ -12,9 +12,7 @@ import android.provider.DocumentsContract
 import android.util.Base64
 import android.util.Log
 import java.io.File
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Scheduled local backups: copies the app database to a folder the user picked
@@ -25,9 +23,6 @@ import java.util.Locale
 object AutoBackup {
     private const val TAG = "KashewAutoBackup"
     private const val PREFS = "kashew_auto_backup"
-    private const val FILE_PREFIX = "kashew-backup-"
-    private const val FILE_SUFFIX = ".sql"
-    private const val ENCRYPTED_SUFFIX = ".enc"
     private const val KEEP = 3
     private const val ALARM_REQUEST_CODE = 4711
 
@@ -239,9 +234,8 @@ object AutoBackup {
 
             val resolver = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
             val encrypted = encrypt(context, copy.readBytes())
-            name = FILE_PREFIX + stamp + (if (encrypted != null) ENCRYPTED_SUFFIX else FILE_SUFFIX)
+            name = BackupNames.create(Date(), encrypted = encrypted != null)
             val created = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
                 ?: throw IllegalStateException("Could not create the backup file")
             target = created
@@ -283,9 +277,9 @@ object AutoBackup {
         editor.apply()
     }
 
-    /** Keeps the KEEP newest backup files (names sort by their timestamp) and deletes the rest. */
+    /** Keeps the KEEP newest backup files (sorted by the time in their name) and deletes the rest. */
     private fun trimOldBackups(context: Context, tree: Uri) {
-        for ((name, id) in listBackups(context, tree).sortedByDescending { it.first }.drop(KEEP)) {
+        for ((name, id) in listBackups(context, tree).sortedByDescending { BackupNames.timeOf(it.first) }.drop(KEEP)) {
             try {
                 DocumentsContract.deleteDocument(
                     context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, id),
@@ -298,9 +292,8 @@ object AutoBackup {
 
     /** The backup files in the folder: display name to document id */
     private fun listBackups(context: Context, tree: Uri): List<Pair<String, String>> =
-        children(context, tree, DocumentsContract.getTreeDocumentId(tree)).filter { (name, _) ->
-            name.startsWith(FILE_PREFIX) && (name.endsWith(FILE_SUFFIX) || name.endsWith(ENCRYPTED_SUFFIX))
-        }
+        children(context, tree, DocumentsContract.getTreeDocumentId(tree))
+            .filter { (name, _) -> BackupNames.isBackup(name) }
 
     /** Everything in a folder of [tree]: display name to document id. Throws when the folder can't be read */
     fun children(context: Context, tree: Uri, folderId: String): List<Pair<String, String>> {

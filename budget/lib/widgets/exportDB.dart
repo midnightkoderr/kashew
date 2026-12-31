@@ -2,7 +2,6 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/struct/backupEncryption.dart';
 import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
-import 'package:budget/widgets/exportCSV.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/util/saveFile.dart';
@@ -47,8 +46,11 @@ Future saveDBFileToDevice({
 
 Future exportDB({required BuildContext boxContext}) async {
   await openLoadingPopupTryCatch(() async {
-    String fileName =
-        "kashew-" + cleanFileNameString(DateTime.now().toString()) + ".sql";
+    // Not the name of automatic backups, those are deleted after a while. See
+    // BackupNames.kt
+    String fileName = "kashew_manual_backup_" +
+        DateFormat("yyyy-MM-dd_HH-mm-ss", "en_US").format(DateTime.now()) +
+        ".sql";
     await saveDBFileToDevice(boxContext: boxContext, fileName: fileName);
   });
 }

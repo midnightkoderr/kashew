@@ -66,7 +66,7 @@ What this fork adds on top of [ADAIBLOG/Cashew](https://github.com/ADAIBLOG/Cash
 
 Turn them on in the backup settings: pick a folder, then choose daily or weekly.
 
-- **What is saved:** a copy of the app's database file, named `kashew-backup-<date>_<time>.sql`. It is the same file the manual export saves, so you restore it with "Import data file".
+- **What is saved:** a copy of the app's database file, named `kashew_backup_<date>_<time>.sql`. It is the same kind of file the manual export saves as `kashew_manual_backup_<date>_<time>.sql`, so you restore it with "Import data file".
 - **Where:** the folder you pick, using Android's folder picker. Kashew needs no storage permission and can only write to that folder.
 - **Receipt photos:** "Receipt photos" in the backup settings sets where they are kept: in the app, in the backup folder, or both (the default). The folder is `imported-receipts` next to the backups. Photos are saved there as soon as you add them, and are encrypted if a password is set.
   - **Backup folder only** saves space, but there is no second copy: if the folder is deleted, the photos are gone. Photos of deleted transactions stay in the folder.
