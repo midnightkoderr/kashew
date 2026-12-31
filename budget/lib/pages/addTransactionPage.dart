@@ -1135,22 +1135,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    Color categoryColor = dynamicPastel(
-      context,
-      HexColor(
-        selectedCategory?.colour,
-        defaultColor: dynamicPastel(
-          context,
-          Theme.of(context).colorScheme.primary,
-          amount: appStateSettings["materialYou"] ? 0.55 : 0.2,
-        ),
-      ),
-      amount: 0.35,
-    );
-
-    Widget transactionTextInput = Column(
+  Widget _buildTitleAndNotes(BuildContext context) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -1190,8 +1176,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ),
       ],
     );
+  }
 
-    Widget transactionDetailsParameters = Flexible(
+  Widget _buildDetails(BuildContext context, Widget transactionTextInput) {
+    return Flexible(
       child: Container(
         constraints: BoxConstraints(maxWidth: 900),
         child: FractionallySizedBox(
@@ -1223,354 +1211,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               enableDoubleColumn(context) == false
                   ? SizedBox(height: 5)
                   : SizedBox.shrink(),
-              HorizontalBreakAbove(
-                enabled: enableDoubleColumn(context),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 5),
-                  child: SelectChips(
-                    allowMultipleSelected: false,
-                    wrapped: enableDoubleColumn(context),
-                    onLongPress: (item) {
-                      openSelectSpecialTransactionTypeInfo();
-                    },
-                    extraWidgetBefore: Transform.scale(
-                      scale: 1.3,
-                      child: IconButton(
-                        padding: EdgeInsetsDirectional.zero,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          appStateSettings["outlinedIcons"]
-                              ? Icons.info_outlined
-                              : Icons.info_outline_rounded,
-                          size: 19,
-                        ),
-                        onPressed: openSelectSpecialTransactionTypeInfo,
-                      ),
-                    ),
-                    items:
-                        getTransactionSpecialTypesToShowGivenInitialTypeWhenAddingTransaction(
-                            widget.selectedType, isAddedToLoanObjective),
-                    getLabel: (item) {
-                      if (item is TransactionSpecialType || item == null) {
-                        return transactionTypeDisplayToEnum[item]
-                                ?.toString()
-                                .toLowerCase()
-                                .tr() ??
-                            "";
-                      } else {
-                        return "installments".tr();
-                      }
-                    },
-                    onSelected: (item) async {
-                      if (item == "installments") {
-                        openPopup(
-                          context,
-                          title: "track-installments".tr(),
-                          description: "track-installments-description".tr(),
-                          icon: navBarIconsData["goals"]!.iconData,
-                          onSubmit: () async {
-                            popRoute(context);
-                            dynamic result = await startCreatingInstallment(
-                                context: context);
-                            if (result == true) popRoute(context);
-                          },
-                          onSubmitLabel: "ok".tr(),
-                          onCancel: () {
-                            popRoute(context);
-                          },
-                          onCancelLabel: "cancel".tr(),
-                        );
-                      } else if (item is TransactionSpecialType ||
-                          item == null) {
-                        setSelectedType(transactionTypeDisplayToEnum[item]);
-                      }
-                    },
-                    getSelected: (item) {
-                      if (item is TransactionSpecialType || item == null) {
-                        return selectedType == item;
-                      } else {
-                        return false;
-                      }
-                    },
-                  ),
-                ),
-              ),
-              AnimatedExpanded(
-                expand: selectedType == TransactionSpecialType.repetitive ||
-                    selectedType == TransactionSpecialType.subscription,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 9),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(top: 5),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            TextFont(
-                              text: "repeat-every".tr(),
-                              fontSize: 23,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TappableTextEntry(
-                                  addTappableBackground: true,
-                                  title: selectedPeriodLength.toString(),
-                                  placeholder: "0",
-                                  showPlaceHolderWhenTextEquals: "0",
-                                  onTap: () {
-                                    selectPeriodLength(
-                                      context: context,
-                                      selectedPeriodLength:
-                                          selectedPeriodLength,
-                                      setSelectedPeriodLength: (period) =>
-                                          setSelectedPeriodLength(
-                                        period: period,
-                                        selectedRecurrence: selectedRecurrence,
-                                        setPeriodLength: (selectedPeriodLength,
-                                            selectedRecurrenceDisplay) {
-                                          this.selectedPeriodLength =
-                                              selectedPeriodLength;
-                                          this.selectedRecurrenceDisplay =
-                                              selectedRecurrenceDisplay;
-                                          setState(() {});
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.bold,
-                                  internalPadding:
-                                      EdgeInsetsDirectional.symmetric(
-                                          vertical: 4, horizontal: 6),
-                                  padding: EdgeInsetsDirectional.symmetric(
-                                      vertical: 0, horizontal: 4),
-                                ),
-                                TappableTextEntry(
-                                  addTappableBackground: true,
-                                  title: selectedRecurrenceDisplay
-                                      .toString()
-                                      .toLowerCase()
-                                      .tr()
-                                      .toLowerCase(),
-                                  placeholder: "",
-                                  onTap: () {
-                                    selectRecurrence(
-                                      context: context,
-                                      selectedRecurrence: selectedRecurrence,
-                                      selectedPeriodLength:
-                                          selectedPeriodLength,
-                                      onChanged: (selectedRecurrence,
-                                          selectedRecurrenceEnum,
-                                          selectedRecurrenceDisplay) {
-                                        this.selectedRecurrence =
-                                            selectedRecurrence;
-                                        this.selectedRecurrenceEnum =
-                                            selectedRecurrenceEnum;
-                                        this.selectedRecurrenceDisplay =
-                                            selectedRecurrenceDisplay;
-                                        setState(() {});
-                                      },
-                                    );
-                                  },
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.bold,
-                                  internalPadding:
-                                      EdgeInsetsDirectional.symmetric(
-                                          vertical: 4, horizontal: 6),
-                                  padding: EdgeInsetsDirectional.symmetric(
-                                      vertical: 0, horizontal: 3),
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(bottom: 5),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AnimatedExpanded(
-                              expand: selectedEndDate != null,
-                              axis: Axis.horizontal,
-                              child: TextFont(
-                                text: "until".tr(),
-                                fontSize: 23,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Flexible(
-                              child: TappableTextEntry(
-                                title: (selectedEndDate == null
-                                    ? ""
-                                    : getWordedDateShort(
-                                        selectedEndDate!,
-                                        includeYear: selectedEndDate!.year !=
-                                            DateTime.now().year,
-                                      )),
-                                placeholder: selectedObjectiveLoanPk != null
-                                    ? "until-loan-reached".tr()
-                                    : selectedObjectivePk != null
-                                        ? "until-goal-reached".tr()
-                                        : "until-forever".tr(),
-                                showPlaceHolderWhenTextEquals: "",
-                                onTap: () {
-                                  selectEndDate(context);
-                                },
-                                fontSize: 23,
-                                fontWeight: FontWeight.bold,
-                                internalPadding:
-                                    EdgeInsetsDirectional.symmetric(
-                                        vertical: 5, horizontal: 4),
-                                padding: EdgeInsetsDirectional.symmetric(
-                                    vertical: 0, horizontal: 5),
-                              ),
-                            ),
-                            Builder(builder: (context) {
-                              int? numberRepeats = widget.transaction
-                                          ?.createdAnotherFutureTransaction ==
-                                      true
-                                  ? null
-                                  : countTransactionOccurrences(
-                                      type: selectedType,
-                                      reoccurrence: selectedRecurrenceEnum,
-                                      periodLength: selectedPeriodLength,
-                                      dateCreated: selectedDate,
-                                      endDate: selectedEndDate,
-                                    );
-                              return AnimatedSizeSwitcher(
-                                child: numberRepeats != null
-                                    ? Padding(
-                                        padding: const EdgeInsetsDirectional
-                                            .symmetric(horizontal: 4),
-                                        child: TextFont(
-                                          key: ValueKey(1),
-                                          fontSize: 14.5,
-                                          textColor:
-                                              getColor(context, "textLight"),
-                                          text: "( ×" +
-                                              numberRepeats.toString() +
-                                              " )",
-                                        ),
-                                      )
-                                    : Container(
-                                        key: ValueKey(2),
-                                      ),
-                              );
-                            }),
-                            AnimatedSizeSwitcher(
-                              child: selectedEndDate != null
-                                  ? Opacity(
-                                      key: ValueKey(1),
-                                      opacity: 0.5,
-                                      child: IconButtonScaled(
-                                        tooltip: "clear".tr(),
-                                        iconData: Icons.close_rounded,
-                                        iconSize: 16,
-                                        scale: 1.5,
-                                        onTap: () {
-                                          setSelectedEndDate(null);
-                                        },
-                                      ),
-                                    )
-                                  : Container(
-                                      key: ValueKey(2),
-                                    ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildTypeSelector(context),
+              _buildRepeatOptions(context),
               // Wallet picker is in Select Amount... consider removing?
-              Provider.of<AllWallets>(context).list.length <= 1
-                  ? SizedBox.shrink()
-                  : HorizontalBreakAbove(
-                      enabled: enableDoubleColumn(context),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(top: 5),
-                        child: SelectChips(
-                          wrapped: enableDoubleColumn(context),
-                          extraWidgetBeforeSticky: true,
-                          allowMultipleSelected: false,
-                          onLongPress: (TransactionWallet wallet) {
-                            pushRoute(
-                              context,
-                              AddWalletPage(
-                                wallet: wallet,
-                                routesToPopAfterDelete:
-                                    RoutesToPopAfterDelete.PreventDelete,
-                              ),
-                            );
-                          },
-                          items: Provider.of<AllWallets>(context).list,
-                          getSelected: (TransactionWallet wallet) {
-                            return walletIsChosen &&
-                                getSelectedWallet(listen: false)?.walletPk ==
-                                    wallet.walletPk;
-                          },
-                          onSelected: (TransactionWallet wallet) {
-                            setSelectedWalletPk(wallet.walletPk);
-                          },
-                          extraWidgetBefore: Provider.of<AllWallets>(context,
-                                              listen: false)
-                                          .indexedByPk
-                                          .length >
-                                      3 &&
-                                  enableDoubleColumn(context) == false
-                              ? SelectChipsAddButtonExtraWidget(
-                                  openPage: null,
-                                  onTap: () async {
-                                    dynamic result = await selectWalletPopup(
-                                      context,
-                                      selectedWallet: walletIsChosen
-                                          ? getSelectedWallet(listen: false)
-                                          : null,
-                                      allowEditWallet: true,
-                                      allowDeleteWallet: false,
-                                    );
-                                    if (result is TransactionWallet) {
-                                      setSelectedWalletPk(result.walletPk);
-                                    }
-                                  },
-                                  iconData: appStateSettings["outlinedIcons"]
-                                      ? Icons.expand_more_outlined
-                                      : Icons.expand_more_rounded,
-                                )
-                              : null,
-                          getCustomBorderColor: (TransactionWallet item) {
-                            return dynamicPastel(
-                              context,
-                              lightenPastel(
-                                HexColor(
-                                  item.colour,
-                                  defaultColor:
-                                      Theme.of(context).colorScheme.primary,
-                                ),
-                                amount: 0.3,
-                              ),
-                              amount: 0.4,
-                            );
-                          },
-                          getLabel: (TransactionWallet wallet) {
-                            return getWalletStringName(
-                                Provider.of<AllWallets>(context), wallet);
-                          },
-                          extraWidgetAfter: SelectChipsAddButtonExtraWidget(
-                            openPage: AddWalletPage(
-                              routesToPopAfterDelete:
-                                  RoutesToPopAfterDelete.None,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+              _buildWalletSelector(context),
               SelectAddedBudget(
                 selectedBudgetPk: selectedBudgetPk,
                 setSelectedBudget: setSelectedBudgetPk,
@@ -1677,206 +1321,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                       TransactionSpecialType.credit &&
                   widget.transaction!.type !=
                       TransactionSpecialType.debt)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 22,
-                    end: 22,
-                    bottom: 8,
-                    top: 5,
-                  ),
-                  child: Button(
-                    flexibleLayout: true,
-                    icon: appStateSettings["outlinedIcons"]
-                        ? Icons.undo_outlined
-                        : Icons.undo_rounded,
-                    label: "refund".tr(),
-                    onTap: () async {
-                      // Read everything before this page is popped
-                      double? refundAmount =
-                          selectedAmount?.abs();
-                      // Dated like the purchase so it nets in that month
-                      DateTime refundDate = selectedDate;
-                      String? refundTitle = selectedTitle;
-                      TransactionCategory? refundCategory =
-                          selectedCategory;
-                      TransactionCategory?
-                          refundSubCategory =
-                          selectedSubCategory;
-                      TransactionWallet? refundWallet =
-                          getSelectedWallet(listen: false);
-                      bool result = await addTransaction();
-                      if (result) {
-                        popRoute(context);
-                        pushRoute(
-                          null,
-                          AddTransactionPage(
-                            routesToPopAfterDelete:
-                                RoutesToPopAfterDelete.One,
-                            selectedType:
-                                TransactionSpecialType
-                                    .refund,
-                            selectedIncome: true,
-                            selectedAmount: refundAmount,
-                            selectedTitle: refundTitle,
-                            selectedCategory: refundCategory,
-                            selectedSubCategory:
-                                refundSubCategory,
-                            selectedWallet: refundWallet,
-                            selectedDate: refundDate,
-                            startInitialAddTransactionSequence:
-                                false,
-                          ),
-                        );
-                      }
-                    },
-                    color: Theme.of(context)
-                        .colorScheme
-                        .secondaryContainer,
-                    textColor: Theme.of(context)
-                        .colorScheme
-                        .onSecondaryContainer,
-                  ),
-                ),
+                _buildRefundButton(context),
               // A card bill that was saved as an expense counts what was
               // bought with the card twice
               if (widget.transaction != null &&
                   selectedType == null &&
                   canChangeToBillPayment(
                       Provider.of<AllWallets>(context), widget.transaction!))
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 22,
-                    end: 22,
-                    bottom: 8,
-                    top: 5,
-                  ),
-                  child: Button(
-                    flexibleLayout: true,
-                    icon: appStateSettings["outlinedIcons"]
-                        ? Icons.credit_score_outlined
-                        : Icons.credit_score_rounded,
-                    label: "change-to-bill-payment".tr(),
-                    onTap: () async {
-                      AllWallets allWallets =
-                          Provider.of<AllWallets>(context, listen: false);
-                      TransactionWallet? card =
-                          await askWhichCardWasPaid(context);
-                      if (card == null) return;
-                      // Keep what was changed on this page
-                      if (await addTransaction() == false) return;
-                      Transaction saved = await database.getTransactionFromPk(
-                          widget.transaction!.transactionPk);
-                      // The changes can make it something else, like an income
-                      if (canChangeToBillPayment(allWallets, saved)) {
-                        await changeToBillPayment(allWallets, saved, card);
-                      }
-                      popRoute(context);
-                    },
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    textColor:
-                        Theme.of(context).colorScheme.onSecondaryContainer,
-                  ),
-                ),
-              AnimatedSizeSwitcher(
-                child: showMoreOptions == false
-                    ? Padding(
-                        padding: const EdgeInsetsDirectional.only(top: 5),
-                        child: LowKeyButton(
-                          key: ValueKey(1),
-                          onTap: () {
-                            setState(() {
-                              showMoreOptions = true;
-                            });
-                          },
-                          text: "more-options".tr(),
-                        ),
-                      )
-                    : Column(
-                        key: ValueKey(2),
-                        children: [
-                          HorizontalBreakAbove(
-                            enabled: enableDoubleColumn(context) &&
-                                (selectedType == null ||
-                                    widget.transaction != null),
-                            child: Column(
-                              children: [
-                                if (selectedType == null)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 22,
-                                      end: 22,
-                                      bottom: 8,
-                                      top: 5,
-                                    ),
-                                    child: SelectIncludeAmount(
-                                      selectedPaid: selectedPaid,
-                                      onSwitched: (value) {
-                                        setState(() {
-                                          selectedPaid = value;
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                if (widget.transaction != null)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 22,
-                                      end: 22,
-                                      bottom: 8,
-                                      top: 5,
-                                    ),
-                                    child: Button(
-                                      flexibleLayout: true,
-                                      icon: appStateSettings["outlinedIcons"]
-                                          ? Icons.file_copy_outlined
-                                          : Icons.file_copy_rounded,
-                                      label: "duplicate".tr(),
-                                      onTap: () async {
-                                        bool result = await addTransaction();
-                                        // Not saved, so there is nothing to copy
-                                        if (result == false) return;
-                                        popRoute(context);
-                                        duplicateTransaction(context,
-                                            widget.transaction!.transactionPk);
-                                      },
-                                      onLongPress: () async {
-                                        bool result = await addTransaction();
-                                        // Not saved, so there is nothing to copy
-                                        if (result == false) return;
-                                        popRoute(context);
-                                        duplicateTransaction(context,
-                                            widget.transaction!.transactionPk,
-                                            useCurrentDate: true);
-                                      },
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .secondaryContainer,
-                                      textColor: Theme.of(context)
-                                          .colorScheme
-                                          .onSecondaryContainer,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          HorizontalBreakAbove(
-                            enabled: enableDoubleColumn(context),
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(top: 4),
-                              child: StickyLabelDivider(
-                                info: "exclude-from-budget".tr(),
-                              ),
-                            ),
-                          ),
-                          SelectExcludeBudget(
-                            setSelectedExcludedBudgets:
-                                setSelectedExcludedBudgetPks,
-                            selectedExcludedBudgetPks:
-                                selectedExcludedBudgetPks,
-                          ),
-                        ],
-                      ),
-              ),
+                _buildChangeToBillPaymentButton(context),
+              _buildMoreOptions(context),
 
               if (appStateSettings["showTransactionPk"] == true ||
                   appStateSettings["showMethodAdded"] == true)
@@ -1938,364 +1391,594 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ),
       ),
     );
+  }
 
-    bool enableBalanceTransferTab = widget.transaction == null &&
-        Provider.of<AllWallets>(context).indexedByPk.keys.length > 1;
+  Widget _buildTypeSelector(BuildContext context) {
+    return HorizontalBreakAbove(
+      enabled: enableDoubleColumn(context),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: 5),
+        child: SelectChips(
+          allowMultipleSelected: false,
+          wrapped: enableDoubleColumn(context),
+          onLongPress: (item) {
+            openSelectSpecialTransactionTypeInfo();
+          },
+          extraWidgetBefore: Transform.scale(
+            scale: 1.3,
+            child: IconButton(
+              padding: EdgeInsetsDirectional.zero,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                appStateSettings["outlinedIcons"]
+                    ? Icons.info_outlined
+                    : Icons.info_outline_rounded,
+                size: 19,
+              ),
+              onPressed: openSelectSpecialTransactionTypeInfo,
+            ),
+          ),
+          items:
+              getTransactionSpecialTypesToShowGivenInitialTypeWhenAddingTransaction(
+                  widget.selectedType, isAddedToLoanObjective),
+          getLabel: (item) {
+            if (item is TransactionSpecialType || item == null) {
+              return transactionTypeDisplayToEnum[item]
+                      ?.toString()
+                      .toLowerCase()
+                      .tr() ??
+                  "";
+            } else {
+              return "installments".tr();
+            }
+          },
+          onSelected: (item) async {
+            if (item == "installments") {
+              openPopup(
+                context,
+                title: "track-installments".tr(),
+                description: "track-installments-description".tr(),
+                icon: navBarIconsData["goals"]!.iconData,
+                onSubmit: () async {
+                  popRoute(context);
+                  dynamic result = await startCreatingInstallment(
+                      context: context);
+                  if (result == true) popRoute(context);
+                },
+                onSubmitLabel: "ok".tr(),
+                onCancel: () {
+                  popRoute(context);
+                },
+                onCancelLabel: "cancel".tr(),
+              );
+            } else if (item is TransactionSpecialType ||
+                item == null) {
+              setSelectedType(transactionTypeDisplayToEnum[item]);
+            }
+          },
+          getSelected: (item) {
+            if (item is TransactionSpecialType || item == null) {
+              return selectedType == item;
+            } else {
+              return false;
+            }
+          },
+        ),
+      ),
+    );
+  }
 
-    // Only offer Refund for plain transactions
-    bool showRefundTab = isAddedToLoanObjective == false &&
-        selectedCategory?.categoryPk != "0" &&
-        (selectedType == null || selectedType == TransactionSpecialType.refund);
+  Widget _buildRepeatOptions(BuildContext context) {
+    return AnimatedExpanded(
+      expand: selectedType == TransactionSpecialType.repetitive ||
+          selectedType == TransactionSpecialType.subscription,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: 9),
+        child: Column(
+          children: [
+            _buildRepeatLength(context),
+            _buildRepeatEnd(context),
+          ],
+        ),
+      ),
+    );
+  }
 
-    Widget transactionAmountAndCategoryHeader = AnimatedContainer(
+  Widget _buildRepeatLength(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 5),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          TextFont(
+            text: "repeat-every".tr(),
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TappableTextEntry(
+                addTappableBackground: true,
+                title: selectedPeriodLength.toString(),
+                placeholder: "0",
+                showPlaceHolderWhenTextEquals: "0",
+                onTap: () {
+                  selectPeriodLength(
+                    context: context,
+                    selectedPeriodLength:
+                        selectedPeriodLength,
+                    setSelectedPeriodLength: (period) =>
+                        setSelectedPeriodLength(
+                      period: period,
+                      selectedRecurrence: selectedRecurrence,
+                      setPeriodLength: (selectedPeriodLength,
+                          selectedRecurrenceDisplay) {
+                        this.selectedPeriodLength =
+                            selectedPeriodLength;
+                        this.selectedRecurrenceDisplay =
+                            selectedRecurrenceDisplay;
+                        setState(() {});
+                      },
+                    ),
+                  );
+                },
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                internalPadding:
+                    EdgeInsetsDirectional.symmetric(
+                        vertical: 4, horizontal: 6),
+                padding: EdgeInsetsDirectional.symmetric(
+                    vertical: 0, horizontal: 4),
+              ),
+              TappableTextEntry(
+                addTappableBackground: true,
+                title: selectedRecurrenceDisplay
+                    .toString()
+                    .toLowerCase()
+                    .tr()
+                    .toLowerCase(),
+                placeholder: "",
+                onTap: () {
+                  selectRecurrence(
+                    context: context,
+                    selectedRecurrence: selectedRecurrence,
+                    selectedPeriodLength:
+                        selectedPeriodLength,
+                    onChanged: (selectedRecurrence,
+                        selectedRecurrenceEnum,
+                        selectedRecurrenceDisplay) {
+                      this.selectedRecurrence =
+                          selectedRecurrence;
+                      this.selectedRecurrenceEnum =
+                          selectedRecurrenceEnum;
+                      this.selectedRecurrenceDisplay =
+                          selectedRecurrenceDisplay;
+                      setState(() {});
+                    },
+                  );
+                },
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                internalPadding:
+                    EdgeInsetsDirectional.symmetric(
+                        vertical: 4, horizontal: 6),
+                padding: EdgeInsetsDirectional.symmetric(
+                    vertical: 0, horizontal: 3),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRepeatEnd(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedExpanded(
+            expand: selectedEndDate != null,
+            axis: Axis.horizontal,
+            child: TextFont(
+              text: "until".tr(),
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Flexible(
+            child: TappableTextEntry(
+              title: (selectedEndDate == null
+                  ? ""
+                  : getWordedDateShort(
+                      selectedEndDate!,
+                      includeYear: selectedEndDate!.year !=
+                          DateTime.now().year,
+                    )),
+              placeholder: selectedObjectiveLoanPk != null
+                  ? "until-loan-reached".tr()
+                  : selectedObjectivePk != null
+                      ? "until-goal-reached".tr()
+                      : "until-forever".tr(),
+              showPlaceHolderWhenTextEquals: "",
+              onTap: () {
+                selectEndDate(context);
+              },
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+              internalPadding:
+                  EdgeInsetsDirectional.symmetric(
+                      vertical: 5, horizontal: 4),
+              padding: EdgeInsetsDirectional.symmetric(
+                  vertical: 0, horizontal: 5),
+            ),
+          ),
+          Builder(builder: (context) {
+            int? numberRepeats = widget.transaction
+                        ?.createdAnotherFutureTransaction ==
+                    true
+                ? null
+                : countTransactionOccurrences(
+                    type: selectedType,
+                    reoccurrence: selectedRecurrenceEnum,
+                    periodLength: selectedPeriodLength,
+                    dateCreated: selectedDate,
+                    endDate: selectedEndDate,
+                  );
+            return AnimatedSizeSwitcher(
+              child: numberRepeats != null
+                  ? Padding(
+                      padding: const EdgeInsetsDirectional
+                          .symmetric(horizontal: 4),
+                      child: TextFont(
+                        key: ValueKey(1),
+                        fontSize: 14.5,
+                        textColor:
+                            getColor(context, "textLight"),
+                        text: "( ×" +
+                            numberRepeats.toString() +
+                            " )",
+                      ),
+                    )
+                  : Container(
+                      key: ValueKey(2),
+                    ),
+            );
+          }),
+          AnimatedSizeSwitcher(
+            child: selectedEndDate != null
+                ? Opacity(
+                    key: ValueKey(1),
+                    opacity: 0.5,
+                    child: IconButtonScaled(
+                      tooltip: "clear".tr(),
+                      iconData: Icons.close_rounded,
+                      iconSize: 16,
+                      scale: 1.5,
+                      onTap: () {
+                        setSelectedEndDate(null);
+                      },
+                    ),
+                  )
+                : Container(
+                    key: ValueKey(2),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWalletSelector(BuildContext context) {
+    return Provider.of<AllWallets>(context).list.length <= 1
+        ? SizedBox.shrink()
+        : HorizontalBreakAbove(
+            enabled: enableDoubleColumn(context),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(top: 5),
+              child: SelectChips(
+                wrapped: enableDoubleColumn(context),
+                extraWidgetBeforeSticky: true,
+                allowMultipleSelected: false,
+                onLongPress: (TransactionWallet wallet) {
+                  pushRoute(
+                    context,
+                    AddWalletPage(
+                      wallet: wallet,
+                      routesToPopAfterDelete:
+                          RoutesToPopAfterDelete.PreventDelete,
+                    ),
+                  );
+                },
+                items: Provider.of<AllWallets>(context).list,
+                getSelected: (TransactionWallet wallet) {
+                  return walletIsChosen &&
+                      getSelectedWallet(listen: false)?.walletPk ==
+                          wallet.walletPk;
+                },
+                onSelected: (TransactionWallet wallet) {
+                  setSelectedWalletPk(wallet.walletPk);
+                },
+                extraWidgetBefore: Provider.of<AllWallets>(context,
+                                    listen: false)
+                                .indexedByPk
+                                .length >
+                            3 &&
+                        enableDoubleColumn(context) == false
+                    ? SelectChipsAddButtonExtraWidget(
+                        openPage: null,
+                        onTap: () async {
+                          dynamic result = await selectWalletPopup(
+                            context,
+                            selectedWallet: walletIsChosen
+                                ? getSelectedWallet(listen: false)
+                                : null,
+                            allowEditWallet: true,
+                            allowDeleteWallet: false,
+                          );
+                          if (result is TransactionWallet) {
+                            setSelectedWalletPk(result.walletPk);
+                          }
+                        },
+                        iconData: appStateSettings["outlinedIcons"]
+                            ? Icons.expand_more_outlined
+                            : Icons.expand_more_rounded,
+                      )
+                    : null,
+                getCustomBorderColor: (TransactionWallet item) {
+                  return dynamicPastel(
+                    context,
+                    lightenPastel(
+                      HexColor(
+                        item.colour,
+                        defaultColor:
+                            Theme.of(context).colorScheme.primary,
+                      ),
+                      amount: 0.3,
+                    ),
+                    amount: 0.4,
+                  );
+                },
+                getLabel: (TransactionWallet wallet) {
+                  return getWalletStringName(
+                      Provider.of<AllWallets>(context), wallet);
+                },
+                extraWidgetAfter: SelectChipsAddButtonExtraWidget(
+                  openPage: AddWalletPage(
+                    routesToPopAfterDelete:
+                        RoutesToPopAfterDelete.None,
+                  ),
+                ),
+              ),
+            ),
+          );
+  }
+
+  Widget _buildRefundButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: 22,
+        end: 22,
+        bottom: 8,
+        top: 5,
+      ),
+      child: Button(
+        flexibleLayout: true,
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.undo_outlined
+            : Icons.undo_rounded,
+        label: "refund".tr(),
+        onTap: () async {
+          // Read everything before this page is popped
+          double? refundAmount =
+              selectedAmount?.abs();
+          // Dated like the purchase so it nets in that month
+          DateTime refundDate = selectedDate;
+          String? refundTitle = selectedTitle;
+          TransactionCategory? refundCategory =
+              selectedCategory;
+          TransactionCategory?
+              refundSubCategory =
+              selectedSubCategory;
+          TransactionWallet? refundWallet =
+              getSelectedWallet(listen: false);
+          bool result = await addTransaction();
+          if (result) {
+            popRoute(context);
+            pushRoute(
+              null,
+              AddTransactionPage(
+                routesToPopAfterDelete:
+                    RoutesToPopAfterDelete.One,
+                selectedType:
+                    TransactionSpecialType
+                        .refund,
+                selectedIncome: true,
+                selectedAmount: refundAmount,
+                selectedTitle: refundTitle,
+                selectedCategory: refundCategory,
+                selectedSubCategory:
+                    refundSubCategory,
+                selectedWallet: refundWallet,
+                selectedDate: refundDate,
+                startInitialAddTransactionSequence:
+                    false,
+              ),
+            );
+          }
+        },
+        color: Theme.of(context)
+            .colorScheme
+            .secondaryContainer,
+        textColor: Theme.of(context)
+            .colorScheme
+            .onSecondaryContainer,
+      ),
+    );
+  }
+
+  Widget _buildChangeToBillPaymentButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: 22,
+        end: 22,
+        bottom: 8,
+        top: 5,
+      ),
+      child: Button(
+        flexibleLayout: true,
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.credit_score_outlined
+            : Icons.credit_score_rounded,
+        label: "change-to-bill-payment".tr(),
+        onTap: () async {
+          AllWallets allWallets =
+              Provider.of<AllWallets>(context, listen: false);
+          TransactionWallet? card =
+              await askWhichCardWasPaid(context);
+          if (card == null) return;
+          // Keep what was changed on this page
+          if (await addTransaction() == false) return;
+          Transaction saved = await database.getTransactionFromPk(
+              widget.transaction!.transactionPk);
+          // The changes can make it something else, like an income
+          if (canChangeToBillPayment(allWallets, saved)) {
+            await changeToBillPayment(allWallets, saved, card);
+          }
+          popRoute(context);
+        },
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        textColor:
+            Theme.of(context).colorScheme.onSecondaryContainer,
+      ),
+    );
+  }
+
+  Widget _buildMoreOptions(BuildContext context) {
+    return AnimatedSizeSwitcher(
+      child: showMoreOptions == false
+          ? Padding(
+              padding: const EdgeInsetsDirectional.only(top: 5),
+              child: LowKeyButton(
+                key: ValueKey(1),
+                onTap: () {
+                  setState(() {
+                    showMoreOptions = true;
+                  });
+                },
+                text: "more-options".tr(),
+              ),
+            )
+          : Column(
+              key: ValueKey(2),
+              children: [
+                HorizontalBreakAbove(
+                  enabled: enableDoubleColumn(context) &&
+                      (selectedType == null ||
+                          widget.transaction != null),
+                  child: Column(
+                    children: [
+                      if (selectedType == null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 22,
+                            end: 22,
+                            bottom: 8,
+                            top: 5,
+                          ),
+                          child: SelectIncludeAmount(
+                            selectedPaid: selectedPaid,
+                            onSwitched: (value) {
+                              setState(() {
+                                selectedPaid = value;
+                              });
+                            },
+                          ),
+                        ),
+                      if (widget.transaction != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 22,
+                            end: 22,
+                            bottom: 8,
+                            top: 5,
+                          ),
+                          child: Button(
+                            flexibleLayout: true,
+                            icon: appStateSettings["outlinedIcons"]
+                                ? Icons.file_copy_outlined
+                                : Icons.file_copy_rounded,
+                            label: "duplicate".tr(),
+                            onTap: () async {
+                              bool result = await addTransaction();
+                              // Not saved, so there is nothing to copy
+                              if (result == false) return;
+                              popRoute(context);
+                              duplicateTransaction(context,
+                                  widget.transaction!.transactionPk);
+                            },
+                            onLongPress: () async {
+                              bool result = await addTransaction();
+                              // Not saved, so there is nothing to copy
+                              if (result == false) return;
+                              popRoute(context);
+                              duplicateTransaction(context,
+                                  widget.transaction!.transactionPk,
+                                  useCurrentDate: true);
+                            },
+                            color: Theme.of(context)
+                                .colorScheme
+                                .secondaryContainer,
+                            textColor: Theme.of(context)
+                                .colorScheme
+                                .onSecondaryContainer,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                HorizontalBreakAbove(
+                  enabled: enableDoubleColumn(context),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 4),
+                    child: StickyLabelDivider(
+                      info: "exclude-from-budget".tr(),
+                    ),
+                  ),
+                ),
+                SelectExcludeBudget(
+                  setSelectedExcludedBudgets:
+                      setSelectedExcludedBudgetPks,
+                  selectedExcludedBudgetPks:
+                      selectedExcludedBudgetPks,
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    Color categoryColor,
+    bool enableBalanceTransferTab,
+    bool showRefundTab,
+  ) {
+    return AnimatedContainer(
       curve: Curves.easeInOut,
       duration: Duration(milliseconds: 300),
       color: categoryColor,
       child: Column(
         children: [
-          GestureDetector(
-            onLongPress: () async {
-              if (enableBalanceTransferTab) {
-                await openBottomSheet(
-                  context,
-                  PopupFramework(
-                    hasPadding: false,
-                    child: ShowTransactionsBalanceTransferTabSettingToggle(),
-                  ),
-                );
-                setState(() {});
-              }
-            },
-            // Expense | Income | Refund | Transfer share one row that scrolls
-            // horizontally when the tabs don't fit the screen width
-            child: LayoutBuilder(builder: (context, constraints) {
-              final bool transferVisible =
-                  appStateSettings["showTransactionsBalanceTransferTab"] ==
-                          true &&
-                      enableBalanceTransferTab;
-              final int tabCount = showRefundTab ? 3 : 2;
-              final double minContentWidth =
-                  (tabCount + (transferVisible ? 1 : 0)) * 110.0;
-              final double contentWidth = constraints.maxWidth > minContentWidth
-                  ? constraints.maxWidth
-                  : minContentWidth;
-              return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-              width: contentWidth,
-              child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  Flexible(
-                    flex: tabCount,
-                    child: StreamBuilder<List<Objective>>(stream: _loanObjectivesStream, builder: (context, snapshot) {
-                      String incomeLabel = "collected".tr();
-                      String expenseLabel = "paid".tr();
-                      
-                      if (snapshot.hasData && isAddedToLoanObjective && selectedObjectiveLoanPk != null) {
-                        // Find the loan objective
-                        Objective? loanObjective;
-                        try {
-                          loanObjective = snapshot.data!.firstWhere((obj) => obj.objectivePk == selectedObjectiveLoanPk);
-                        } catch (e) {
-                          // If not found, use default
-                        }
-                        
-                        if (loanObjective != null) {
-                          bool isDifferenceMode = loanObjective.amount == -1 && appStateSettings["longTermLoansDifferenceFeature"] == true;
-                          
-                          // Received status (incomeLabel)
-                          if (isDifferenceMode) {
-                            incomeLabel = "borrowed".tr();
-                          } else if (loanObjective.income == false) {
-                            // Lent
-                            incomeLabel = "collected".tr();
-                          } else {
-                            // Borrowed
-                            incomeLabel = "borrowed".tr();
-                          }
-                          
-                          // Paid status (expenseLabel)
-                          if (isDifferenceMode) {
-                            expenseLabel = "lent".tr();
-                          } else if (loanObjective.income == false) {
-                            // Lent
-                            expenseLabel = "lent".tr();
-                          } else {
-                            // Borrowed
-                            expenseLabel = "paid".tr();
-                          }
-                        }
-                      }
-                      
-                      return IncomeExpenseTabSelector(
-                        // The tab controller length depends on this, so rebuild when it changes
-                        key: ValueKey(showRefundTab),
-                        hasBorderRadius: false,
-                        onTabChanged: setSelectedIncomeFromTab,
-                        initialTabIsIncome: selectedIncome,
-                        showRefundTab: showRefundTab,
-                        initialTabIsRefund:
-                            selectedType == TransactionSpecialType.refund,
-                        onRefundTabSelected: setSelectedRefundTab,
-                        syncWithInitial: true,
-                        color: categoryColor,
-                        unselectedColor: Colors.black.withOpacity(0.2),
-                        unselectedLabelColor: Colors.white.withOpacity(0.3),
-                        incomeLabel: isAddedToLoanObjective
-                            ? incomeLabel
-                            : selectedType == TransactionSpecialType.debt ||
-                                    selectedType == TransactionSpecialType.credit
-                                ? "borrowed".tr()
-                                : selectedCategory?.categoryPk == "0"
-                                    ? "transfer-in".tr()
-                                    : null,
-                        incomeIconColor: isAddedToLoanObjective ||
-                                selectedType == TransactionSpecialType.debt ||
-                                selectedType == TransactionSpecialType.credit
-                            ? getColor(context, "unPaidOverdue")
-                            : null,
-                        expenseLabel: isAddedToLoanObjective
-                            ? expenseLabel
-                            : selectedType == TransactionSpecialType.debt ||
-                                    selectedType == TransactionSpecialType.credit
-                                ? "lent".tr()
-                                : selectedCategory?.categoryPk == "0"
-                                    ? "transfer-out".tr()
-                                    : null,
-                        expenseIconColor: isAddedToLoanObjective ||
-                                selectedType == TransactionSpecialType.debt ||
-                                selectedType == TransactionSpecialType.credit
-                            ? getColor(context, "unPaidUpcoming")
-                          : null,
-                      );
-                    }),
-                  ),
-                  if (appStateSettings["showTransactionsBalanceTransferTab"] ==
-                          true &&
-                      enableBalanceTransferTab)
-                    Flexible(
-                      flex: 1,
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: Tappable(
-                              color: Colors.black.withOpacity(0.2),
-                              onTap: () async {
-                                openTransferBalancePopup();
-                              },
-                              child: ExpenseIncomeSelectorLabel(
-                                selectedIncome: false,
-                                showIcons: false,
-                                label: "transfer".tr(),
-                                isIncome: true,
-                                customIcon: Icon(
-                                  appStateSettings["outlinedIcons"]
-                                      ? Icons.compare_arrows_outlined
-                                      : Icons.compare_arrows_rounded,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              ),
-              ),
-              );
-            }),
+          _buildIncomeTabs(
+            context,
+            categoryColor,
+            enableBalanceTransferTab,
+            showRefundTab,
           ),
-          Row(
-            children: [
-              Tappable(
-                onLongPress: () async {
-                  await pushRoute(
-                    context,
-                    AddCategoryPage(
-                      category: selectedCategory,
-                      routesToPopAfterDelete: RoutesToPopAfterDelete.One,
-                    ),
-                  );
-                  if (selectedCategory != null) {
-                    TransactionCategory category = await database
-                        .getCategory(selectedCategory!.categoryPk)
-                        .$2;
-                    setSelectedCategory(category,
-                        setIncome: selectedCategory?.income != category.income);
-                  }
-                },
-                onTap: () async {
-                  //resetInitializeBalanceTransfer();
-                  await selectCategorySequence(
-                    context,
-                    selectedCategory: selectedCategory,
-                    setSelectedCategory: setSelectedCategory,
-                    selectedSubCategory: selectedSubCategory,
-                    setSelectedSubCategory: setSelectedSubCategory,
-                    skipIfSet: false,
-                    // A refund goes in an expense category
-                    selectedIncomeInitial:
-                        selectedType == TransactionSpecialType.refund
-                            ? false
-                            : selectedIncome,
-                  );
-                },
-                color: Colors.transparent,
-                child: Container(
-                  height: 136,
-                  padding: const EdgeInsetsDirectional.only(start: 17, end: 20),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedSwitcher(
-                        duration: Duration(milliseconds: 300),
-                        child: CategoryIcon(
-                          tintEnabled: false,
-                          canEditByLongPress: false,
-                          noBackground: true,
-                          key: ValueKey(selectedCategory?.categoryPk ?? ""),
-                          category: selectedCategory,
-                          size: 60,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: CustomContextMenu(
-                  buttonItems: [
-                    ContextMenuButtonItem(
-                      type: ContextMenuButtonType.copy,
-                      onPressed: () {
-                        ContextMenuController.removeAny();
-                        copyToClipboard(
-                          convertToMoney(
-                            alwaysShow: true,
-                            Provider.of<AllWallets>(context, listen: false),
-                            currencyKey:
-                                Provider.of<AllWallets>(context, listen: false)
-                                    .indexedByPk[selectedWalletPk]
-                                    ?.currency,
-                            selectedAmount ?? 0,
-                            finalNumber: selectedAmount ?? 0,
-                            decimals:
-                                getSelectedWallet(listen: false)?.decimals,
-                          ),
-                        );
-                      },
-                    ),
-                    ContextMenuButtonItem(
-                      type: ContextMenuButtonType.paste,
-                      onPressed: () async {
-                        ContextMenuController.removeAny();
-                        double? amount = await readAmountFromClipboard();
-                        if (amount != null) {
-                          setSelectedAmount(amount, amount.toString());
-                        }
-                      },
-                    ),
-                  ],
-                  tappableBuilder: (onLongPress) {
-                    return Tappable(
-                      color: Colors.transparent,
-                      onLongPress: onLongPress,
-                      onTap: selectAmountPopup,
-                      child: Container(
-                        padding: const EdgeInsetsDirectional.only(end: 37),
-                        height: 136,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(height: 5),
-                            AnimatedSwitcher(
-                              duration: Duration(milliseconds: 350),
-                              child: Align(
-                                key: ValueKey(selectedWalletPk.toString() +
-                                    selectedAmount.toString()),
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: TextFont(
-                                  textAlign: TextAlign.end,
-                                  text: convertToMoney(
-                                    alwaysShow: true,
-                                    Provider.of<AllWallets>(context),
-                                    selectedAmount ?? 0,
-                                    decimals: getSelectedWallet(listen: true)
-                                        ?.decimals,
-                                    currencyKey: getSelectedWallet(listen: true)
-                                        ?.currency,
-                                    addCurrencyName:
-                                        ((getSelectedWallet(listen: true)
-                                                ?.currency) !=
-                                            Provider.of<AllWallets>(context)
-                                                .indexedByPk[appStateSettings[
-                                                    "selectedWalletPk"]]
-                                                ?.currency),
-                                  ),
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  maxLines: 1,
-                                  autoSizeText: true,
-                                ),
-                              ),
-                            ),
-                            Provider.of<AllWallets>(context).list.length <= 1 ||
-                                    selectedWalletPk ==
-                                        appStateSettings["selectedWalletPk"] ||
-                                    ((getSelectedWallet(listen: true)
-                                            ?.currency) ==
-                                        Provider.of<AllWallets>(context)
-                                            .indexedByPk[appStateSettings[
-                                                "selectedWalletPk"]]
-                                            ?.currency)
-                                ? AnimatedSizeSwitcher(
-                                    switcherDuration:
-                                        Duration(milliseconds: 350),
-                                    child: Container(
-                                      key: ValueKey(
-                                          selectedCategory?.name ?? ""),
-                                      width: double.infinity,
-                                      child: TextFont(
-                                        textAlign: TextAlign.end,
-                                        fontSize: 18,
-                                        text: selectedCategory?.name ?? "",
-                                        maxLines: 2,
-                                      ),
-                                    ),
-                                  )
-                                : AnimatedSwitcher(
-                                    duration: Duration(milliseconds: 350),
-                                    child: Align(
-                                      alignment: AlignmentDirectional.centerEnd,
-                                      child: TextFont(
-                                        textAlign: TextAlign.end,
-                                        text: convertToMoney(
-                                          alwaysShow: true,
-                                          Provider.of<AllWallets>(context),
-                                          (selectedAmount ?? 0) *
-                                              (amountRatioToPrimaryCurrencyGivenPk(
-                                                  Provider.of<AllWallets>(
-                                                      context),
-                                                  selectedWalletPk)),
-                                        ),
-                                        fontSize: 18,
-                                        maxLines: 1,
-                                        autoSizeText: true,
-                                      ),
-                                    ),
-                                  ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+          _buildCategoryAndAmount(context),
           if (selectedCategory != null)
             SelectSubcategoryChips(
               setSelectedSubCategory: (category) {
@@ -2307,6 +1990,496 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             )
         ],
       ),
+    );
+  }
+
+  Widget _buildIncomeTabs(
+    BuildContext context,
+    Color categoryColor,
+    bool enableBalanceTransferTab,
+    bool showRefundTab,
+  ) {
+    return GestureDetector(
+      onLongPress: () async {
+        if (enableBalanceTransferTab) {
+          await openBottomSheet(
+            context,
+            PopupFramework(
+              hasPadding: false,
+              child: ShowTransactionsBalanceTransferTabSettingToggle(),
+            ),
+          );
+          setState(() {});
+        }
+      },
+      // Expense | Income | Refund | Transfer share one row that scrolls
+      // horizontally when the tabs don't fit the screen width
+      child: LayoutBuilder(builder: (context, constraints) {
+        final bool transferVisible =
+            appStateSettings["showTransactionsBalanceTransferTab"] ==
+                    true &&
+                enableBalanceTransferTab;
+        final int tabCount = showRefundTab ? 3 : 2;
+        final double minContentWidth =
+            (tabCount + (transferVisible ? 1 : 0)) * 110.0;
+        final double contentWidth = constraints.maxWidth > minContentWidth
+            ? constraints.maxWidth
+            : minContentWidth;
+        return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+        width: contentWidth,
+        child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Flexible(
+              flex: tabCount,
+              child: StreamBuilder<List<Objective>>(stream: _loanObjectivesStream, builder: (context, snapshot) {
+                String incomeLabel = "collected".tr();
+                String expenseLabel = "paid".tr();
+                
+                if (snapshot.hasData && isAddedToLoanObjective && selectedObjectiveLoanPk != null) {
+                  // Find the loan objective
+                  Objective? loanObjective;
+                  try {
+                    loanObjective = snapshot.data!.firstWhere((obj) => obj.objectivePk == selectedObjectiveLoanPk);
+                  } catch (e) {
+                    // If not found, use default
+                  }
+                  
+                  if (loanObjective != null) {
+                    bool isDifferenceMode = loanObjective.amount == -1 && appStateSettings["longTermLoansDifferenceFeature"] == true;
+                    
+                    // Received status (incomeLabel)
+                    if (isDifferenceMode) {
+                      incomeLabel = "borrowed".tr();
+                    } else if (loanObjective.income == false) {
+                      // Lent
+                      incomeLabel = "collected".tr();
+                    } else {
+                      // Borrowed
+                      incomeLabel = "borrowed".tr();
+                    }
+                    
+                    // Paid status (expenseLabel)
+                    if (isDifferenceMode) {
+                      expenseLabel = "lent".tr();
+                    } else if (loanObjective.income == false) {
+                      // Lent
+                      expenseLabel = "lent".tr();
+                    } else {
+                      // Borrowed
+                      expenseLabel = "paid".tr();
+                    }
+                  }
+                }
+                
+                return IncomeExpenseTabSelector(
+                  // The tab controller length depends on this, so rebuild when it changes
+                  key: ValueKey(showRefundTab),
+                  hasBorderRadius: false,
+                  onTabChanged: setSelectedIncomeFromTab,
+                  initialTabIsIncome: selectedIncome,
+                  showRefundTab: showRefundTab,
+                  initialTabIsRefund:
+                      selectedType == TransactionSpecialType.refund,
+                  onRefundTabSelected: setSelectedRefundTab,
+                  syncWithInitial: true,
+                  color: categoryColor,
+                  unselectedColor: Colors.black.withOpacity(0.2),
+                  unselectedLabelColor: Colors.white.withOpacity(0.3),
+                  incomeLabel: isAddedToLoanObjective
+                      ? incomeLabel
+                      : selectedType == TransactionSpecialType.debt ||
+                              selectedType == TransactionSpecialType.credit
+                          ? "borrowed".tr()
+                          : selectedCategory?.categoryPk == "0"
+                              ? "transfer-in".tr()
+                              : null,
+                  incomeIconColor: isAddedToLoanObjective ||
+                          selectedType == TransactionSpecialType.debt ||
+                          selectedType == TransactionSpecialType.credit
+                      ? getColor(context, "unPaidOverdue")
+                      : null,
+                  expenseLabel: isAddedToLoanObjective
+                      ? expenseLabel
+                      : selectedType == TransactionSpecialType.debt ||
+                              selectedType == TransactionSpecialType.credit
+                          ? "lent".tr()
+                          : selectedCategory?.categoryPk == "0"
+                              ? "transfer-out".tr()
+                              : null,
+                  expenseIconColor: isAddedToLoanObjective ||
+                          selectedType == TransactionSpecialType.debt ||
+                          selectedType == TransactionSpecialType.credit
+                      ? getColor(context, "unPaidUpcoming")
+                    : null,
+                );
+              }),
+            ),
+            if (appStateSettings["showTransactionsBalanceTransferTab"] ==
+                    true &&
+                enableBalanceTransferTab)
+              Flexible(
+                flex: 1,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Tappable(
+                        color: Colors.black.withOpacity(0.2),
+                        onTap: () async {
+                          openTransferBalancePopup();
+                        },
+                        child: ExpenseIncomeSelectorLabel(
+                          selectedIncome: false,
+                          showIcons: false,
+                          label: "transfer".tr(),
+                          isIncome: true,
+                          customIcon: Icon(
+                            appStateSettings["outlinedIcons"]
+                                ? Icons.compare_arrows_outlined
+                                : Icons.compare_arrows_rounded,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        ),
+        ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildCategoryAndAmount(BuildContext context) {
+    return Row(
+      children: [
+        Tappable(
+          onLongPress: () async {
+            await pushRoute(
+              context,
+              AddCategoryPage(
+                category: selectedCategory,
+                routesToPopAfterDelete: RoutesToPopAfterDelete.One,
+              ),
+            );
+            if (selectedCategory != null) {
+              TransactionCategory category = await database
+                  .getCategory(selectedCategory!.categoryPk)
+                  .$2;
+              setSelectedCategory(category,
+                  setIncome: selectedCategory?.income != category.income);
+            }
+          },
+          onTap: () async {
+            //resetInitializeBalanceTransfer();
+            await selectCategorySequence(
+              context,
+              selectedCategory: selectedCategory,
+              setSelectedCategory: setSelectedCategory,
+              selectedSubCategory: selectedSubCategory,
+              setSelectedSubCategory: setSelectedSubCategory,
+              skipIfSet: false,
+              // A refund goes in an expense category
+              selectedIncomeInitial:
+                  selectedType == TransactionSpecialType.refund
+                      ? false
+                      : selectedIncome,
+            );
+          },
+          color: Colors.transparent,
+          child: Container(
+            height: 136,
+            padding: const EdgeInsetsDirectional.only(start: 17, end: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedSwitcher(
+                  duration: Duration(milliseconds: 300),
+                  child: CategoryIcon(
+                    tintEnabled: false,
+                    canEditByLongPress: false,
+                    noBackground: true,
+                    key: ValueKey(selectedCategory?.categoryPk ?? ""),
+                    category: selectedCategory,
+                    size: 60,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: CustomContextMenu(
+            buttonItems: [
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.copy,
+                onPressed: () {
+                  ContextMenuController.removeAny();
+                  copyToClipboard(
+                    convertToMoney(
+                      alwaysShow: true,
+                      Provider.of<AllWallets>(context, listen: false),
+                      currencyKey:
+                          Provider.of<AllWallets>(context, listen: false)
+                              .indexedByPk[selectedWalletPk]
+                              ?.currency,
+                      selectedAmount ?? 0,
+                      finalNumber: selectedAmount ?? 0,
+                      decimals:
+                          getSelectedWallet(listen: false)?.decimals,
+                    ),
+                  );
+                },
+              ),
+              ContextMenuButtonItem(
+                type: ContextMenuButtonType.paste,
+                onPressed: () async {
+                  ContextMenuController.removeAny();
+                  double? amount = await readAmountFromClipboard();
+                  if (amount != null) {
+                    setSelectedAmount(amount, amount.toString());
+                  }
+                },
+              ),
+            ],
+            tappableBuilder: (onLongPress) {
+              return Tappable(
+                color: Colors.transparent,
+                onLongPress: onLongPress,
+                onTap: selectAmountPopup,
+                child: Container(
+                  padding: const EdgeInsetsDirectional.only(end: 37),
+                  height: 136,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(height: 5),
+                      AnimatedSwitcher(
+                        duration: Duration(milliseconds: 350),
+                        child: Align(
+                          key: ValueKey(selectedWalletPk.toString() +
+                              selectedAmount.toString()),
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextFont(
+                            textAlign: TextAlign.end,
+                            text: convertToMoney(
+                              alwaysShow: true,
+                              Provider.of<AllWallets>(context),
+                              selectedAmount ?? 0,
+                              decimals: getSelectedWallet(listen: true)
+                                  ?.decimals,
+                              currencyKey: getSelectedWallet(listen: true)
+                                  ?.currency,
+                              addCurrencyName:
+                                  ((getSelectedWallet(listen: true)
+                                          ?.currency) !=
+                                      Provider.of<AllWallets>(context)
+                                          .indexedByPk[appStateSettings[
+                                              "selectedWalletPk"]]
+                                          ?.currency),
+                            ),
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            maxLines: 1,
+                            autoSizeText: true,
+                          ),
+                        ),
+                      ),
+                      Provider.of<AllWallets>(context).list.length <= 1 ||
+                              selectedWalletPk ==
+                                  appStateSettings["selectedWalletPk"] ||
+                              ((getSelectedWallet(listen: true)
+                                      ?.currency) ==
+                                  Provider.of<AllWallets>(context)
+                                      .indexedByPk[appStateSettings[
+                                          "selectedWalletPk"]]
+                                      ?.currency)
+                          ? AnimatedSizeSwitcher(
+                              switcherDuration:
+                                  Duration(milliseconds: 350),
+                              child: Container(
+                                key: ValueKey(
+                                    selectedCategory?.name ?? ""),
+                                width: double.infinity,
+                                child: TextFont(
+                                  textAlign: TextAlign.end,
+                                  fontSize: 18,
+                                  text: selectedCategory?.name ?? "",
+                                  maxLines: 2,
+                                ),
+                              ),
+                            )
+                          : AnimatedSwitcher(
+                              duration: Duration(milliseconds: 350),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: TextFont(
+                                  textAlign: TextAlign.end,
+                                  text: convertToMoney(
+                                    alwaysShow: true,
+                                    Provider.of<AllWallets>(context),
+                                    (selectedAmount ?? 0) *
+                                        (amountRatioToPrimaryCurrencyGivenPk(
+                                            Provider.of<AllWallets>(
+                                                context),
+                                            selectedWalletPk)),
+                                  ),
+                                  fontSize: 18,
+                                  maxLines: 1,
+                                  autoSizeText: true,
+                                ),
+                              ),
+                            ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSaveButtons(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.bottomCenter,
+      child: AddGradientOnTop(
+        child: Row(
+          children: [
+            Expanded(
+              child: selectedCategory == null
+                  ? Button(
+                      hasBottomExtraSafeArea: true,
+                      label: "select-category".tr(),
+                      onTap: () {
+                        selectCategorySequence(
+                          context,
+                          selectedCategory: selectedCategory,
+                          setSelectedCategory: setSelectedCategory,
+                          selectedSubCategory: selectedSubCategory,
+                          setSelectedSubCategory: setSelectedSubCategory,
+                          skipIfSet: false,
+                          // A refund goes in an expense category
+                          selectedIncomeInitial:
+                              selectedType == TransactionSpecialType.refund
+                                  ? false
+                                  : selectedIncome,
+                        );
+                      },
+                    )
+                  : selectedAmount == null
+                      ? Button(
+                          hasBottomExtraSafeArea: true,
+                          label: "enter-amount".tr(),
+                          onTap: () {
+                            selectAmountPopup();
+                          },
+                        )
+                      : Button(
+                          hasBottomExtraSafeArea: true,
+                          label: widget.transaction != null
+                              ? "save-changes".tr()
+                              : textAddTransaction ?? "",
+                          onTap: () async {
+                            bool result = await addTransaction();
+                            if (result) popRoute(context);
+                          },
+                        ),
+            ),
+            AnimatedSizeSwitcher(
+              clipBehavior: Clip.none,
+              child: widget.transaction != null &&
+                      selectedType != null &&
+                      selectedType != TransactionSpecialType.refund
+                  ? Container(
+                      key: ValueKey(1),
+                      padding: EdgeInsetsDirectional.only(start: 5),
+                      child: Button(
+                        hasBottomExtraSafeArea: true,
+                        color: isTransactionActionDealtWith(
+                                createTransaction())
+                            ? Theme.of(context)
+                                .colorScheme
+                                .tertiaryContainer
+                            : null,
+                        textColor: isTransactionActionDealtWith(
+                                createTransaction())
+                            ? Theme.of(context)
+                                .colorScheme
+                                .onTertiaryContainer
+                            : null,
+                        label: widget.transaction != null
+                            ? getTransactionActionNameFromType(
+                                    createTransaction())
+                                .tr()
+                            : "",
+                        onTap: () async {
+                          if (widget.transaction != null &&
+                              selectedType != null) {
+                            await openTransactionActionFromType(
+                              context,
+                              createTransaction(),
+                              runBefore: () async {
+                                await addTransaction();
+                                popRoute(context);
+                              },
+                            );
+                          }
+                        },
+                      ),
+                    )
+                  : Container(
+                      key: ValueKey(2),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Color categoryColor = dynamicPastel(
+      context,
+      HexColor(
+        selectedCategory?.colour,
+        defaultColor: dynamicPastel(
+          context,
+          Theme.of(context).colorScheme.primary,
+          amount: appStateSettings["materialYou"] ? 0.55 : 0.2,
+        ),
+      ),
+      amount: 0.35,
+    );
+
+    Widget transactionTextInput = _buildTitleAndNotes(context);
+
+    Widget transactionDetailsParameters = _buildDetails(
+      context,
+      transactionTextInput,
+    );
+
+    bool enableBalanceTransferTab = widget.transaction == null &&
+        Provider.of<AllWallets>(context).indexedByPk.keys.length > 1;
+
+    // Only offer Refund for plain transactions
+    bool showRefundTab = isAddedToLoanObjective == false &&
+        selectedCategory?.categoryPk != "0" &&
+        (selectedType == null || selectedType == TransactionSpecialType.refund);
+
+    Widget transactionAmountAndCategoryHeader = _buildHeader(
+      context,
+      categoryColor,
+      enableBalanceTransferTab,
+      showRefundTab,
     );
 
     return WillPopScope(
@@ -2377,101 +2550,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               : SizedBox.shrink()
         ],
         overlay: MinimizeKeyboardFABOverlay(isEnabled: notesInputFocused),
-        staticOverlay: Align(
-          alignment: AlignmentDirectional.bottomCenter,
-          child: AddGradientOnTop(
-            child: Row(
-              children: [
-                Expanded(
-                  child: selectedCategory == null
-                      ? Button(
-                          hasBottomExtraSafeArea: true,
-                          label: "select-category".tr(),
-                          onTap: () {
-                            selectCategorySequence(
-                              context,
-                              selectedCategory: selectedCategory,
-                              setSelectedCategory: setSelectedCategory,
-                              selectedSubCategory: selectedSubCategory,
-                              setSelectedSubCategory: setSelectedSubCategory,
-                              skipIfSet: false,
-                              // A refund goes in an expense category
-                              selectedIncomeInitial:
-                                  selectedType == TransactionSpecialType.refund
-                                      ? false
-                                      : selectedIncome,
-                            );
-                          },
-                        )
-                      : selectedAmount == null
-                          ? Button(
-                              hasBottomExtraSafeArea: true,
-                              label: "enter-amount".tr(),
-                              onTap: () {
-                                selectAmountPopup();
-                              },
-                            )
-                          : Button(
-                              hasBottomExtraSafeArea: true,
-                              label: widget.transaction != null
-                                  ? "save-changes".tr()
-                                  : textAddTransaction ?? "",
-                              onTap: () async {
-                                bool result = await addTransaction();
-                                if (result) popRoute(context);
-                              },
-                            ),
-                ),
-                AnimatedSizeSwitcher(
-                  clipBehavior: Clip.none,
-                  child: widget.transaction != null &&
-                          selectedType != null &&
-                          selectedType != TransactionSpecialType.refund
-                      ? Container(
-                          key: ValueKey(1),
-                          padding: EdgeInsetsDirectional.only(start: 5),
-                          child: Button(
-                            hasBottomExtraSafeArea: true,
-                            color: isTransactionActionDealtWith(
-                                    createTransaction())
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .tertiaryContainer
-                                : null,
-                            textColor: isTransactionActionDealtWith(
-                                    createTransaction())
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .onTertiaryContainer
-                                : null,
-                            label: widget.transaction != null
-                                ? getTransactionActionNameFromType(
-                                        createTransaction())
-                                    .tr()
-                                : "",
-                            onTap: () async {
-                              if (widget.transaction != null &&
-                                  selectedType != null) {
-                                await openTransactionActionFromType(
-                                  context,
-                                  createTransaction(),
-                                  runBefore: () async {
-                                    await addTransaction();
-                                    popRoute(context);
-                                  },
-                                );
-                              }
-                            },
-                          ),
-                        )
-                      : Container(
-                          key: ValueKey(2),
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        staticOverlay: _buildSaveButtons(context),
         listWidgets: [
           enableDoubleColumn(context) == false
               ? transactionAmountAndCategoryHeader
