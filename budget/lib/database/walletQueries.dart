@@ -87,14 +87,6 @@ extension WalletQueries on FinanceDatabase {
     return (query.watch(), query.get());
   }
 
-  Future<List<String?>> getUniqueCurrenciesFromWallets() {
-    final query = selectOnly(wallets, distinct: true)
-      ..addColumns([wallets.currency])
-      ..where(wallets.currency.isNotNull());
-
-    return query.map((row) => row.read(wallets.currency)).get();
-  }
-
   Stream<TransactionWallet> getWallet(String walletPk) {
     return (select(wallets)..where((w) => w.walletPk.equals(walletPk)))
         .watchSingle();
@@ -128,31 +120,6 @@ extension WalletQueries on FinanceDatabase {
 
   Future<TransactionWallet> getWalletFromRowId(int rowId) {
     return (select(wallets)..where((w) => w.rowId.equals(rowId))).getSingle();
-  }
-
-  Future<TransactionWallet?> getRelatingWallet(String searchFor) async {
-    Future<TransactionWallet?> getCategory(
-            Expression<bool> nameMatching) async =>
-        (await (select(wallets)
-                  ..where((w) => nameMatching)
-                  ..limit(1)
-                  ..orderBy([(w) => OrderingTerm.desc(w.order)]))
-                .get())
-            .firstOrNull;
-
-    TransactionWallet? wallet;
-    wallet = await getCategory(wallets.name.equals(searchFor));
-    if (wallet == null)
-      wallet = await getCategory(
-          wallets.name.lower().trim().equals(searchFor.toLowerCase().trim()));
-    if (wallet == null)
-      wallet = await getCategory(
-          wallets.name.collate(Collate.noCase).like("%" + searchFor + "%"));
-    return wallet;
-  }
-
-  Future getAmountOfWallets() async {
-    return (await select(budgets).get()).length;
   }
 
   Future<List<int?>> getTotalCountOfWallets() async {
