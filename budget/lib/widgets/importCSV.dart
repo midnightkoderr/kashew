@@ -20,7 +20,9 @@ import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/struct/commonDateFormats.dart';
+import 'package:budget/struct/csvColumns.dart';
 import 'package:budget/struct/csvDates.dart';
+import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/csvDuplicates.dart';
 import 'package:budget/widgets/viewAllTransactionsButton.dart';
 import 'package:drift/drift.dart' hide Column, Table;
@@ -134,12 +136,7 @@ class _ImportCSVState extends State<ImportCSV> {
       Map<String, Map<String, dynamic>> assignedColumns = {
         "date": {
           "displayName": "date",
-          "headerValues": [
-            "FormattedDate", //For the Google Sheet template
-            "date",
-            "date created",
-            "dateCreated"
-          ],
+          "headerValues": CsvColumns.date,
           "required": true,
           "setHeaderValue": "",
           "setHeaderIndex": -1,
@@ -147,23 +144,43 @@ class _ImportCSVState extends State<ImportCSV> {
         "amount": {
           "displayName": "amount",
           "headerValues": ["amount"],
-          "required": true,
+          "required": false,
+          "setHeaderValue": "",
+          "setHeaderIndex": -1,
+        },
+        // Instead of the amount
+        "withdrawals": {
+          "displayName": "csv-withdrawals",
+          "headerValues": CsvColumns.withdrawals,
+          "required": false,
+          "setHeaderValue": "",
+          "setHeaderIndex": -1,
+        },
+        "deposits": {
+          "displayName": "csv-deposits",
+          "headerValues": CsvColumns.deposits,
+          "required": false,
           "setHeaderValue": "",
           "setHeaderIndex": -1,
         },
         "category": {
           "displayName": "category",
-          "headerValues": ["category", "category name", "categoryName"],
-          // "extraOptions": ["Use Smart Categories"],
-          //This will be implemented later... in the future
-          //Use title to determine category. If smart category entry not found, ask user to select which category when importing. Save these selections to that category.
-          "required": true,
+          "headerValues": ["category", "category name", "categoryname"],
+          // Without one it is guessed from the title
+          "required": false,
+          "setHeaderValue": "",
+          "setHeaderIndex": -1,
+        },
+        "subcategory": {
+          "displayName": "subcategory",
+          "headerValues": ["subcategory", "subcategory name"],
+          "required": false,
           "setHeaderValue": "",
           "setHeaderIndex": -1,
         },
         "name": {
           "displayName": "title",
-          "headerValues": ["title", "name"],
+          "headerValues": CsvColumns.title,
           "required": false,
           "setHeaderValue": "",
           "setHeaderIndex": -1,
@@ -177,11 +194,19 @@ class _ImportCSVState extends State<ImportCSV> {
         },
         "wallet": {
           "displayName": "account",
-          "headerValues": ["wallet", "account", "accountName", "account name"],
+          "headerValues": ["wallet", "account", "accountname", "account name"],
           "required": true,
           "setHeaderValue": "",
           "setHeaderIndex": -1,
           "canSelectCurrentWallet": true,
+        },
+        // For accounts that don't exist yet
+        "currency": {
+          "displayName": "currency",
+          "headerValues": ["currency"],
+          "required": false,
+          "setHeaderValue": "",
+          "setHeaderIndex": -1,
         },
       };
       for (dynamic key in assignedColumns.keys) {
@@ -238,10 +263,13 @@ class _ImportCSVState extends State<ImportCSV> {
                           setDateFormat: (value) {
                             dateFormat = value;
                           },
-                          firstDateString: firstEntry[assignedColumns["date"]
-                                  ?["setHeaderIndex"]]
-                              .toString()
-                              .trim(),
+                          // Empty when the date column was not recognized
+                          firstDateString:
+                              assignedColumns["date"]!["setHeaderIndex"] == -1
+                                  ? ""
+                                  : firstEntry[assignedColumns["date"]![
+                                          "setHeaderIndex"]]
+                                      .trim(),
                         ),
                       ),
                     ),
@@ -436,6 +464,10 @@ class _ImportCSVState extends State<ImportCSV> {
         }
         // print(assignedColumns[key]!["setHeaderIndex"]);
       }
+      if (["amount", "withdrawals", "deposits"]
+          .every((key) => assignedColumns[key]!["setHeaderIndex"] == -1)) {
+        throw "csv-no-amount-column".tr();
+      }
     } catch (e) {
       throw (e.toString());
     }
@@ -529,9 +561,7 @@ class _ImportCSVState extends State<ImportCSV> {
   String determineInitialValue(List<String> headerValues, List<String> headers,
       bool required, bool? canSelectCurrentWallet) {
     for (String header in headers) {
-      if (headerValues.contains(header.toLowerCase()) ||
-          headerValues.contains(header) ||
-          headerValues.contains(header.toLowerCase().trim())) {
+      if (headerValues.contains(CsvColumns.normalize(header))) {
         return header;
       }
     }
@@ -786,51 +816,91 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
         widget.assignedColumns, widget.dateFormat, widget.fileContents));
   }
 
+  // Used to guess the category of rows without one, newest first
+  List<TransactionAssociatedTitle> savedTitles = [];
+
+  Future<TransactionCategory> _getSubCategory(
+      TransactionCategory mainCategory, String name) async {
+    Future<List<TransactionCategory>> load() =>
+        database.getAllSubCategoriesOfMainCategory(mainCategory.categoryPk);
+    TransactionCategory? find(List<TransactionCategory> subCategories) {
+      for (TransactionCategory category in subCategories) {
+        if (category.name.trim().toLowerCase() == name.trim().toLowerCase())
+          return category;
+      }
+      return null;
+    }
+
+    List<TransactionCategory> existing = await load();
+    TransactionCategory? found = find(existing);
+    if (found != null) return found;
+    await database.createOrUpdateCategory(
+      insert: true,
+      TransactionCategory(
+        categoryPk: "-1",
+        name: name,
+        dateCreated: DateTime.now(),
+        dateTimeModified: DateTime.now(),
+        order: existing.length,
+        income: mainCategory.income,
+        iconName: "image.png",
+        methodAdded: MethodAdded.csv,
+        mainCategoryPk: mainCategory.categoryPk,
+      ),
+    );
+    return find(await load()) ?? mainCategory;
+  }
+
   Future<ImportingTransactionAndTitle> _importEntry(
       Map<String, Map<String, dynamic>> assignedColumns,
       String dateFormat,
       List<String> row,
       int i,
       {int? transactionTypeIndex}) async {
-    String name = "";
-    if (assignedColumns["name"]!["setHeaderIndex"] != -1) {
-      name = row[assignedColumns["name"]!["setHeaderIndex"]].toString().trim();
+    // Empty when the column is not used
+    String cell(String column) {
+      int index = assignedColumns[column]!["setHeaderIndex"];
+      return index == -1 ? "" : row[index].trim();
     }
 
-    double? amount;
-    amount = getAmountFromString(
-        (row[assignedColumns["amount"]!["setHeaderIndex"]]).toString().trim());
-    if (amount == null) throw ("Unable to parse amount");
+    String name = cell("name");
 
-    // Handle Mint transaction types
-    if (transactionTypeIndex != null) {
-      if (row[transactionTypeIndex].toString().trim().toLowerCase() ==
-          "credit") {
-        amount = amount.abs();
-      } else if (row[transactionTypeIndex].toString().trim().toLowerCase() ==
-          "debit") {
-        amount = amount.abs() * -1;
+    double? amount = CsvColumns.fromTwoColumns(
+      withdrawal: getAmountFromString(cell("withdrawals")),
+      deposit: getAmountFromString(cell("deposits")),
+    );
+    if (amount == null) {
+      amount = getAmountFromString(cell("amount"));
+      if (amount == null) throw ("Unable to parse amount");
+      if (transactionTypeIndex != null) {
+        amount = CsvColumns.applyDirection(amount, row[transactionTypeIndex]);
       }
     }
 
-    String note = "";
-    if (assignedColumns["note"]!["setHeaderIndex"] != -1) {
-      note = row[assignedColumns["note"]!["setHeaderIndex"]].toString().trim();
+    String note = cell("note");
+
+    String categoryName = cell("category");
+    bool hasCategory = categoryName != "";
+    TransactionCategory? guessedCategory;
+    if (hasCategory == false) {
+      int? savedTitle = CsvColumns.findSavedTitle(
+          name, savedTitles.map((title) => title.title).toList());
+      if (savedTitle != null) {
+        guessedCategory = await database
+            .getCategoryInstanceOrNull(savedTitles[savedTitle].categoryFk);
+      }
+      categoryName = "uncategorized".tr();
     }
 
     String categoryFk = "0";
     TransactionCategory selectedCategory;
     try {
-      selectedCategory = await database.getCategoryInstanceGivenName(
-          row[assignedColumns["category"]!["setHeaderIndex"]]
-              .toString()
-              .trim());
+      selectedCategory = guessedCategory ??
+          await database.getCategoryInstanceGivenName(categoryName);
     } catch (e) {
       try {
-        selectedCategory = await database.getCategoryInstanceGivenNameTrim(
-            row[assignedColumns["category"]!["setHeaderIndex"]]
-                .toString()
-                .trim());
+        selectedCategory =
+            await database.getCategoryInstanceGivenNameTrim(categoryName);
       } catch (e) {
         // just make a new category, no point in checking associated titles - doesn't make much sense!
 
@@ -856,9 +926,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
           insert: true,
           TransactionCategory(
             categoryPk: "-1",
-            name: row[assignedColumns["category"]!["setHeaderIndex"]]
-                .toString()
-                .trim(),
+            name: categoryName,
             dateCreated: DateTime.now(),
             dateTimeModified: DateTime.now(),
             order: numberOfCategories,
@@ -867,13 +935,17 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
             methodAdded: MethodAdded.csv,
           ),
         );
-        selectedCategory = await database.getCategoryInstanceGivenName(
-            row[assignedColumns["category"]!["setHeaderIndex"]]
-                .toString()
-                .trim());
+        selectedCategory =
+            await database.getCategoryInstanceGivenName(categoryName);
       }
 
       // }
+    }
+    if (hasCategory &&
+        selectedCategory.mainCategoryPk == null &&
+        cell("subcategory") != "") {
+      selectedCategory =
+          await _getSubCategory(selectedCategory, cell("subcategory"));
     }
     categoryFk = selectedCategory.categoryPk;
 
@@ -906,6 +978,9 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
           try {
             int numberOfWallets =
                 (await database.getTotalCountOfWallets())[0] ?? 0;
+            String? newCurrency = cell("currency").toLowerCase();
+            if (currenciesJSON.containsKey(newCurrency) == false)
+              newCurrency = null;
             await database.createOrUpdateWallet(
               insert: true,
               Provider.of<AllWallets>(context, listen: false)
@@ -918,6 +993,12 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
                     dateCreated: DateTime.now(),
                     dateTimeModified: Value(DateTime.now()),
                     order: numberOfWallets,
+                    // Don't take these over from the main account
+                    currency: newCurrency == null
+                        ? const Value.absent()
+                        : Value(newCurrency),
+                    isCredit: false,
+                    creditLimit: const Value(null),
                   ),
             );
             walletFk = (await database.getWalletInstanceGivenName(
@@ -1001,11 +1082,12 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
         skipPaid: false,
         methodAdded: MethodAdded.csv,
       ),
-      name == ""
+      // A guess is not something to learn from
+      name == "" || hasCategory == false
           ? null
           : TransactionAssociatedTitle(
               associatedTitlePk: "-1",
-              categoryFk: mainCategoryFk,
+              categoryFk: categoryFk,
               isExactMatch: false,
               title: name.trim(),
               dateCreated: dateCreated,
@@ -1031,6 +1113,11 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
               afterIndex: headersIndex) ??
           1;
 
+      savedTitles = await database.getAllAssociatedTitles();
+      // Says whether an amount without a sign is a debit or a credit
+      int? transactionTypeIndex =
+          CsvColumns.directionIndex(fileContents[headersIndex]);
+
       for (int i = firstEntryIndex; i < fileContents.length; i++) {
         setState(() {
           currentPercent = i / fileContents.length * 100;
@@ -1038,19 +1125,6 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
           currentFileLength = fileContents.length;
         });
         List<String> row = fileContents[i];
-        List<String>? header = fileContents.firstOrNull;
-        // Importing a CSV from Mint uses a column name of "Transaction Type" to determine the polarity of the transaction amount
-        // If this is the case, we will use this to determine the polarity of the amount (+/-)
-        int? transactionTypeIndex;
-        if (header != null) {
-          String searchTerm = "Transaction Type";
-          for (int i = 0; i < header.length; i++) {
-            if (header[i].toString().trim() == searchTerm.trim()) {
-              transactionTypeIndex = i;
-              break;
-            }
-          }
-        }
         ImportingTransactionAndTitle? transactionAndTitle;
         try {
           transactionAndTitle = await _importEntry(

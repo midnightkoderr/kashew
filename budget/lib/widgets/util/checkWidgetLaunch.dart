@@ -6,6 +6,7 @@ import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/pages/walletDetailsPage.dart';
+import 'package:budget/struct/amountPrivacy.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
@@ -238,6 +239,9 @@ class WidgetNativeConfigSync extends StatelessWidget {
             .toString(),
         'widgetCustomNumberFormat':
             (appStateSettings["customNumberFormat"] == true).toString(),
+        // See WidgetTotals.shown
+        'widgetHideAmounts':
+            AmountPrivacy.isOn(appStateSettings["hideAmounts"]).toString(),
         'widgetTransactionWord': "transaction".tr().toLowerCase(),
         'widgetTransactionsWord': "transactions".tr().toLowerCase(),
       };
@@ -250,6 +254,8 @@ class WidgetNativeConfigSync extends StatelessWidget {
           }
           // Refresh now so the widgets pick up the new settings
           for (final String name in [
+            'NetWorthWidgetProvider',
+            'NetWorthPlusWidgetProvider',
             'MonthlyExpenseWidgetProvider',
             'MonthlyIncomeWidgetProvider',
             'DailyExpenseWidgetProvider',

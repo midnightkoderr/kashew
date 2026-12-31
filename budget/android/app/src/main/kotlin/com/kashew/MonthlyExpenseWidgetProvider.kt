@@ -43,7 +43,7 @@ class MonthlyExpenseWidgetProvider : HomeWidgetProvider() {
                   // Set the correct title directly, not depending on any data that might fail
                   setTextViewText(R.id.monthly_expense_title, context.getString(R.string.widget_month_expense_title, currentMonth.toInt()))
 
-                  setTextViewText(R.id.monthly_expense_amount, totals?.amount ?: widgetData.getString("monthlyExpenseAmount", null) ?: "0.00")
+                  setTextViewText(R.id.monthly_expense_amount, WidgetTotals.shown(widgetData, totals?.amount ?: widgetData.getString("monthlyExpenseAmount", null) ?: "0.00"))
 
                   setTextViewText(R.id.monthly_expense_transactions_number, totals?.count ?: widgetData.getString("monthlyExpenseTransactionsNumber", null) ?: "0 transactions")
                 }catch (e: Exception) {

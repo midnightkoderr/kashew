@@ -18,4 +18,7 @@
     <string name="scanner_detected_title">偵測到交易資訊</string>
     <string name="scanner_detected_text">發現一筆金額為%1$s的交易，點擊新增</string>
     <string name="scanner_scan_channel_description">通知掃描交易</string>
+    <string name="backup_problem_channel">備份問題</string>
+    <string name="backup_problem_title">備份失敗</string>
+    <string name="backup_problem_text">自動備份無法正常運作。請開啟 Kashew，在設定中檢查備份資料夾。</string>
 </resources>

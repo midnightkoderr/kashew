@@ -504,6 +504,20 @@ class _TransactionEntriesState extends State<TransactionEntries> {
           }
 
           if (widget.showTotalCashFlow) {
+            Widget totalCashFlowText(double total, int count) => TextFont(
+                  text: "total-cash-flow".tr() +
+                      ": " +
+                      convertToMoney(Provider.of<AllWallets>(context), total) +
+                      "\n" +
+                      count.toString() +
+                      " " +
+                      (count == 1
+                          ? "transaction".tr().toLowerCase()
+                          : "transactions".tr().toLowerCase()),
+                  fontSize: 13,
+                  textAlign: TextAlign.center,
+                  textColor: getColor(context, "textLight"),
+                );
             totalCashFlowWidget = Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -516,21 +530,19 @@ class _TransactionEntriesState extends State<TransactionEntries> {
                         top: 13,
                         bottom: 8,
                       ),
-                      child: TextFont(
-                        text: "total-cash-flow".tr() +
-                            ": " +
-                            convertToMoney(
-                                Provider.of<AllWallets>(context), totalSpent) +
-                            "\n" +
-                            totalNumberTransactions.toString() +
-                            " " +
-                            (totalNumberTransactions == 1
-                                ? "transaction".tr().toLowerCase()
-                                : "transactions".tr().toLowerCase()),
-                        fontSize: 13,
-                        textAlign: TextAlign.center,
-                        textColor: getColor(context, "textLight"),
-                      ),
+                      // The list stops at the limit, the total must not
+                      child: totalNumberTransactionsAll >= widget.limit
+                          ? StreamBuilder<TotalWithCount>(
+                              stream: database.watchTotalWithCountOfSearch(
+                                  Provider.of<AllWallets>(context),
+                                  widget.searchFilters),
+                              builder: (context, snapshot) => totalCashFlowText(
+                                  snapshot.data?.total ?? totalSpent,
+                                  snapshot.data?.count ??
+                                      totalNumberTransactions),
+                            )
+                          : totalCashFlowText(
+                              totalSpent, totalNumberTransactions),
                     ),
                     if (widget.totalCashFlowExtraWidget != null)
                       widget.totalCashFlowExtraWidget!,

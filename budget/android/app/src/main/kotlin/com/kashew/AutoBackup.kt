@@ -69,6 +69,27 @@ object AutoBackup {
     fun nextBackupMillis(context: Context): Long? =
         if (isReady(context)) BackupSchedule.nextDueMillis(lastRunMillis(context), intervalDays(context)) else null
 
+    /** Not before this time after a failure, or 0 */
+    private fun retryAtMillis(context: Context): Long {
+        val failures = prefs(context).getInt("failures", 0)
+        if (failures == 0) return 0L
+        return prefs(context).getLong("lastFailureMillis", 0L) + BackupSchedule.retryDelayMillis(failures)
+    }
+
+    /** Call when the user changed something that can solve the problem */
+    fun forgetFailures(context: Context) {
+        prefs(context).edit().remove("failures").remove("lastFailureMillis").apply()
+        BackupProblemNotification.cancel(context)
+    }
+
+    /** The user is told once, after the second failure in a row: the first can be a coincidence */
+    private fun countFailure(context: Context) {
+        val failures = prefs(context).getInt("failures", 0) + 1
+        prefs(context).edit().putInt("failures", failures)
+            .putLong("lastFailureMillis", System.currentTimeMillis()).apply()
+        if (failures == 2) BackupProblemNotification.show(context)
+    }
+
     /**
      * Schedules the next backup as a one-shot alarm for 2 AM (see BackupSchedule).
      * It is chained: the receiver schedules the next one after every run. A repeating inexact alarm was
@@ -79,8 +100,7 @@ object AutoBackup {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarms.cancel(alarmIntent(context))
         val due = nextBackupMillis(context) ?: return
-        val now = System.currentTimeMillis()
-        val triggerAt = if (due <= now) now + 60_000L else due
+        val triggerAt = maxOf(due, retryAtMillis(context), System.currentTimeMillis() + 60_000L)
         // An exact alarm is not held back when the app is rarely used. Both kinds work while the phone is idle
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
         try {
@@ -116,7 +136,7 @@ object AutoBackup {
         lastCheckMillis = now
         // Give the 2 AM alarm itself some time first
         val due = nextBackupMillis(context) ?: return
-        if (due + 5 * 60_000L <= System.currentTimeMillis()) catchUp(context)
+        if (maxOf(due + 5 * 60_000L, retryAtMillis(context)) <= System.currentTimeMillis()) catchUp(context)
     }
 
     // ---- password ------------------------------------------------------------------
@@ -177,14 +197,19 @@ object AutoBackup {
      */
     @Synchronized
     fun runBackup(context: Context, force: Boolean = false): Boolean {
-        if (!backUpData(context, force)) return false
+        if (!backUpData(context, force)) {
+            countFailure(context)
+            return false
+        }
         return try {
             ReceiptBackup.sync(context)
+            forgetFailures(context)
             true
         } catch (e: Exception) {
             // The data itself is safe. The photos are tried again with the next backup
             Log.e(TAG, "Could not back up the receipt photos", e)
             saveResult(prefs(context), false, "receipts")
+            countFailure(context)
             false
         }
     }

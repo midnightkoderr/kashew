@@ -9,6 +9,15 @@ object BackupSchedule {
     private const val DAY_MS = 24 * 60 * 60_000L
     private const val HOUR_MS = 60 * 60_000L
 
+    /** How long to wait after a failure, longer each time: a folder that is gone doesn't come back by itself */
+    fun retryDelayMillis(failures: Int): Long = when {
+        failures <= 0 -> 0L
+        failures == 1 -> 5 * 60_000L
+        failures == 2 -> 30 * 60_000L
+        failures == 3 -> 2 * HOUR_MS
+        else -> 6 * HOUR_MS
+    }
+
     /**
      * The first 2 AM after the last backup, or for a weekly backup the first one about a week later.
      * A backup made during the day never skips the coming night. Only one made in the hour before

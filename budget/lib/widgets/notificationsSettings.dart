@@ -84,6 +84,24 @@ class _UpcomingTransactionsNotificationsSettingsState
               ? Icons.calendar_month_outlined
               : Icons.calendar_month_rounded,
         ),
+        if (notificationsEnabled)
+          SettingsContainerDropdown(
+            title: "extra-reminder".tr(),
+            description: "extra-reminder-description".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.notification_add_outlined
+                : Icons.notification_add_rounded,
+            initial: appStateSettings["extraReminderDaysBefore"].toString(),
+            items: const ["0", "1", "2", "3", "7"],
+            getLabel: (days) => days == "0"
+                ? "off".tr()
+                : days + " " + (days == "1" ? "day".tr() : "days".tr()),
+            onChanged: (days) async {
+              await updateSettings("extraReminderDaysBefore", days,
+                  updateGlobalState: false);
+              await scheduleUpcomingTransactionsNotification(context);
+            },
+          ),
         IgnorePointer(
           ignoring: !notificationsEnabled,
           child: AnimatedOpacity(
@@ -204,6 +222,8 @@ Future<bool> scheduleUpcomingTransactionsNotification(context) async {
     endDate: DateTime.now().justDay(yearOffset: 1),
   );
   // print(upcomingTransactions);
+  int daysBefore =
+      int.tryParse(appStateSettings["extraReminderDaysBefore"].toString()) ?? 0;
   int idStart = 100;
   for (Transaction upcomingTransaction in upcomingTransactions) {
     idStart++;
@@ -245,6 +265,26 @@ Future<bool> scheduleUpcomingTransactionsNotification(context) async {
         // which are only meant for calendar/reminder based applications
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
+      DateTime due = upcomingTransaction.dateCreated;
+      tz.TZDateTime earlier = tz.TZDateTime(tz.local, due.year, due.month,
+          due.day - daysBefore, due.hour, due.minute);
+      if (daysBefore > 0 && earlier.isAfter(tz.TZDateTime.now(tz.local))) {
+        idStart++;
+        await flutterLocalNotificationsPlugin.zonedSchedule(
+          idStart,
+          'notification-upcoming-transaction-title'.tr(),
+          chosenMessage +
+              " · " +
+              getWordedDateShort(due, showTodayTomorrow: false),
+          earlier,
+          notificationDetails,
+          androidAllowWhileIdle: true,
+          payload: 'upcomingTransaction',
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
     } else {
       print("Cannot set up notification before current time!");
     }
@@ -261,15 +301,11 @@ Future<bool> scheduleUpcomingTransactionsNotification(context) async {
 }
 
 Future<bool> cancelUpcomingTransactionsNotification() async {
-  List<Transaction> upcomingTransactions =
-      await database.getAllUpcomingTransactions(
-    startDate: DateTime.now().justDay(dayOffset: -1),
-    endDate: DateTime.now().justDay(dayOffset: 30),
-  );
-  int idStart = 100;
-  for (Transaction upcomingTransaction in upcomingTransactions) {
-    idStart++;
-    await flutterLocalNotificationsPlugin.cancel(idStart);
+  // Ask Android what is scheduled: the transactions can have changed since
+  for (PendingNotificationRequest request
+      in await flutterLocalNotificationsPlugin.pendingNotificationRequests()) {
+    if (request.payload != 'upcomingTransaction') continue;
+    await flutterLocalNotificationsPlugin.cancel(request.id);
   }
   print("Cancelled notifications for upcoming");
   return true;

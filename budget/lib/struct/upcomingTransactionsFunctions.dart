@@ -1,6 +1,7 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/repeatDates.dart';
 import 'package:budget/struct/settings.dart';
@@ -11,6 +12,7 @@ import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
 import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/selectAmount.dart';
+import 'package:budget/widgets/settleLoanPopup.dart';
 import 'package:budget/widgets/selectedTransactionsAppBar.dart';
 import 'package:budget/widgets/transactionEntry/transactionLabel.dart';
 import 'package:drift/drift.dart' hide Column;
@@ -62,25 +64,35 @@ Future createNewSubscriptionTransaction(
       }
 
       //Goal reached
-      if (transaction.objectiveFk != null && transaction.endDate == null) {
+      Transaction? goalTransaction = transaction.endDate == null
+          ? await _getTransactionForGoal(transaction)
+          : null;
+      if (goalTransaction != null) {
+        AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
         Objective objective =
-            await database.getObjectiveInstance(transaction.objectiveFk!);
-        double? totalSpentOfObjective = await database.getTotalTowardsObjective(
-            Provider.of<AllWallets>(context, listen: false),
-            transaction.objectiveFk!,
-            objective.type);
+            await database.getObjectiveInstance(goalTransaction.objectiveFk!);
+        double total = (await database.getTotalTowardsObjective(allWallets,
+                goalTransaction.objectiveFk!, objective.type)) ??
+            0;
 
-        bool willBeOverObjective = (totalSpentOfObjective ?? 0) >=
-            (objective.amount * (objective.income ? 1 : -1));
+        // The halves of a transfer are paid one after the other. Both have to
+        // stop at the same time, so count the other half as paid already
+        Transaction? saved =
+            await database.tryGetTransactionFromPk(transaction.transactionPk);
+        Transaction? savedForGoal = await database
+            .tryGetTransactionFromPk(goalTransaction.transactionPk);
+        if (saved?.paid == true && savedForGoal?.paid == false) {
+          total += goalTransaction.amount *
+              amountRatioToPrimaryCurrencyGivenPk(
+                  allWallets, goalTransaction.walletFk);
+        }
 
-        if (objective.income == false)
-          willBeOverObjective = !willBeOverObjective;
+        double goal = objectiveAmountToPrimaryCurrency(allWallets, objective);
+        // Less than a hundredth is only a rounding error
+        bool goalReached =
+            (objective.income ? total : -total) >= goal - 0.005;
 
-        if ((totalSpentOfObjective ?? 0) ==
-            (objective.amount * (objective.income ? 1 : -1)))
-          willBeOverObjective = true;
-
-        if (willBeOverObjective) {
+        if (goalReached) {
           openSnackbar(
             SnackbarMessage(
               title: "goal-reached".tr(),
@@ -129,6 +141,16 @@ Future createNewSubscriptionTransaction(
       );
     }
   }
+}
+
+// The transaction that counts toward a goal: this one, or the other half when it
+// is a transfer. Null when there is no goal
+Future<Transaction?> _getTransactionForGoal(Transaction transaction) async {
+  if (transaction.objectiveFk != null) return transaction;
+  if (transaction.categoryFk != "0") return null;
+  Transaction? otherHalf = await database
+      .getCloselyRelatedBalanceCorrectionTransaction(transaction);
+  return otherHalf?.objectiveFk == null ? null : otherHalf;
 }
 
 // The day of the month this repeating transaction was set up with, see RepeatDates
@@ -357,6 +379,70 @@ Future markAsSkipped({
   await setUpcomingNotifications(navigatorKey.currentContext!);
 }
 
+// A one-time loan becomes a long-term loan with two records: the loan itself and
+// what was paid back. `amount` is in the currency of `walletFk`
+Future<void> _recordLoanRepayment(
+  Transaction transaction, {
+  required double amount,
+  required String walletFk,
+  required DateTime date,
+  required bool isSettled,
+}) async {
+  TransactionCategory category =
+      await database.getCategory(transaction.categoryFk).$2;
+  String transactionLabel = getTransactionLabelSync(transaction, category);
+  int numberOfObjectives = (await database.getTotalCountOfObjectives(
+          objectiveType: ObjectiveType.loan))[0] ??
+      0;
+  await database.transaction(() async {
+    // Invert the amount, because the objective is of opposite polarity of the current transaction
+    // Borrowed is considered positive
+    // Lent is considered negative
+    int? rowId = await database.createOrUpdateObjective(
+      Objective(
+        amount: 0,
+        income: !transaction.income,
+        objectivePk: "-1",
+        name: transactionLabel,
+        order: numberOfObjectives,
+        dateCreated: transaction.dateCreated,
+        pinned: false,
+        walletFk: transaction.walletFk,
+        iconName: category.iconName,
+        emojiIconName: category.emojiIconName,
+        colour: category.colour,
+        type: ObjectiveType.loan,
+        archived: isSettled,
+      ),
+      insert: true,
+    );
+    final Objective objectiveJustAdded =
+        await database.getObjectiveFromRowId(rowId);
+    // Set up the initial amount
+    await database.createOrUpdateTransaction(
+      transaction.copyWith(
+        type: Value(null),
+        objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
+        amount: transaction.amount,
+        name: "initial-record".tr(),
+      ),
+    );
+    // Add the payment/record
+    // Inverse polarity!
+    await database.createOrUpdateTransaction(
+      transaction.copyWith(
+        type: Value(null),
+        objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
+        income: !transaction.income,
+        amount: amount.abs() * (!transaction.income ? 1 : -1),
+        dateCreated: date,
+        walletFk: walletFk,
+      ),
+      insert: true,
+    );
+  });
+}
+
 Future openPayDebtCreditPopup(
   BuildContext context,
   Transaction transaction, {
@@ -390,23 +476,34 @@ Future openPayDebtCreditPopup(
             ? "settle-all".tr()
             : "",
     onSubmit: () async {
-      if (runBefore != null) await runBefore();
-      Transaction transactionNew = transaction.copyWith(
-        //we don't want it to count towards the total - net is zero now
-        paid: false,
+      AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
+      TransactionWallet? wallet = allWallets.indexedByPk[transaction.walletFk];
+      if (wallet == null) return;
+      dynamic repayment = await openBottomSheet(
+        context,
+        SettleLoanPopup(
+          title: transaction.type == TransactionSpecialType.credit
+              ? "amount-collected".tr()
+              : "amount-settled".tr(),
+          buttonLabel: transaction.type == TransactionSpecialType.credit
+              ? "collect-all".tr()
+              : "settle-all".tr(),
+          wallet: wallet,
+        ),
       );
+      if (repayment is! LoanRepayment) return;
+      if (runBefore != null) await runBefore();
       popRoute(context, true);
-      await database.createOrUpdateTransaction(transactionNew);
-
-      // Make a separate transaction for one time loan collections... something like below?
-      // Transaction transactionNew = transaction.copyWith(
-      //   //we don't want it to count towards the total - net is zero now
-      //   dateCreated: DateTime.now(),
-      //   income: !transaction.income,
-      //   pairedTransactionFk: Value(transaction.transactionPk),
-      // );
-      // popRoute(context, true);
-      // await database.createOrUpdateTransaction(transactionNew, insert: true);
+      await _recordLoanRepayment(
+        transaction,
+        amount: transaction.amount.abs() *
+            (amountRatioFromToCurrency(
+                    wallet.currency ?? "", repayment.wallet.currency ?? "") ??
+                1),
+        walletFk: repayment.wallet.walletPk,
+        date: repayment.date,
+        isSettled: true,
+      );
     },
     onExtraLabel2: transaction.type == TransactionSpecialType.credit
         ? "partially-collect".tr()
@@ -456,56 +553,12 @@ Future openPayDebtCreditPopup(
 
       popRoute(context, true);
 
-      TransactionCategory category =
-          await database.getCategory(transaction.categoryFk).$2;
-      String transactionLabel = getTransactionLabelSync(transaction, category);
-      int numberOfObjectives = (await database.getTotalCountOfObjectives(
-              objectiveType: ObjectiveType.loan))[0] ??
-          0;
-      // Invert the amount, because the objective is of opposite polarity of the current transaction
-      // Borrowed is considered positive
-      // Lent is considered negative
-      int? rowId = await database.createOrUpdateObjective(
-        Objective(
-          amount: 0,
-          income: !transaction.income,
-          objectivePk: "-1",
-          name: transactionLabel,
-          order: numberOfObjectives,
-          dateCreated: transaction.dateCreated,
-          pinned: false,
-          walletFk: transaction.walletFk,
-          iconName: category.iconName,
-          emojiIconName: category.emojiIconName,
-          colour: category.colour,
-          type: ObjectiveType.loan,
-          archived: false,
-        ),
-        insert: true,
-      );
-      final Objective objectiveJustAdded =
-          await database.getObjectiveFromRowId(rowId);
-      // Set up the initial amount
-      await database.createOrUpdateTransaction(
-        transaction.copyWith(
-          type: Value(null),
-          objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
-          amount: transaction.amount,
-          name: "initial-record".tr(),
-        ),
-      );
-      // Add the first payment/record
-      // Inverse polarity!
-      await database.createOrUpdateTransaction(
-        transaction.copyWith(
-          type: Value(null),
-          objectiveLoanFk: Value(objectiveJustAdded.objectivePk),
-          income: !transaction.income,
-          amount: selectedAmount * (!transaction.income ? 1 : -1),
-          dateCreated: DateTime.now(),
-          walletFk: selectedWalletFk,
-        ),
-        insert: true,
+      await _recordLoanRepayment(
+        transaction,
+        amount: selectedAmount,
+        walletFk: selectedWalletFk,
+        date: DateTime.now(),
+        isSettled: false,
       );
     },
   );

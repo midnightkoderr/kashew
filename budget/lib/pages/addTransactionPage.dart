@@ -508,12 +508,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (selectedTitle != null &&
           selectedCategory != null &&
           selectedTitle != "") {
-        // if (selectedSubCategory != null) {
-        //   await addAssociatedTitles(selectedTitle!, selectedSubCategory!);
-        // } else {
-        //   await addAssociatedTitles(selectedTitle!, selectedCategory!);
-        // }
-        await addAssociatedTitles(selectedTitle!, selectedCategory!);
+        await addAssociatedTitles(
+            selectedTitle!, selectedSubCategory ?? selectedCategory!);
       }
 
       Transaction createdTransaction = await createTransaction();
@@ -3316,9 +3312,7 @@ Future<bool> addAssociatedTitles(
       print("Found associated title: " + foundTitle.toString());
 
       if (foundTitle != null &&
-          (foundTitle.category.categoryPk == selectedCategory.categoryPk ||
-              foundTitle.category.mainCategoryPk ==
-                  selectedCategory.categoryPk) &&
+          foundTitle.category.categoryPk == selectedCategory.categoryPk &&
           (foundTitle.partialTitleString?.trim() == selectedTitle.trim() ||
               (foundTitle.partialTitleString == null &&
                   foundTitle.title.title.trim() == selectedTitle.trim()))) {

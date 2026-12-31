@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:budget/struct/amountParser.dart';
 import 'package:budget/struct/amountPrivacy.dart';
+import 'package:budget/struct/budgetPeriods.dart';
 import 'package:budget/struct/budgetCompletion.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/main.dart';
@@ -612,107 +613,23 @@ DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {
   budget = database.limitBudgetPeriod(budget);
   if (budget.reoccurrence == BudgetReoccurence.custom) {
     return DateTimeRange(start: budget.startDate, end: budget.endDate);
-  } else if (budget.reoccurrence == BudgetReoccurence.daily ||
-      budget.reoccurrence == BudgetReoccurence.monthly ||
-      budget.reoccurrence == BudgetReoccurence.yearly ||
-      budget.reoccurrence == BudgetReoccurence.weekly) {
-    DateTime currentDateLoopStart = budget.startDate;
-    late DateTime currentDateLoopEnd;
-    if (budget.reoccurrence == BudgetReoccurence.daily) {
-      currentDateLoopEnd =
-          currentDateLoopStart.justDay(dayOffset: budget.periodLength);
-    } else if (budget.reoccurrence == BudgetReoccurence.monthly) {
-      currentDateLoopEnd =
-          currentDateLoopStart.justDay(monthOffset: budget.periodLength);
-    } else if (budget.reoccurrence == BudgetReoccurence.yearly) {
-      currentDateLoopEnd =
-          currentDateLoopStart.justDay(yearOffset: budget.periodLength);
-    } else if (budget.reoccurrence == BudgetReoccurence.weekly) {
-      currentDateLoopEnd =
-          currentDateLoopStart.justDay(dayOffset: budget.periodLength * 7);
-    }
-    // print("START");
-    // print(currentDate);
-    // print(currentDateLoopStart.toString() + currentDateLoopEnd.toString());
-    // print("--------");
-    if (currentDate.millisecondsSinceEpoch <=
-        currentDateLoopEnd.millisecondsSinceEpoch) {
-      for (int i = 0; i < 10000; i++) {
-        // print("Current loop: " +
-        //     i.toString() +
-        //     " " +
-        //     currentDateLoopStart.toString() +
-        //     currentDateLoopEnd.toString());
-        // dont set this one >= only >, the other if statement will catch it
-        if (currentDate.millisecondsSinceEpoch >
-                currentDateLoopStart.millisecondsSinceEpoch &&
-            currentDate.millisecondsSinceEpoch <=
-                currentDateLoopEnd.millisecondsSinceEpoch) {
-          return DateTimeRange(
-            start: currentDateLoopStart,
-            end: currentDateLoopEnd.justDay(dayOffset: -1),
-          );
-        }
-        if (budget.reoccurrence == BudgetReoccurence.daily) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(dayOffset: -budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(dayOffset: -budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.monthly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(monthOffset: -budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(monthOffset: -budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.yearly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(yearOffset: -budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(yearOffset: -budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.weekly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(dayOffset: -budget.periodLength * 7);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(dayOffset: -budget.periodLength * 7);
-        }
-      }
-    } else if (currentDate.millisecondsSinceEpoch >=
-        currentDateLoopEnd.millisecondsSinceEpoch) {
-      for (int i = 0; i < 10000; i++) {
-        // print(currentDateLoopStart.toString() +
-        //     " " +
-        //     currentDateLoopEnd.toString());
-        if (currentDate.millisecondsSinceEpoch >=
-                currentDateLoopStart.millisecondsSinceEpoch &&
-            currentDate.millisecondsSinceEpoch <=
-                currentDateLoopEnd.millisecondsSinceEpoch) {
-          return DateTimeRange(
-            start: currentDateLoopStart,
-            end: currentDateLoopEnd.justDay(dayOffset: -1),
-          );
-        }
-        if (budget.reoccurrence == BudgetReoccurence.daily) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(dayOffset: budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(dayOffset: budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.monthly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(monthOffset: budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(monthOffset: budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.yearly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(yearOffset: budget.periodLength);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(yearOffset: budget.periodLength);
-        } else if (budget.reoccurrence == BudgetReoccurence.weekly) {
-          currentDateLoopStart =
-              currentDateLoopStart.justDay(dayOffset: budget.periodLength * 7);
-          currentDateLoopEnd =
-              currentDateLoopEnd.justDay(dayOffset: budget.periodLength * 7);
-        }
-      }
-    }
+  }
+  int length = budget.periodLength;
+  final period = budget.reoccurrence == null
+      ? null
+      : BudgetPeriods.periodAt(
+          budget.startDate,
+          currentDate,
+          years: budget.reoccurrence == BudgetReoccurence.yearly ? length : 0,
+          months: budget.reoccurrence == BudgetReoccurence.monthly ? length : 0,
+          days: budget.reoccurrence == BudgetReoccurence.daily
+              ? length
+              : budget.reoccurrence == BudgetReoccurence.weekly
+                  ? length * 7
+                  : 0,
+        );
+  if (period != null) {
+    return DateTimeRange(start: period.start, end: period.end);
   }
   return DateTimeRange(
     start: budget.startDate,

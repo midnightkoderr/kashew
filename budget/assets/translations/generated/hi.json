@@ -1067,5 +1067,11 @@
   "change-to-bill-payment": "बिल भुगतान में बदलें",
   "change-to-bill-payment-question": "बिल भुगतान में बदलें?",
   "change-to-bill-payment-description": "यह खर्च में नहीं गिना जाएगा और {} के बकाया से घटा दिया जाएगा",
-  "which-card-was-paid": "किस कार्ड का बिल चुकाया?"
+  "which-card-was-paid": "किस कार्ड का बिल चुकाया?",
+  "csv-withdrawals": "निकासी (बाहर गया पैसा)",
+  "csv-deposits": "जमा (आया हुआ पैसा)",
+  "csv-no-amount-column": "राशि का कॉलम चुनें, या निकासी और जमा के कॉलम चुनें।",
+  "uncategorized": "बिना श्रेणी",
+  "extra-reminder": "अतिरिक्त रिमाइंडर",
+  "extra-reminder-description": "नियत तारीख से कितने दिन पहले"
 }

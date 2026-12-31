@@ -31,4 +31,12 @@ class BackupScheduleTest {
         check("2026-12-27 02:00", 7, "2027-01-03 02:00")
         check("2026-12-27 10:15", 7, "2027-01-03 02:00")
     }
+
+    @Test
+    fun waitsLongerAfterEachFailure() {
+        val delays = (0..6).map { BackupSchedule.retryDelayMillis(it) }
+        assertEquals(delays.sorted(), delays)
+        assertEquals(0L, delays[0])
+        assertEquals(6 * 60 * 60_000L, delays[6])
+    }
 }

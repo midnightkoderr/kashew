@@ -21,8 +21,8 @@ class NetWorthWidgetProvider : HomeWidgetProvider() {
                   setTextViewText(R.id.net_worth_title, widgetData.getString("netWorthTitle", null)
                   ?: "Net Worth")
 
-                  setTextViewText(R.id.net_worth_amount, widgetData.getString("netWorthAmount", null)
-                  ?: "0.00")
+                  setTextViewText(R.id.net_worth_amount, WidgetTotals.shown(widgetData, widgetData.getString("netWorthAmount", null)
+                  ?: "0.00"))
 
                   setTextViewText(R.id.net_worth_transactions_number, widgetData.getString("netWorthTransactionsNumber", null)
                   ?: "0 transactions")

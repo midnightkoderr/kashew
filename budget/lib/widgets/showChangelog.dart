@@ -26,6 +26,20 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 4.1.0
+    Importing a CSV understands bank statements: separate columns for withdrawals and deposits, and no category needed. The category is guessed from titles you used before
+    Importing a CSV keeps subcategories, and new accounts get the currency from the file
+    Collecting or settling a one-time loan asks for the date and the account, and saves the repayment
+    New Extra Reminder under Notifications: be reminded some days before a payment is due
+    Titles remember the subcategory too
+    With Hide Amounts on, home screen widgets hide amounts as well
+    Kashew tells you when automatic backups stop working, and no longer tries again every minute
+    Budgets that start on the 29th, 30th or 31st use the last day of a shorter month
+    Fixed reminders for payments that were deleted or changed
+    Fixed repeating payments and transfers to a goal that went on after the goal was reached
+    Fixed the budget carry-over not changing after editing an earlier period
+    Fixed the total of a search with more than 2,500 results
+
     < 4.0.1
     Removed parts of the original app that did nothing in Kashew, such as cloud sync and shared budgets
     The language list no longer shows an email address that doesn't belong to Kashew
