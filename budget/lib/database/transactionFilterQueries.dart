@@ -8,6 +8,59 @@ extension TransactionFilterQueries on FinanceDatabase {
         date.justDay(dayOffset: 1).subtract(Duration(milliseconds: 1)));
   }
 
+  // Every card purchase with what is still owed after payments cleared the
+  // purchases before it, the same rule as CreditCards.borrowed
+  static const String _cardPurchasesOwed = """
+    SELECT card_t.transaction_pk, card_t.wallet_fk, card_t.amount,
+      card_t.category_fk, card_t.type, card_t.objective_loan_fk,
+      ROUND(
+        -SUM(card_t.amount) OVER (PARTITION BY card_t.wallet_fk)
+        + COALESCE(SUM(MIN(card_t.amount, 0)) OVER (
+            PARTITION BY card_t.wallet_fk
+            ORDER BY card_t.category_fk = '0', card_t.date_created DESC,
+              card_t.transaction_pk DESC
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0),
+        card_w.decimals) AS owed_left
+    FROM transactions card_t
+    INNER JOIN wallets card_w ON card_w.wallet_pk = card_t.wallet_fk
+    WHERE card_w.is_credit = 1 AND card_t.paid = 1""";
+
+  // Bought with a credit card and not paid back yet. The same transactions get
+  // the label Borrowed, see TransactionEntryTag
+  Expression<bool> isBorrowedCardPurchase($TransactionsTable tbl) {
+    return CustomExpression<bool>(
+      """"${tbl.aliasedName}"."transaction_pk" IN (
+        SELECT transaction_pk FROM ($_cardPurchasesOwed)
+        WHERE amount < 0 AND owed_left > 0 AND category_fk <> '0'
+          AND objective_loan_fk IS NULL
+          AND (type IS NULL OR type <> ${TransactionSpecialType.credit.index}))""",
+      watchedTables: [transactions, wallets],
+    );
+  }
+
+  // The total of borrowed money of one card. Loans are saved as a positive
+  // amount and purchases as a negative one. Of the purchase that is partly paid
+  // only the rest counts, there is never more than one of those.
+  Expression<double> _totalBorrowedWithCard(
+      $TransactionsTable tbl, String walletPk) {
+    final String amount = '"${tbl.aliasedName}"."amount"';
+    final String partlyPaid = """
+      FROM ($_cardPurchasesOwed)
+      WHERE wallet_fk = '${walletPk.replaceAll("'", "''")}'
+        AND amount < 0 AND owed_left > 0 AND owed_left < -amount""";
+    final Expression<double> owed = CustomExpression<double>(
+      """CASE "${tbl.aliasedName}"."transaction_pk"
+        WHEN (SELECT transaction_pk $partlyPaid)
+        THEN (SELECT owed_left $partlyPaid)
+        ELSE -$amount END""",
+      watchedTables: [transactions, wallets],
+    );
+    return CaseWhenExpression<double>(
+      cases: [CaseWhen(isBorrowedCardPurchase(tbl), then: owed)],
+      orElse: tbl.amount,
+    ).sum();
+  }
+
   Expression<bool> onlyShowIfFollowsSearchFilters(
     $TransactionsTable tbl,
     SearchFilters? searchFilters, {
@@ -85,6 +138,7 @@ extension TransactionFilterQueries on FinanceDatabase {
 
     Expression<bool> isLongTermLoanBorrowed = Constant(false);
     Expression<bool> isLongTermLoanLent = Constant(false);
+    Expression<bool> isCardPurchaseBorrowed = Constant(false);
     if (searchFilters.transactionTypes
         .contains(TransactionSpecialType.credit)) {
       if (joinedWithObjectiveLoans != null)
@@ -94,6 +148,7 @@ extension TransactionFilterQueries on FinanceDatabase {
         isLongTermLoanLent = tbl.objectiveLoanFk.isNotNull() & tbl.income.not();
     }
     if (searchFilters.transactionTypes.contains(TransactionSpecialType.debt)) {
+      isCardPurchaseBorrowed = isBorrowedCardPurchase(tbl);
       if (joinedWithObjectiveLoans != null)
         isLongTermLoanBorrowed = tbl.objectiveLoanFk.isNotNull() &
             joinedWithObjectiveLoans.income.not();
@@ -104,7 +159,8 @@ extension TransactionFilterQueries on FinanceDatabase {
         searchFilters.transactionTypes.length > 0
             ? tbl.type.isInValues(searchFilters.transactionTypes) |
                 isLongTermLoanLent |
-                isLongTermLoanBorrowed
+                isLongTermLoanBorrowed |
+                isCardPurchaseBorrowed
             : Constant(true);
 
     Expression<bool> includeShared =

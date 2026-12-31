@@ -678,7 +678,10 @@ extension TotalQueries on FinanceDatabase {
   }) {
     List<Stream<TotalWithCount?>> mergedStreams = [];
     for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt = transactions.amount.sum();
+      final bool withCardPurchases = wallet.isCredit && isCredit != true;
+      final totalAmt = withCardPurchases
+          ? _totalBorrowedWithCard(transactions, wallet.walletPk)
+          : transactions.amount.sum();
       final totalCount = transactions.transactionPk.count();
       final $CategoriesTable subCategories = alias(categories, 'subCategories');
       final query = selectOnly(transactions)
@@ -733,7 +736,7 @@ extension TotalQueries on FinanceDatabase {
                       .like("%" + (searchString ?? "") + "%")))) &
               transactions.paid.equals(true) &
               transactions.walletFk.equals(wallet.walletPk) &
-              (isCredit == null
+              ((isCredit == null
                   ? transactions.type
                           .equals(TransactionSpecialType.credit.index) |
                       transactions.type
@@ -747,7 +750,10 @@ extension TotalQueries on FinanceDatabase {
                       : transactions.type
                               .equals(TransactionSpecialType.debt.index) |
                           (transactions.objectiveLoanFk.isNotNull() &
-                              objectives.income.equals(false))),
+                              objectives.income.equals(false))) |
+                  (withCardPurchases
+                      ? isBorrowedCardPurchase(transactions)
+                      : Constant(false))),
         );
       mergedStreams.add(query.map((row) {
         // print(row.rawData.data);

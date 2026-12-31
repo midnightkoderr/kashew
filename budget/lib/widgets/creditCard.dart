@@ -7,11 +7,13 @@ import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/button.dart';
+import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openContainerNavigation.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/openSnackbar.dart';
+import 'package:budget/widgets/selectAmount.dart';
 import 'package:budget/widgets/settingsContainers.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
@@ -193,6 +195,46 @@ class CreditCardBalanceRow extends StatelessWidget {
               : Icons.account_balance_wallet_rounded,
         );
       },
+    );
+  }
+}
+
+// Asks what is owed on an account with money that is changed to a credit card.
+// Closes with the amount, or with null when the balance has to stay as it is
+class CardOwedPopup extends StatefulWidget {
+  const CardOwedPopup({required this.card, required this.balance, super.key});
+  final TransactionWallet card;
+  final double balance;
+
+  @override
+  State<CardOwedPopup> createState() => _CardOwedPopupState();
+}
+
+class _CardOwedPopupState extends State<CardOwedPopup> {
+  double owed = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupFramework(
+      title: "how-much-owed-on-card".tr(),
+      subtitle: "how-much-owed-on-card-description".tr().replaceAll(
+          "{}",
+          _cardMoney(
+              Provider.of<AllWallets>(context), widget.card, widget.balance)),
+      hasPadding: false,
+      underTitleSpace: false,
+      child: SelectAmount(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
+        onlyShowCurrencyIcon: true,
+        selectedWalletPk: widget.card.walletPk,
+        amountPassed: "0",
+        setSelectedAmount: (amount, _) => owed = amount.abs(),
+        next: () => popRoute(context, owed),
+        currencyKey: widget.card.currency,
+        nextLabel: "set-amount".tr(),
+        allowZero: true,
+        decimals: widget.card.decimals == 2 ? null : widget.card.decimals,
+      ),
     );
   }
 }

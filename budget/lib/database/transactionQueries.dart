@@ -242,6 +242,9 @@ extension TransactionQueries on FinanceDatabase {
       ])
       ..where(wallets.isCredit.equals(true) & transactions.paid.equals(true))
       ..orderBy([
+        // A corrected balance is not a purchase. As the oldest it is paid back
+        // first, so it never takes the place of a purchase made before it
+        OrderingTerm.asc(transactions.categoryFk.equals("0")),
         OrderingTerm.desc(transactions.dateCreated),
         OrderingTerm.desc(transactions.transactionPk),
       ]);
@@ -458,12 +461,14 @@ extension TransactionQueries on FinanceDatabase {
           ) &
           (isCredit == null
               ? transactions.type.equals(TransactionSpecialType.credit.index) |
-                  transactions.type.equals(TransactionSpecialType.debt.index)
+                  transactions.type.equals(TransactionSpecialType.debt.index) |
+                  isBorrowedCardPurchase(transactions)
               : isCredit
                   ? transactions.type
                       .equals(TransactionSpecialType.credit.index)
                   : transactions.type
-                      .equals(TransactionSpecialType.debt.index)));
+                          .equals(TransactionSpecialType.debt.index) |
+                      isBorrowedCardPurchase(transactions)));
     return query.map((row) => row.readTable(transactions)).watch();
   }
 

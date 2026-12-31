@@ -26,8 +26,13 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
-    < 4.1.1
+    < 4.1.2
     Tidied up the code behind the database and the larger pages. Nothing changes in how Kashew works or in your data
+
+    < 4.1.1
+    Fixed credit card purchases missing from the Borrowed totals, the list of lent and borrowed transactions and the Borrowed filter
+    Fixed the Borrowed label missing on card purchases after correcting the balance of the card
+    Changing an account with money in it to a credit card asks how much you owe, so your purchases show as Borrowed. For a card you changed before, use Correct Total Balance once
 
     < 4.1.0
     Importing a CSV understands bank statements: separate columns for withdrawals and deposits, and no category needed. The category is guessed from titles you used before
