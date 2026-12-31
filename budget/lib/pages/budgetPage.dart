@@ -96,7 +96,6 @@ class _BudgetPageContent extends StatefulWidget {
 }
 
 class _BudgetPageContentState extends State<_BudgetPageContent> {
-  String? selectedMember = null;
   bool showAllSubcategories = appStateSettings["showAllSubcategories"] == true;
   TransactionCategory? selectedCategory =
       null; //We shouldn't always rely on this, if for example the user changes the category and we are still on this page. But for less important info and O(1) we can reference it quickly.
@@ -278,7 +277,6 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
             categoryFksExclude: widget.budget.categoryFksExclude,
             budgetTransactionFilters: widget.budget.budgetTransactionFilters,
             memberTransactionFilters: widget.budget.memberTransactionFilters,
-            member: selectedMember,
             onlyShowTransactionsBelongingToBudgetPk:
                 widget.budget.sharedKey != null ||
                         widget.budget.addedTransactionsOnly == true
@@ -406,7 +404,6 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                         widget.budget.budgetTransactionFilters,
                     memberTransactionFilters:
                         widget.budget.memberTransactionFilters,
-                    member: selectedMember,
                     onlyShowTransactionsBelongingToBudgetPk:
                         widget.budget.sharedKey != null ||
                                 widget.budget.addedTransactionsOnly == true
@@ -608,7 +605,6 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                                             .budget.budgetTransactionFilters,
                                         memberTransactionFilters: widget
                                             .budget.memberTransactionFilters,
-                                        member: selectedMember,
                                         onlyShowTransactionsBelongingToBudgetPk:
                                             widget.budget.sharedKey != null ||
                                                     widget.budget
@@ -733,20 +729,6 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                         ),
                         SliverToBoxAdapter(
                             child: Column(children: [
-                          appStateSettings["sharedBudgets"]
-                              ? BudgetSpenderSummary(
-                                  budget: widget.budget,
-                                  budgetRange: budgetRange,
-                                  setSelectedMember: (member) {
-                                    setState(() {
-                                      selectedMember = member;
-                                      selectedCategory = null;
-                                    });
-                                    _pieChartDisplayStateKey.currentState
-                                        ?.setTouchedIndex(-1);
-                                  },
-                                )
-                              : SizedBox.shrink(),
                           if (categoryWithTotals.length > 0)
                             SizedBox(height: 37),
 
@@ -878,7 +860,6 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
             listID: pageId,
             budgetTransactionFilters: widget.budget.budgetTransactionFilters,
             memberTransactionFilters: widget.budget.memberTransactionFilters,
-            member: selectedMember,
             onlyShowTransactionsBelongingToBudgetPk:
                 widget.budget.sharedKey != null ||
                         widget.budget.addedTransactionsOnly == true

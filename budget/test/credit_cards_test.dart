@@ -104,7 +104,6 @@ void main() {
       database = FinanceDatabase(NativeDatabase.memory());
       appStateSettings = {
         'selectedWalletPk': '0',
-        'sharedBudgets': false,
         'cachedCurrencyExchange': {},
         // 1 usd is 80 inr
         'customCurrencyAmounts': {'inr': 80, 'usd': 1},

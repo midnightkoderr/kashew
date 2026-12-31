@@ -103,8 +103,7 @@ class _ImportCSVState extends State<ImportCSV> {
     return null;
   }
 
-  Future<void> _assignColumns(String csvString,
-      {bool importFromSheets = false}) async {
+  Future<void> _assignColumns(String csvString) async {
     try {
       List<List<String>> fileContents = CsvToListConverter().convert(
         csvString,
@@ -194,35 +193,6 @@ class _ImportCSVState extends State<ImportCSV> {
         assignedColumns[key]!["setHeaderValue"] = setHeaderValue;
         assignedColumns[key]!["setHeaderIndex"] =
             _getHeaderIndex(headers, setHeaderValue);
-      }
-
-      // Skip assigning columns, if they used the template this will succeed
-      if (importFromSheets) {
-        try {
-          await _importEntries(assignedColumns, dateFormat, fileContents,
-              noPop: true);
-          return;
-        } catch (e) {
-          openPopup(
-            context,
-            icon: appStateSettings["outlinedIcons"]
-                ? Icons.warning_outlined
-                : Icons.warning_rounded,
-            title: "csv-error".tr(),
-            description: "consider-csv-template".tr() + "\n" + e.toString(),
-            onCancelWithBoxContext: (BuildContext boxContext) async {
-              await importFromSheets
-                  ? getGoogleSheetTemplate(context)
-                  : saveSampleCSV(boxContext: boxContext);
-              popRoute(context);
-            },
-            onCancelLabel: "get-template".tr(),
-            onSubmit: () {
-              popRoute(context);
-            },
-            onSubmitLabel: "ok".tr(),
-          );
-        }
       }
 
       GlobalKey<_CustomDateFormatInputState> customDateFormatKey = GlobalKey();
@@ -389,9 +359,7 @@ class _ImportCSVState extends State<ImportCSV> {
                         onSubmitLabel: "ok".tr(),
                         onCancelWithBoxContext:
                             (BuildContext boxContext) async {
-                          await importFromSheets
-                              ? getGoogleSheetTemplate(context)
-                              : saveSampleCSV(boxContext: boxContext);
+                          await saveSampleCSV(boxContext: boxContext);
                           popRoute(context);
                         },
                         onCancelLabel: "get-template".tr(),
@@ -459,8 +427,7 @@ class _ImportCSVState extends State<ImportCSV> {
   }
 
   Future<void> _importEntries(Map<String, Map<String, dynamic>> assignedColumns,
-      String dateFormat, List<List<String>> fileContents,
-      {bool noPop = false}) async {
+      String dateFormat, List<List<String>> fileContents) async {
     try {
       //Check to see if all the required parameters have been set
       for (dynamic key in assignedColumns.keys) {
@@ -501,7 +468,7 @@ class _ImportCSVState extends State<ImportCSV> {
       if (dayFirst == null) return;
     }
 
-    if (noPop == false) popRoute(context);
+    popRoute(context);
     // Open the progress bar
     // This Widget opened will actually do the importing
     openPopupCustom(
@@ -738,28 +705,6 @@ class _CustomDateFormatInputState extends State<CustomDateFormatInput> {
       ],
     );
   }
-}
-
-getGoogleSheetTemplate(BuildContext context) {
-  openUrl(
-      "https://docs.google.com/spreadsheets/d/1Eiib2fiaC8SNdau8T8TBQql-wyWXVYOLJY-7Ycuky4I/edit?usp=sharing");
-  openPopup(
-    context,
-    icon: appStateSettings["outlinedIcons"]
-        ? Icons.table_chart_outlined
-        : Icons.table_chart_rounded,
-    title: "create-template-copy".tr(),
-    description: "create-template-copy-description".tr(),
-    onSubmit: () {
-      popRoute(context);
-    },
-    onSubmitLabel: "ok".tr(),
-    onCancel: () {
-      openUrl(
-          "https://support.google.com/docs/answer/49114?hl=en&co=GENIE.Platform%3DDesktop#zippy=%2Cmake-a-copy-of-a-file#:~:text=Make%20a%20copy%20of%20a%20file");
-    },
-    onCancelLabel: "help".tr(),
-  );
 }
 
 Future saveSampleCSV({required BuildContext boxContext}) async {

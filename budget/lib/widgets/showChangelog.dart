@@ -26,6 +26,10 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 4.0.1
+    Removed parts of the original app that did nothing in Kashew, such as cloud sync and shared budgets
+    The language list no longer shows an email address that doesn't belong to Kashew
+
     < 4.0.0
     New Credit Card accounts: turn on Credit Card when you add or edit an account, and enter its limit if you like. The account then shows what you owe and what is still available, also on the page where you edit it
     What you buy with the card counts as spending on the day you buy it, and shows as Borrowed until you pay the bill
