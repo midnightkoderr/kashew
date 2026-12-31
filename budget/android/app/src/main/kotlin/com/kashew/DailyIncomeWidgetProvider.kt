@@ -39,7 +39,7 @@ class DailyIncomeWidgetProvider : HomeWidgetProvider() {
                   // Set title to context.getString(R.string.widget_daily_income)
                   setTextViewText(R.id.daily_income_title, context.getString(R.string.widget_daily_income))
 
-                  setTextViewText(R.id.daily_income_amount, totals?.amount ?: widgetData.getString("dailyIncomeAmount", null) ?: "0.00")
+                  setTextViewText(R.id.daily_income_amount, WidgetTotals.shown(widgetData, totals?.amount ?: widgetData.getString("dailyIncomeAmount", null) ?: "0.00"))
 
                   setTextViewText(R.id.daily_income_transactions_number, totals?.count ?: widgetData.getString("dailyIncomeTransactionsNumber", null) ?: "0 transactions")
                 }catch (e: Exception) {

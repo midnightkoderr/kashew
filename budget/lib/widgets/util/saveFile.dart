@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:budget/functions.dart';
+import 'package:budget/struct/backupFolder.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openSnackbar.dart';
@@ -12,7 +13,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:universal_html/html.dart' show AnchorElement;
 
-// On Android -> Save file to device downloads -> Save file to folder -> Share file
+// On Android -> Save file to the backup folder, if asked for and there is one
+//            -> Save file to device downloads -> Save file to folder -> Share file
 // On Web -> Download file via web
 // On iOS -> Share file
 
@@ -27,6 +29,8 @@ Future<bool> saveFile({
   required String errorMessage,
   String? customDirectory,
   bool shareFile = false,
+  // Try the backup folder first
+  bool toBackupFolder = false,
 }) async {
   if (dataStore == null && dataString == null) {
     throw ("Both arguments cannot be null");
@@ -58,6 +62,22 @@ Future<bool> saveFile({
       ));
       print("Error saving file to device: " + e.toString());
       return false;
+    }
+  }
+
+  if (toBackupFolder) {
+    String? savedPath = await saveExportInBackupFolder(
+        fileName, dataStore ?? utf8.encode(dataString!));
+    if (savedPath != null) {
+      openSnackbar(SnackbarMessage(
+        title: successMessage,
+        description: savedPath,
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.download_done_outlined
+            : Icons.download_done_rounded,
+        timeout: Duration(milliseconds: 5000),
+      ));
+      return true;
     }
   }
 

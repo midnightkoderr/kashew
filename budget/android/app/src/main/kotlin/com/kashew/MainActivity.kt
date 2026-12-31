@@ -161,6 +161,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
             AutoBackup.prefs(this).edit().putString("treeUri", uri.toString()).apply()
+            AutoBackup.forgetFailures(this)
             AutoBackup.schedule(this)
             result.success(autoBackupStatus())
         } catch (e: Exception) {
@@ -218,6 +219,7 @@ class MainActivity : FlutterFragmentActivity() {
                 "setEnabled" -> {
                     val enabled = call.argument<Boolean>("enabled") ?: false
                     AutoBackup.prefs(this).edit().putBoolean("enabled", enabled).apply()
+                    AutoBackup.forgetFailures(this)
                     AutoBackup.schedule(this)
                     result.success(autoBackupStatus())
                 }
@@ -237,6 +239,12 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "encrypt" -> inBackground(result) {
                     AutoBackup.encrypt(applicationContext, call.argument<ByteArray>("data")!!)
+                }
+                "saveInFolder" -> inBackground(result) {
+                    AutoBackup.saveInFolder(
+                        applicationContext, call.argument<String>("name")!!, call.argument<ByteArray>("data")!!,
+                        call.argument<String>("subfolder").orEmpty(),
+                    )
                 }
                 "isEncryptedFile" -> inBackground(result) {
                     AutoBackup.isEncryptedFile(File(call.argument<String>("path")!!))

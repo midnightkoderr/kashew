@@ -22,12 +22,14 @@ import 'package:provider/provider.dart';
 Future saveCSV(
     {required BuildContext boxContext,
     required String csv,
-    required String fileName}) async {
+    required String fileName,
+    bool toBackupFolder = false}) async {
   return await saveFile(
     boxContext: boxContext,
     dataStore: null,
     dataString: csv,
     fileName: fileName,
+    toBackupFolder: toBackupFolder,
     successMessage: "csv-saved-success".tr(),
     errorMessage: "error-exporting".tr(),
   );
@@ -43,32 +45,6 @@ Map<String, String> createRowOutput(
     output[key] = entry;
   }
   return output;
-}
-
-String cleanFileNameString(String inputString) {
-  final invalidChars = [
-    ' ',
-    '\\',
-    '/',
-    '?',
-    '%',
-    '*',
-    ':',
-    '|',
-    '"',
-    '<',
-    '>',
-    '.'
-  ];
-
-  for (var char in invalidChars) {
-    inputString = inputString.replaceAll(char, '-');
-  }
-
-  // Trim any leading or trailing hyphens
-  inputString = inputString.trim().replaceAll(RegExp('^-+|-+\$'), '');
-
-  return inputString;
 }
 
 class ExportCSV extends StatelessWidget {
@@ -150,29 +126,24 @@ class ExportCSV extends StatelessWidget {
       // print(csvData);
       String csv = ListToCsvConverter().convert(csvData);
 
-      String fileName;
-      if (dateTimeRange != null) {
-        fileName = "kashew-" +
-            (DateTime.now().millisecondsSinceEpoch).toString() +
-            "-" +
-            dateTimeRange.start.year.toString() +
-            "-" +
-            dateTimeRange.start.month.toString() +
-            "-" +
-            dateTimeRange.start.day.toString() +
-            "-to-" +
-            dateTimeRange.end.year.toString() +
-            "-" +
-            dateTimeRange.end.month.toString() +
-            "-" +
-            dateTimeRange.end.day.toString() +
-            ".csv";
-      } else {
-        fileName =
-            "kashew-" + cleanFileNameString(DateTime.now().toString()) + ".csv";
-      }
+      String format(String pattern, DateTime date) =>
+          DateFormat(pattern, "en_US").format(date);
+      String fileName = "kashew_export_" +
+          (dateTimeRange == null
+              ? ""
+              : format("yyyy-MM-dd", dateTimeRange.start) +
+                  "_to_" +
+                  format("yyyy-MM-dd", dateTimeRange.end) +
+                  "_") +
+          format("yyyy-MM-dd_HH-mm-ss", DateTime.now()) +
+          ".csv";
 
-      await saveCSV(boxContext: boxContext, csv: csv, fileName: fileName);
+      await saveCSV(
+        boxContext: boxContext,
+        csv: csv,
+        fileName: fileName,
+        toBackupFolder: true,
+      );
     });
   }
 

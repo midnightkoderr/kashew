@@ -1584,6 +1584,58 @@ class FinanceDatabase extends _$FinanceDatabase {
         }).toList());
   }
 
+  // The total and number of everything getTransactionCategoryWithDay finds with
+  // these filters, also what is left out of the list by its limit
+  Stream<TotalWithCount> watchTotalWithCountOfSearch(
+      AllWallets allWallets, SearchFilters? searchFilters) {
+    final $CategoriesTable subCategories = alias(categories, 'subCategories');
+    final $ObjectivesTable objectiveLoans = alias(objectives, 'objectiveLoans');
+    final totalAmt =
+        transactions.amount.sum(filter: transactions.paid.equals(true));
+    final totalCount = transactions.transactionPk.count();
+    final query = selectOnly(transactions)
+      ..join([
+        innerJoin(categories,
+            categories.categoryPk.equalsExp(transactions.categoryFk)),
+        leftOuterJoin(
+          budgets,
+          budgets.budgetPk.equalsExp(transactions.sharedReferenceBudgetPk),
+        ),
+        leftOuterJoin(
+          objectives,
+          objectives.objectivePk.equalsExp(transactions.objectiveFk),
+        ),
+        leftOuterJoin(
+          objectiveLoans,
+          objectiveLoans.objectivePk.equalsExp(transactions.objectiveLoanFk),
+        ),
+        leftOuterJoin(subCategories,
+            subCategories.categoryPk.equalsExp(transactions.subCategoryFk)),
+      ])
+      ..addColumns([transactions.walletFk, totalAmt, totalCount])
+      ..where(onlyShowIfFollowsSearchFilters(
+        transactions,
+        searchFilters,
+        joinedWithSubcategoriesTable: subCategories,
+        joinedWithBudgets: true,
+        joinedWithCategories: true,
+        joinedWithObjectives: true,
+        joinedWithObjectiveLoans: objectiveLoans,
+      ))
+      ..groupBy([transactions.walletFk]);
+    return query.watch().map((rows) {
+      double total = 0;
+      int count = 0;
+      for (final row in rows) {
+        total += (row.read(totalAmt) ?? 0) *
+            amountRatioToPrimaryCurrencyGivenPk(
+                allWallets, row.read(transactions.walletFk)!);
+        count += row.read(totalCount) ?? 0;
+      }
+      return TotalWithCount(total: total, count: count);
+    });
+  }
+
   Expression<bool> isOnDay(
       GeneratedColumn<DateTime> dateColumn, DateTime date) {
     return dateColumn.isBetweenValues(date.justDay(),
@@ -5420,7 +5472,7 @@ class FinanceDatabase extends _$FinanceDatabase {
         ..where(
           (objectiveType == ObjectiveType.loan
                   ? transactions.objectiveLoanFk.equals(objectivePk)
-                  : transactions.objectiveLoanFk.equals(objectivePk)) &
+                  : transactions.objectiveFk.equals(objectivePk)) &
               transactions.walletFk.equals(wallet.walletPk),
         );
 

@@ -136,6 +136,8 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "canShowTransactionActionButtonTip": true,
     "allSpendingPageTip": true,
     "notificationsUpcomingTransactions": true,
+    // Also remind this many days before an upcoming transaction, "0": don't
+    "extraReminderDaysBefore": "0",
     "budgetAlerts": true,
     // The alerts that were already given, see BudgetAlerts. Null: none known yet
     "budgetAlertsSent": null,

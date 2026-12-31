@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
@@ -5,6 +6,7 @@ import 'package:budget/pages/budgetPage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/material.dart';
 
 // Carry-over budgets: when switched on for a repeating expense budget, money that
@@ -31,6 +33,25 @@ class BudgetCarryOver extends ChangeNotifier {
 
   final Map<String, double> _cache = {};
   final Set<String> _loading = {};
+  // The amounts in the cache that still count. Others are shown until they are
+  // worked out again, so the budget doesn't jump
+  final Set<String> _upToDate = {};
+  int _changeNumber = 0;
+  StreamSubscription? _changes;
+
+  // Earlier periods can change too
+  void _watchChanges() {
+    _changes ??= database
+        .tableUpdates(TableUpdateQuery.onAllTables(
+            [database.transactions, database.budgets, database.wallets]))
+        .listen((_) => _refresh());
+  }
+
+  void _refresh() {
+    _changeNumber++;
+    _upToDate.clear();
+    notifyListeners();
+  }
 
   static Map<String, dynamic> get _settings =>
       Map<String, dynamic>.from(appStateSettings["budgetCarryOver"] ?? {});
@@ -53,7 +74,7 @@ class BudgetCarryOver extends ChangeNotifier {
     await updateSettings("budgetCarryOver", settings,
         updateGlobalState: false);
     instance._cache.clear();
-    instance.notifyListeners();
+    instance._refresh();
   }
 
   // Unspent amount carried into the period containing `date`, in the primary currency.
@@ -63,10 +84,9 @@ class BudgetCarryOver extends ChangeNotifier {
     if (!isEnabled(budget)) return 0;
     DateTimeRange range = getBudgetDate(budget, date);
     String key = _key(budget, range);
-    double? cached = _cache[key];
-    if (cached != null) return cached;
-    _load(budget, range, key);
-    return 0;
+    _watchChanges();
+    if (_upToDate.contains(key) == false) _load(budget, range, key);
+    return _cache[key] ?? 0;
   }
 
   String _key(Budget budget, DateTimeRange range) {
@@ -78,13 +98,23 @@ class BudgetCarryOver extends ChangeNotifier {
         "|" +
         (_settings[budget.budgetPk] ?? 0).toString() +
         "|" +
-        range.start.millisecondsSinceEpoch.toString();
+        range.start.millisecondsSinceEpoch.toString() +
+        // The main currency and the rates
+        "|" +
+        appStateSettings["selectedWalletPk"].toString() +
+        "|" +
+        appStateSettings["customCurrencyAmounts"].toString();
   }
 
   Future<void> _load(Budget budget, DateTimeRange range, String key) async {
     if (!_loading.add(key)) return;
     try {
-      _cache[key] = await _calculate(budget, range);
+      int changeNumber;
+      do {
+        changeNumber = _changeNumber;
+        _cache[key] = await _calculate(budget, range);
+      } while (changeNumber != _changeNumber);
+      _upToDate.add(key);
       notifyListeners();
     } catch (e) {
       print("Could not work out the budget carry-over: " + e.toString());

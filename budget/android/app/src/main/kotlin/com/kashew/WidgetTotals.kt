@@ -85,6 +85,14 @@ object WidgetTotals {
         }
     }
 
+    /** The amount as it may be shown: stars while "Hide amounts" is on, a home screen can be seen by anyone */
+    fun shown(widgetData: SharedPreferences, amount: String): String =
+        if (widgetData.getString("widgetHideAmounts", null) == "true") {
+            (widgetData.getString("widgetCurrencySymbol", null) ?: "") + "****"
+        } else {
+            amount
+        }
+
     private fun formatAmount(widgetData: SharedPreferences, amount: Double): String {
         val symbol = widgetData.getString("widgetCurrencySymbol", null) ?: ""
         val decimals = widgetData.getString("widgetDecimals", null)?.toIntOrNull() ?: 2

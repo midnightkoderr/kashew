@@ -1398,41 +1398,44 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
 
     // Only the half that receives money counts toward the goal, so the two
     // halves don't cancel each other out in the goal's total
-    String? transactionPk = await createCorrectionTransaction(
-      amountTo,
-      walletTo!,
-      objectivePk: amountTo > 0 ? widget.objectivePk : null,
-      note: note,
-      dateTime: selectedDateTimeSetToNow.add(Duration(seconds: 1)),
-      title: selectedTitle == ""
-          ? (allWallets.indexedByPk[walletTo!.walletPk]!.name +
-              " " +
-              (isNegative ? "transfer-out".tr() : "transfer-in".tr()))
-          : selectedTitle,
-      type: repeat == null ? null : TransactionSpecialType.subscription,
-      reoccurrence: repeat,
-      periodLength: repeat == null ? null : 1,
-      endDate: repeat == null ? null : repeatEndDate,
-    );
+    // Both or none, a single half would create or lose money
+    await database.transaction(() async {
+      String? transactionPk = await createCorrectionTransaction(
+        amountTo,
+        walletTo!,
+        objectivePk: amountTo > 0 ? widget.objectivePk : null,
+        note: note,
+        dateTime: selectedDateTimeSetToNow.add(Duration(seconds: 1)),
+        title: selectedTitle == ""
+            ? (allWallets.indexedByPk[walletTo!.walletPk]!.name +
+                " " +
+                (isNegative ? "transfer-out".tr() : "transfer-in".tr()))
+            : selectedTitle,
+        type: repeat == null ? null : TransactionSpecialType.subscription,
+        reoccurrence: repeat,
+        periodLength: repeat == null ? null : 1,
+        endDate: repeat == null ? null : repeatEndDate,
+      );
 
-    await createCorrectionTransaction(
-      objectiveLoanPk: widget.initialObjectiveLoanPk,
-      pairedTransactionFk: transactionPk,
-      amountFrom,
-      walletFrom,
-      objectivePk: amountFrom > 0 ? widget.objectivePk : null,
-      note: note,
-      dateTime: selectedDateTimeSetToNow,
-      title: selectedTitle == ""
-          ? (allWallets.indexedByPk[walletFrom.walletPk]!.name +
-              " " +
-              (isNegative == false ? "transfer-out".tr() : "transfer-in".tr()))
-          : selectedTitle,
-      type: repeat == null ? null : TransactionSpecialType.subscription,
-      reoccurrence: repeat,
-      periodLength: repeat == null ? null : 1,
-      endDate: repeat == null ? null : repeatEndDate,
-    );
+      await createCorrectionTransaction(
+        objectiveLoanPk: widget.initialObjectiveLoanPk,
+        pairedTransactionFk: transactionPk,
+        amountFrom,
+        walletFrom,
+        objectivePk: amountFrom > 0 ? widget.objectivePk : null,
+        note: note,
+        dateTime: selectedDateTimeSetToNow,
+        title: selectedTitle == ""
+            ? (allWallets.indexedByPk[walletFrom.walletPk]!.name +
+                " " +
+                (isNegative == false ? "transfer-out".tr() : "transfer-in".tr()))
+            : selectedTitle,
+        type: repeat == null ? null : TransactionSpecialType.subscription,
+        reoccurrence: repeat,
+        periodLength: repeat == null ? null : 1,
+        endDate: repeat == null ? null : repeatEndDate,
+      );
+    });
     // Deal with transfer fee
     // if (transferFee != 0) {
     //   String transferFeeNote = "transfer-fee".tr() +

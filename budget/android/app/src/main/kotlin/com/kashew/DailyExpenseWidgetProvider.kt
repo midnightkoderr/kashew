@@ -36,7 +36,7 @@ class DailyExpenseWidgetProvider : HomeWidgetProvider() {
                     // Set title to context.getString(R.string.widget_daily_expense)
                     setTextViewText(R.id.daily_expense_title, context.getString(R.string.widget_daily_expense))
 
-                    setTextViewText(R.id.daily_expense_amount, totals?.amount ?: widgetData.getString("dailyExpenseAmount", null) ?: "0.00")
+                    setTextViewText(R.id.daily_expense_amount, WidgetTotals.shown(widgetData, totals?.amount ?: widgetData.getString("dailyExpenseAmount", null) ?: "0.00"))
 
                     setTextViewText(R.id.daily_expense_transactions_number, totals?.count ?: widgetData.getString("dailyExpenseTransactionsNumber", null) ?: "0 transactions")
                 } catch (e: Exception) {

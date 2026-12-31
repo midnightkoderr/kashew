@@ -43,7 +43,7 @@ class MonthlyIncomeWidgetProvider : HomeWidgetProvider() {
                   // Set the correct title directly, not depending on any data that might fail
                   setTextViewText(R.id.monthly_income_title, context.getString(R.string.widget_month_income_title, currentMonth.toInt()))
 
-                  setTextViewText(R.id.monthly_income_amount, totals?.amount ?: widgetData.getString("monthlyIncomeAmount", null) ?: "0.00")
+                  setTextViewText(R.id.monthly_income_amount, WidgetTotals.shown(widgetData, totals?.amount ?: widgetData.getString("monthlyIncomeAmount", null) ?: "0.00"))
 
                   setTextViewText(R.id.monthly_income_transactions_number, totals?.count ?: widgetData.getString("monthlyIncomeTransactionsNumber", null) ?: "0 transactions")
                 }catch (e: Exception) {

@@ -12,9 +12,7 @@ import android.provider.DocumentsContract
 import android.util.Base64
 import android.util.Log
 import java.io.File
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Scheduled local backups: copies the app database to a folder the user picked
@@ -25,9 +23,6 @@ import java.util.Locale
 object AutoBackup {
     private const val TAG = "KashewAutoBackup"
     private const val PREFS = "kashew_auto_backup"
-    private const val FILE_PREFIX = "kashew-backup-"
-    private const val FILE_SUFFIX = ".sql"
-    private const val ENCRYPTED_SUFFIX = ".enc"
     private const val KEEP = 3
     private const val ALARM_REQUEST_CODE = 4711
 
@@ -69,6 +64,27 @@ object AutoBackup {
     fun nextBackupMillis(context: Context): Long? =
         if (isReady(context)) BackupSchedule.nextDueMillis(lastRunMillis(context), intervalDays(context)) else null
 
+    /** Not before this time after a failure, or 0 */
+    private fun retryAtMillis(context: Context): Long {
+        val failures = prefs(context).getInt("failures", 0)
+        if (failures == 0) return 0L
+        return prefs(context).getLong("lastFailureMillis", 0L) + BackupSchedule.retryDelayMillis(failures)
+    }
+
+    /** Call when the user changed something that can solve the problem */
+    fun forgetFailures(context: Context) {
+        prefs(context).edit().remove("failures").remove("lastFailureMillis").apply()
+        BackupProblemNotification.cancel(context)
+    }
+
+    /** The user is told once, after the second failure in a row: the first can be a coincidence */
+    private fun countFailure(context: Context) {
+        val failures = prefs(context).getInt("failures", 0) + 1
+        prefs(context).edit().putInt("failures", failures)
+            .putLong("lastFailureMillis", System.currentTimeMillis()).apply()
+        if (failures == 2) BackupProblemNotification.show(context)
+    }
+
     /**
      * Schedules the next backup as a one-shot alarm for 2 AM (see BackupSchedule).
      * It is chained: the receiver schedules the next one after every run. A repeating inexact alarm was
@@ -79,8 +95,7 @@ object AutoBackup {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarms.cancel(alarmIntent(context))
         val due = nextBackupMillis(context) ?: return
-        val now = System.currentTimeMillis()
-        val triggerAt = if (due <= now) now + 60_000L else due
+        val triggerAt = maxOf(due, retryAtMillis(context), System.currentTimeMillis() + 60_000L)
         // An exact alarm is not held back when the app is rarely used. Both kinds work while the phone is idle
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
         try {
@@ -116,7 +131,7 @@ object AutoBackup {
         lastCheckMillis = now
         // Give the 2 AM alarm itself some time first
         val due = nextBackupMillis(context) ?: return
-        if (due + 5 * 60_000L <= System.currentTimeMillis()) catchUp(context)
+        if (maxOf(due + 5 * 60_000L, retryAtMillis(context)) <= System.currentTimeMillis()) catchUp(context)
     }
 
     // ---- password ------------------------------------------------------------------
@@ -177,14 +192,19 @@ object AutoBackup {
      */
     @Synchronized
     fun runBackup(context: Context, force: Boolean = false): Boolean {
-        if (!backUpData(context, force)) return false
+        if (!backUpData(context, force)) {
+            countFailure(context)
+            return false
+        }
         return try {
             ReceiptBackup.sync(context)
+            forgetFailures(context)
             true
         } catch (e: Exception) {
             // The data itself is safe. The photos are tried again with the next backup
             Log.e(TAG, "Could not back up the receipt photos", e)
             saveResult(prefs(context), false, "receipts")
+            countFailure(context)
             false
         }
     }
@@ -214,9 +234,8 @@ object AutoBackup {
 
             val resolver = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
             val encrypted = encrypt(context, copy.readBytes())
-            name = FILE_PREFIX + stamp + (if (encrypted != null) ENCRYPTED_SUFFIX else FILE_SUFFIX)
+            name = BackupNames.create(Date(), encrypted = encrypted != null)
             val created = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
                 ?: throw IllegalStateException("Could not create the backup file")
             target = created
@@ -242,6 +261,40 @@ object AutoBackup {
         return true
     }
 
+    /**
+     * Saves a file the user exports, in the backup folder or in [subfolder] inside it. Returns where it is, or
+     * null when no folder is set. Throws when it could not be saved.
+     */
+    fun saveInFolder(context: Context, name: String, data: ByteArray, subfolder: String): String? {
+        val tree = treeUri(context) ?: return null
+        if (!hasWritePermission(context, tree)) throw IllegalStateException("No access to the backup folder")
+        val resolver = context.contentResolver
+        val rootId = DocumentsContract.getTreeDocumentId(tree)
+        val root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
+        val folder = if (subfolder.isEmpty()) {
+            root
+        } else {
+            children(context, tree, rootId).firstOrNull { it.first == subfolder }
+                ?.let { DocumentsContract.buildDocumentUriUsingTree(tree, it.second) }
+                ?: DocumentsContract.createDocument(
+                    resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, subfolder,
+                ) ?: throw IllegalStateException("Could not create the folder $subfolder")
+        }
+        val type = if (name.endsWith(".csv")) "text/csv" else "application/octet-stream"
+        val created = DocumentsContract.createDocument(resolver, folder, type, name)
+            ?: throw IllegalStateException("Could not create the file")
+        try {
+            val out = resolver.openOutputStream(created, "w")
+                ?: throw IllegalStateException("Could not write the file")
+            out.use { it.write(data) }
+        } catch (e: Exception) {
+            deleteIncomplete(context, created)
+            throw e
+        }
+        return listOf(folderLabel(tree).orEmpty().trimEnd('/'), subfolder, name)
+            .filter { it.isNotEmpty() }.joinToString("/")
+    }
+
     /** A half-written file would count as one of the backups to keep */
     private fun deleteIncomplete(context: Context, target: Uri) {
         try {
@@ -258,9 +311,9 @@ object AutoBackup {
         editor.apply()
     }
 
-    /** Keeps the KEEP newest backup files (names sort by their timestamp) and deletes the rest. */
+    /** Keeps the KEEP newest backup files (sorted by the time in their name) and deletes the rest. */
     private fun trimOldBackups(context: Context, tree: Uri) {
-        for ((name, id) in listBackups(context, tree).sortedByDescending { it.first }.drop(KEEP)) {
+        for ((name, id) in listBackups(context, tree).sortedByDescending { BackupNames.timeOf(it.first) }.drop(KEEP)) {
             try {
                 DocumentsContract.deleteDocument(
                     context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, id),
@@ -273,9 +326,8 @@ object AutoBackup {
 
     /** The backup files in the folder: display name to document id */
     private fun listBackups(context: Context, tree: Uri): List<Pair<String, String>> =
-        children(context, tree, DocumentsContract.getTreeDocumentId(tree)).filter { (name, _) ->
-            name.startsWith(FILE_PREFIX) && (name.endsWith(FILE_SUFFIX) || name.endsWith(ENCRYPTED_SUFFIX))
-        }
+        children(context, tree, DocumentsContract.getTreeDocumentId(tree))
+            .filter { (name, _) -> BackupNames.isBackup(name) }
 
     /** Everything in a folder of [tree]: display name to document id. Throws when the folder can't be read */
     fun children(context: Context, tree: Uri, folderId: String): List<Pair<String, String>> {

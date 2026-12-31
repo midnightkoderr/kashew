@@ -174,14 +174,14 @@ Future<void> openDetectedPayment(
   
   if (category == null && template != null) {
     category = await database.getCategoryInstanceOrNull(template.defaultCategoryFk);
-    // When the default category is a subcategory, split into main category + subcategory
-    if (category != null && category.mainCategoryPk != null) {
-      TransactionCategory? mainCategory = await database
-          .getCategoryInstanceOrNull(category.mainCategoryPk!);
-      if (mainCategory != null) {
-        subCategory = category;
-        category = mainCategory;
-      }
+  }
+  // A subcategory is split into its main category + subcategory
+  if (category != null && category.mainCategoryPk != null) {
+    TransactionCategory? mainCategory =
+        await database.getCategoryInstanceOrNull(category.mainCategoryPk!);
+    if (mainCategory != null) {
+      subCategory = category;
+      category = mainCategory;
     }
   }
   

@@ -20,8 +20,8 @@ class NetWorthPlusWidgetProvider : HomeWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.net_worth_plus_widget_layout).apply {
                 try {
-                  setTextViewText(R.id.net_worth_amount, widgetData.getString("netWorthAmount", null)
-                  ?: "0.00")
+                  setTextViewText(R.id.net_worth_amount, WidgetTotals.shown(widgetData, widgetData.getString("netWorthAmount", null)
+                  ?: "0.00"))
 
                   setTextViewText(R.id.net_worth_transactions_number, widgetData.getString("netWorthTransactionsNumber", null)
                   ?: "0 transactions")

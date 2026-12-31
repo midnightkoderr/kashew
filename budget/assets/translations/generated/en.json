@@ -1067,5 +1067,11 @@
   "change-to-bill-payment": "Change to bill payment",
   "change-to-bill-payment-question": "Change to bill payment?",
   "change-to-bill-payment-description": "This stops counting as spending and is taken off what you owe on {}",
-  "which-card-was-paid": "Which card was paid?"
+  "which-card-was-paid": "Which card was paid?",
+  "csv-withdrawals": "Withdrawals (money out)",
+  "csv-deposits": "Deposits (money in)",
+  "csv-no-amount-column": "Select a column for the amount, or for withdrawals and deposits.",
+  "uncategorized": "Uncategorized",
+  "extra-reminder": "Extra reminder",
+  "extra-reminder-description": "How long before the due date"
 }
