@@ -1,7 +1,6 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
-import 'package:budget/struct/backupFolder.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/globalSnackbar.dart';
@@ -24,13 +23,13 @@ Future saveCSV(
     {required BuildContext boxContext,
     required String csv,
     required String fileName,
-    String? backupSubfolder}) async {
+    bool toBackupFolder = false}) async {
   return await saveFile(
     boxContext: boxContext,
     dataStore: null,
     dataString: csv,
     fileName: fileName,
-    backupSubfolder: backupSubfolder,
+    toBackupFolder: toBackupFolder,
     successMessage: "csv-saved-success".tr(),
     errorMessage: "error-exporting".tr(),
   );
@@ -143,7 +142,7 @@ class ExportCSV extends StatelessWidget {
         boxContext: boxContext,
         csv: csv,
         fileName: fileName,
-        backupSubfolder: csvExportsFolder,
+        toBackupFolder: true,
       );
     });
   }

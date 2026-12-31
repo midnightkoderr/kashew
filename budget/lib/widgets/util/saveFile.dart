@@ -29,8 +29,8 @@ Future<bool> saveFile({
   required String errorMessage,
   String? customDirectory,
   bool shareFile = false,
-  // Null: not in the backup folder. Empty: in it. Otherwise in this folder inside it
-  String? backupSubfolder,
+  // Try the backup folder first
+  bool toBackupFolder = false,
 }) async {
   if (dataStore == null && dataString == null) {
     throw ("Both arguments cannot be null");
@@ -65,12 +65,9 @@ Future<bool> saveFile({
     }
   }
 
-  if (backupSubfolder != null) {
-    String? savedPath = await saveInBackupFolder(
-      fileName,
-      dataStore ?? utf8.encode(dataString!),
-      subfolder: backupSubfolder,
-    );
+  if (toBackupFolder) {
+    String? savedPath = await saveExportInBackupFolder(
+        fileName, dataStore ?? utf8.encode(dataString!));
     if (savedPath != null) {
       openSnackbar(SnackbarMessage(
         title: successMessage,
