@@ -22,9 +22,12 @@ import 'package:budget/pages/activityPage.dart';
 
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
-part 'migrations.dart';
 part 'batchWrites.dart';
+part 'budgetQueries.dart';
+part 'categoryLimitQueries.dart';
 part 'deleteLogQueries.dart';
+part 'migrations.dart';
+part 'objectiveQueries.dart';
 part 'transactionFilterQueries.dart';
 
 int schemaVersionGlobal = 47;
@@ -1328,25 +1331,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     return (query.watch(), query.get());
   }
 
-  // The next unpaid repeating transactions that count toward a goal,
-  // such as the monthly transfer of a sinking fund, soonest first
-  Stream<List<Transaction>> watchUpcomingRepeatingTransactionsOfObjective(
-      String objectivePk) {
-    final query = select(transactions)
-      ..orderBy([(t) => OrderingTerm.asc(t.dateCreated)])
-      ..where(
-        (transaction) =>
-            transactions.objectiveFk.equals(objectivePk) &
-            transactions.paid.equals(false) &
-            transactions.skipPaid.equals(false) &
-            (transactions.type
-                    .equals(TransactionSpecialType.subscription.index) |
-                transactions.type
-                    .equals(TransactionSpecialType.repetitive.index)),
-      );
-    return query.watch();
-  }
-
   // This gets all overdue upcoming transactions
   (Stream<List<Transaction>>, Future<List<Transaction>>)
       getAllOverdueUpcomingTransactions() {
@@ -1477,32 +1461,6 @@ class FinanceDatabase extends _$FinanceDatabase {
   //         ..groupBy([categories.categoryPk]))
   //       .watch();
   // }
-
-  // watch all budgets that have been created
-  Stream<List<Budget>> watchAllBudgets({
-    String? searchFor,
-    int? limit,
-    int? offset,
-    bool hideArchived = false,
-    bool archivedLast = false,
-  }) {
-    return (select(budgets)
-          ..where((b) =>
-              (hideArchived == true
-                  ? b.archived.equals(false)
-                  : Constant(true)) &
-              (searchFor == null
-                  ? Constant(true)
-                  : b.name
-                      .collate(Collate.noCase)
-                      .like("%" + (searchFor) + "%")))
-          ..orderBy([
-            if (archivedLast) (b) => OrderingTerm.asc(b.archived),
-            (b) => OrderingTerm.asc(b.order)
-          ])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .watch();
-  }
 
   List<TransactionAssociatedTitleWithCategory>
       removeDuplicateTransactionAssociatedTitleWithCategory(
@@ -1680,51 +1638,9 @@ class FinanceDatabase extends _$FinanceDatabase {
     return (query.watch(), query.get());
   }
 
-  // watch all budgets that have been created that are pinned
-  (Stream<List<Budget>>, Future<List<Budget>>) getAllPinnedBudgets(
-      {int? limit, int? offset}) {
-    final query = (select(budgets)
-      ..where((tbl) => tbl.pinned.equals(true))
-      ..orderBy([(b) => OrderingTerm.asc(b.order)])
-      ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET));
-    return (query.watch(), query.get());
-  }
-
-  (Stream<List<Objective>>, Future<List<Objective>>) getAllPinnedObjectives(
-      {int? limit,
-      int? offset,
-      required ObjectiveType objectiveType,
-      bool? showDifferenceLoans}) {
-    final query = (select(objectives)
-      ..where((tbl) =>
-          (showDifferenceLoans == null
-              ? Constant(true)
-              : getIsDifferenceOnlyLoanFromTable(tbl)
-                  .equals(showDifferenceLoans)) &
-          tbl.type.equals(objectiveType.index) &
-          tbl.pinned.equals(true))
-      ..orderBy([(b) => OrderingTerm.asc(b.order)])
-      ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET));
-    return (query.watch(), query.get());
-  }
-
-  Stream<Budget> getBudget(String budgetPk) {
-    return (select(budgets)..where((b) => b.budgetPk.equals(budgetPk)))
-        .watchSingle();
-  }
-
-  Stream<Objective> getObjective(String objectivePk) {
-    return (select(objectives)..where((o) => o.objectivePk.equals(objectivePk)))
-        .watchSingle();
-  }
-
   Stream<TransactionWallet> getWallet(String walletPk) {
     return (select(wallets)..where((w) => w.walletPk.equals(walletPk)))
         .watchSingle();
-  }
-
-  Future<int> getAmountOfBudgets() async {
-    return (await select(budgets).get()).length;
   }
 
   Future<List<Transaction>> getAllPreviewTransactions() {
@@ -1733,152 +1649,6 @@ class FinanceDatabase extends _$FinanceDatabase {
               tbl.methodAdded.equalsValue(MethodAdded.preview) &
               tbl.methodAdded.isNotNull()))
         .get();
-  }
-
-  Future moveBudget(String budgetPk, int newPosition, int oldPosition) async {
-    List<Budget> budgetsList = await (select(budgets)
-          ..orderBy([(b) => OrderingTerm.asc(b.order)]))
-        .get();
-
-    await batch((batch) {
-      if (newPosition > oldPosition) {
-        for (Budget budget in budgetsList) {
-          batch.update(
-            budgets,
-            BudgetsCompanion(
-              order: Value(budget.order - 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (b) =>
-                b.budgetPk.equals(budget.budgetPk) &
-                b.order.isBiggerOrEqualValue(oldPosition) &
-                b.order.isSmallerOrEqualValue(newPosition),
-          );
-        }
-      } else {
-        for (Budget budget in budgetsList) {
-          batch.update(
-            budgets,
-            BudgetsCompanion(
-              order: Value(budget.order + 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (b) =>
-                b.budgetPk.equals(budget.budgetPk) &
-                b.order.isBiggerOrEqualValue(newPosition) &
-                b.order.isSmallerOrEqualValue(oldPosition),
-          );
-        }
-      }
-      batch.update(
-        budgets,
-        BudgetsCompanion(
-          order: Value(newPosition),
-          dateTimeModified: Value(DateTime.now()),
-        ),
-        where: (b) => b.budgetPk.equals(budgetPk),
-      );
-    });
-  }
-
-  Future moveObjective(String objectivePk, int newPosition, int oldPosition,
-      {required ObjectiveType objectiveType}) async {
-    List<Objective> objectivesList = await (select(objectives)
-          ..where((t) => t.type.equals(objectiveType.index))
-          ..orderBy([(b) => OrderingTerm.asc(b.order)]))
-        .get();
-
-    await batch((batch) {
-      if (newPosition > oldPosition) {
-        for (Objective objective in objectivesList) {
-          batch.update(
-            objectives,
-            ObjectivesCompanion(
-              order: Value(objective.order - 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (b) =>
-                b.objectivePk.equals(objective.objectivePk) &
-                b.order.isBiggerOrEqualValue(oldPosition) &
-                b.order.isSmallerOrEqualValue(newPosition),
-          );
-        }
-      } else {
-        for (Objective objective in objectivesList) {
-          batch.update(
-            objectives,
-            ObjectivesCompanion(
-              order: Value(objective.order + 1),
-              dateTimeModified: Value(DateTime.now()),
-            ),
-            where: (b) =>
-                b.objectivePk.equals(objective.objectivePk) &
-                b.order.isBiggerOrEqualValue(newPosition) &
-                b.order.isSmallerOrEqualValue(oldPosition),
-          );
-        }
-      }
-      batch.update(
-        objectives,
-        ObjectivesCompanion(
-          order: Value(newPosition),
-          dateTimeModified: Value(DateTime.now()),
-        ),
-        where: (b) => b.objectivePk.equals(objectivePk),
-      );
-    });
-  }
-
-  Future<bool> shiftBudgets(int direction, int pastIndexIncluding) async {
-    List<Budget> budgetsList = await (select(budgets)
-          ..orderBy([(b) => OrderingTerm.asc(b.order)]))
-        .get();
-    if (direction == -1 || direction == 1) {
-      for (Budget budget in budgetsList) {
-        await (update(budgets)
-              ..where(
-                (b) =>
-                    b.order.isBiggerOrEqualValue(pastIndexIncluding) &
-                    b.budgetPk.equals(budget.budgetPk),
-              ))
-            .write(
-          BudgetsCompanion(
-            order: Value(budget.order + direction),
-            dateTimeModified: Value(DateTime.now()),
-          ),
-        );
-      }
-    } else {
-      return false;
-    }
-    return true;
-  }
-
-  Future<bool> shiftObjectives(int direction, int pastIndexIncluding,
-      {required ObjectiveType objectiveType}) async {
-    List<Objective> objectivesList = await (select(objectives)
-          ..where((t) => t.type.equals(objectiveType.index))
-          ..orderBy([(b) => OrderingTerm.asc(b.order)]))
-        .get();
-    if (direction == -1 || direction == 1) {
-      for (Objective objective in objectivesList) {
-        await (update(objectives)
-              ..where(
-                (b) =>
-                    b.order.isBiggerOrEqualValue(pastIndexIncluding) &
-                    b.objectivePk.equals(objective.objectivePk),
-              ))
-            .write(
-          ObjectivesCompanion(
-            order: Value(objective.order + direction),
-            dateTimeModified: Value(DateTime.now()),
-          ),
-        );
-      }
-    } else {
-      return false;
-    }
-    return true;
   }
 
   Future<Map<String, TransactionCategory>> getAllCategoriesIndexed() async {
@@ -2167,58 +1937,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .insert((companionToInsert), mode: InsertMode.insertOrReplace);
   }
 
-  //create or update a new objective
-  Future<int> createOrUpdateObjective(Objective objective,
-      {DateTime? customDateTimeModified, bool insert = false}) async {
-    objective = objective.copyWith(name: objective.name.trim());
-    objective = objective.copyWith(
-        dateTimeModified: Value(customDateTimeModified ?? DateTime.now()));
-    ObjectivesCompanion companionToInsert = objective.toCompanion(true);
-
-    if (insert) {
-      // Use auto incremented ID when inserting
-      companionToInsert =
-          companionToInsert.copyWith(objectivePk: Value.absent());
-
-      // Objective loans should always have offset of 0 when inserted for the first time
-      if (objective.type == ObjectiveType.loan &&
-          getIsDifferenceOnlyLoan(objective) == false) {
-        companionToInsert = companionToInsert.copyWith(amount: Value(0));
-      }
-
-      // If homepage section disabled and user added an objective, enable homepage section
-      // if (appStateSettings[objective.type == ObjectiveType.goal
-      //             ? "showObjectives"
-      //             : "showObjectiveLoans"] ==
-      //         false &&
-      //     objective.pinned == true) {
-      //   int amountObjectives =
-      //       (await getAllObjectives(objectiveType: objective.type)).length;
-      //   if (amountObjectives <= 0) {
-      //     await updateSettings(
-      //       objective.type == ObjectiveType.goal
-      //           ? "showObjectives"
-      //           : "showObjectiveLoans",
-      //       true,
-      //       updateGlobalState: false,
-      //       pagesNeedingRefresh: [0],
-      //     );
-      //     await updateSettings(
-      //       objective.type == ObjectiveType.goal
-      //           ? "showObjectivesFullScreen"
-      //           : "showObjectivesFullScreen",
-      //       true,
-      //       updateGlobalState: false,
-      //       pagesNeedingRefresh: [0],
-      //     );
-      //   }
-      // }
-    }
-
-    return into(objectives)
-        .insert((companionToInsert), mode: InsertMode.insertOrReplace);
-  }
-
   //create or update a new wallet
   Future<int> createOrUpdateScannerTemplate(ScannerTemplate scannerTemplate,
       {bool insert = false}) {
@@ -2234,30 +1952,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     }
 
     return into(scannerTemplates)
-        .insert((companionToInsert), mode: InsertMode.insertOrReplace);
-  }
-
-  Future<int> createOrUpdateCategoryLimit(CategoryBudgetLimit categoryLimit,
-      {bool insert = false}) async {
-    double maxAmount = 999999999999;
-    if (categoryLimit.amount >= maxAmount)
-      categoryLimit = categoryLimit.copyWith(amount: maxAmount);
-    else if (categoryLimit.amount <= -maxAmount)
-      categoryLimit = categoryLimit.copyWith(amount: -maxAmount);
-
-    categoryLimit =
-        categoryLimit.copyWith(dateTimeModified: Value(DateTime.now()));
-
-    CategoryBudgetLimitsCompanion companionToInsert =
-        categoryLimit.toCompanion(true);
-
-    if (insert) {
-      // Use auto incremented ID when inserting
-      companionToInsert =
-          companionToInsert.copyWith(categoryLimitPk: Value.absent());
-    }
-
-    return into(categoryBudgetLimits)
         .insert((companionToInsert), mode: InsertMode.insertOrReplace);
   }
 
@@ -2391,119 +2085,10 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  Stream<List<CategoryBudgetLimit>> watchAllCategoryLimitsInBudget(
-      String budgetPk) {
-    return (select(categoryBudgetLimits)
-          ..where((t) => t.budgetFk.equals(budgetPk)))
-        .watch();
-  }
-
-  Stream<List<CategoryWithTotal>> watchAllCategoryLimitsInBudgetWithCategory(
-      String budgetPk) {
-    final query = (select(categories));
-    return (query.join([
-      leftOuterJoin(
-          categoryBudgetLimits,
-          categoryBudgetLimits.categoryFk.equalsExp(categories.categoryPk) &
-              categoryBudgetLimits.budgetFk.equals(budgetPk))
-    ])
-          ..groupBy([categories.categoryPk]))
-        .map((row) {
-      final TransactionCategory category = row.readTable(categories);
-      CategoryBudgetLimit? categoryBudgetLimit =
-          row.readTableOrNull(categoryBudgetLimits);
-      return CategoryWithTotal(
-        category: category,
-        categoryBudgetLimit: categoryBudgetLimit,
-        total: 0,
-        transactionCount: -1, // This indicates that it does not have this data
-      );
-    }).watch();
-  }
-
-  Future<bool> toggleAbsolutePercentSpendingCategoryBudgetLimits(
-    AllWallets allWallets,
-    String budgetPk,
-    double budgetSetAmount,
-    bool absoluteToPercentage,
-  ) async {
-    List<CategoryBudgetLimit> limitsInserting = [];
-    List<CategoryBudgetLimit> categorySpendingLimits =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.budgetFk.equals(budgetPk)))
-            .get();
-    for (CategoryBudgetLimit categorySpendingLimit in categorySpendingLimits) {
-      TransactionCategory category =
-          await getCategoryInstance(categorySpendingLimit.categoryFk);
-      double convertedAmount;
-      if (category.mainCategoryPk == null) {
-        // This is a main category
-        convertedAmount = categorySpendingLimit.amount;
-        if (absoluteToPercentage) {
-          convertedAmount = categoryBudgetLimitToPrimaryCurrency(
-              allWallets, categorySpendingLimit);
-          convertedAmount = convertedAmount / budgetSetAmount * 100;
-        } else {
-          convertedAmount = convertedAmount / 100 * budgetSetAmount;
-          convertedAmount = convertedAmount *
-              1 /
-              amountRatioToPrimaryCurrencyGivenPk(
-                  allWallets, categorySpendingLimit.walletFk);
-        }
-      } else {
-        // This is a subcategory
-        CategoryBudgetLimit? categoryLimitMain = categorySpendingLimits
-            .where((e) => e.categoryFk == category.mainCategoryPk)
-            .toList()
-            .firstOrNull;
-        double convertedAmountMain = categoryLimitMain?.amount ??
-            (absoluteToPercentage ? budgetSetAmount : 100);
-        convertedAmount = categorySpendingLimit.amount;
-        if (absoluteToPercentage) {
-          convertedAmount = categoryBudgetLimitToPrimaryCurrency(
-              allWallets, categorySpendingLimit);
-          convertedAmount = convertedAmount / convertedAmountMain * 100;
-        } else {
-          convertedAmount = (convertedAmount / 100) *
-              (convertedAmountMain / 100) *
-              (budgetSetAmount);
-          convertedAmount = convertedAmount *
-              1 /
-              amountRatioToPrimaryCurrencyGivenPk(
-                  allWallets, categorySpendingLimit.walletFk);
-        }
-      }
-      limitsInserting.add(categorySpendingLimit.copyWith(
-          amount: convertedAmount, dateTimeModified: Value(DateTime.now())));
-      await updateBatchCategoryLimitsOnly(limitsInserting);
-    }
-    return true;
-  }
-
   Expression<bool> evaluateIfNull(
       Expression<bool> expression, value, evaluationIfValueNull) {
     if (value == null) return Constant(evaluationIfValueNull);
     return expression;
-  }
-
-  (Stream<CategoryBudgetLimit?>, Future<CategoryBudgetLimit?>) getCategoryLimit(
-      String? budgetPk, String? categoryPk) {
-    SimpleSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-        query = (select(categoryBudgetLimits)
-          ..where((t) =>
-              evaluateIfNull(
-                  t.budgetFk.equals(budgetPk ?? "0"), budgetPk, true) &
-              evaluateIfNull(
-                  t.categoryFk.equals(categoryPk ?? "0"), categoryPk, true)));
-    return (query.watchSingleOrNull(), query.getSingleOrNull());
-  }
-
-  (Stream<CategoryBudgetLimit>, Future<CategoryBudgetLimit>)
-      getCategoryBudgetLimitInstance(String categoryLimitPk) {
-    final SimpleSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-        query = (select(categoryBudgetLimits)
-          ..where((t) => t.categoryLimitPk.equals(categoryLimitPk)));
-    return (query.watchSingle(), query.getSingle());
   }
 
   Stream<TransactionCategory> watchCategory(String categoryPk) {
@@ -2529,13 +2114,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         TransactionAssociatedTitle> query = (select(associatedTitles)
       ..where((t) => t.associatedTitlePk.equals(associatedTitlePk)));
     return (query.watchSingle(), query.getSingle());
-  }
-
-  (Stream<List<CategoryBudgetLimit>>, Future<List<CategoryBudgetLimit>>)
-      getCategoryLimits() {
-    final SimpleSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-        query = (select(categoryBudgetLimits));
-    return (query.watch(), query.get());
   }
 
   //create or update a new associatedTitle
@@ -2607,54 +2185,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         where: (t) => t.associatedTitlePk.equals(associatedTitlePk),
       );
     });
-  }
-
-  Future<bool> fixOrderBudgets() async {
-    List<Budget> budgetsList = await (select(budgets)
-          ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-        .get();
-    bool requiresUpdate = false;
-    for (int i = 0; i < budgetsList.length; i++) {
-      if (budgetsList[i].order != i && requiresUpdate == false)
-        requiresUpdate = true;
-      budgetsList[i] = budgetsList[i].copyWith(
-        order: i,
-        // Don't update the dateTimeModified, opening the page will cause them all to have a new dateTimeModified... when something was actually not modified
-        // dateTimeModified: Value(DateTime.now()),
-      );
-    }
-    if (requiresUpdate) {
-      print("Fixing order for budgets");
-      await batch((batch) {
-        batch.insertAll(budgets, budgetsList, mode: InsertMode.replace);
-      });
-    }
-    return true;
-  }
-
-  Future<bool> fixOrderObjectives(
-      {required ObjectiveType objectiveType}) async {
-    List<Objective> objectivesList = await (select(objectives)
-          ..where((t) => t.type.equals(objectiveType.index))
-          ..orderBy([(t) => OrderingTerm.asc(t.order)]))
-        .get();
-    bool requiresUpdate = false;
-    for (int i = 0; i < objectivesList.length; i++) {
-      if (objectivesList[i].order != i && requiresUpdate == false)
-        requiresUpdate = true;
-      objectivesList[i] = objectivesList[i].copyWith(
-        order: i,
-        // Don't update the dateTimeModified, opening the page will cause them all to have a new dateTimeModified... when something was actually not modified
-        // dateTimeModified: Value(DateTime.now()),
-      );
-    }
-    if (requiresUpdate) {
-      print("Fixing order for objectives");
-      await batch((batch) {
-        batch.insertAll(objectives, objectivesList, mode: InsertMode.replace);
-      });
-    }
-    return true;
   }
 
   Future<bool> fixOrderCategories(
@@ -2804,21 +2334,12 @@ class FinanceDatabase extends _$FinanceDatabase {
         .getSingle();
   }
 
-  Future<Budget> getBudgetFromRowId(int rowId) {
-    return (select(budgets)..where((t) => t.rowId.equals(rowId))).getSingle();
-  }
-
   Future<TransactionWallet> getWalletFromRowId(int rowId) {
     return (select(wallets)..where((w) => w.rowId.equals(rowId))).getSingle();
   }
 
   Future<TransactionCategory> getCategoryFromRowId(int rowId) {
     return (select(categories)..where((c) => c.rowId.equals(rowId)))
-        .getSingle();
-  }
-
-  Future<Objective> getObjectiveFromRowId(int rowId) {
-    return (select(objectives)..where((t) => t.rowId.equals(rowId)))
         .getSingle();
   }
 
@@ -2996,26 +2517,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  Future<List<Transaction>> getAllTransactionsBelongingToSharedBudget(
-      String budgetPk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.sharedReferenceBudgetPk.equals(budgetPk);
-            // & tbl.paid.equals(true);
-          })
-          ..orderBy([(t) => OrderingTerm.desc(t.dateCreated)]))
-        .get();
-  }
-
-  Future<List<Transaction>> getAllTransactionsBelongingToExcludedBudget(
-      String budgetPk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.budgetFksExclude.contains(budgetPk);
-          }))
-        .get();
-  }
-
   // Every transaction from the start of `start`'s minute to the end of `end`'s
   // minute, used to find rows of a CSV file that are already saved
   Future<List<Transaction>> getTransactionsBetween(
@@ -3031,76 +2532,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  Future<List<Transaction>> getAllTransactionsBelongingToObjective(
-      String objectivePk) {
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.objectiveFk.equals(objectivePk) |
-                tbl.objectiveLoanFk.equals(objectivePk);
-          })
-          ..orderBy([(t) => OrderingTerm.desc(t.dateCreated)]))
-        .get();
-  }
-
-  Budget limitBudgetPeriod(Budget budget) {
-    int maxTimePeriodYears = 10;
-    int maxTimePeriodMonths = 100;
-    int maxTimePeriodWeeks = 500;
-    int maxTimePeriodDays = 1000;
-    if (budget.reoccurrence == BudgetReoccurence.yearly &&
-        budget.periodLength >= maxTimePeriodYears)
-      budget = budget.copyWith(periodLength: maxTimePeriodYears);
-    else if (budget.reoccurrence == BudgetReoccurence.monthly &&
-        budget.periodLength >= maxTimePeriodMonths)
-      budget = budget.copyWith(periodLength: maxTimePeriodMonths);
-    else if (budget.reoccurrence == BudgetReoccurence.weekly &&
-        budget.periodLength >= maxTimePeriodWeeks)
-      budget = budget.copyWith(periodLength: maxTimePeriodWeeks);
-    else if (budget.reoccurrence == BudgetReoccurence.daily &&
-        budget.periodLength >= maxTimePeriodDays)
-      budget = budget.copyWith(periodLength: maxTimePeriodDays);
-
-    if (budget.periodLength <= 0) budget = budget.copyWith(periodLength: 1);
-
-    budget = budget.copyWith(
-      startDate: budget.startDate.justDay(),
-    );
-    return budget;
-  }
-
-  Future<int> createOrUpdateBudget(Budget budget, {bool insert = false}) async {
-    budget = limitBudgetPeriod(budget);
-
-    double maxAmount = 999999999999;
-    if (budget.amount >= maxAmount) budget = budget.copyWith(amount: maxAmount);
-
-    budget = budget.copyWith(name: budget.name.trim());
-    // print(budget);
-
-    budget = budget.copyWith(dateTimeModified: Value(DateTime.now()));
-    BudgetsCompanion companionToInsert = budget.toCompanion(true);
-
-    if (insert) {
-      // Use auto incremented ID when inserting
-      companionToInsert = companionToInsert.copyWith(budgetPk: Value.absent());
-
-      // If homepage section disabled and user added a budget, enable homepage section
-      // if (appStateSettings["showPinnedBudgets"] == false &&
-      //     budget.pinned == true) {
-      //   int amountBudgets = (await getAllBudgets()).length;
-      //   if (amountBudgets <= 0) {
-      //     await updateSettings("showPinnedBudgets", true,
-      //         updateGlobalState: false, pagesNeedingRefresh: [0]);
-      //     await updateSettings("showPinnedBudgetsFullScreen", true,
-      //         updateGlobalState: false, pagesNeedingRefresh: [0]);
-      //   }
-      // }
-    }
-
-    return into(budgets)
-        .insert((companionToInsert), mode: InsertMode.insertOrReplace);
-  }
-
   // get category given key
   Future<TransactionCategory> getCategoryInstance(String categoryPk) {
     return (select(categories)..where((c) => c.categoryPk.equals(categoryPk)))
@@ -3109,35 +2540,6 @@ class FinanceDatabase extends _$FinanceDatabase {
 
   Future<TransactionCategory?> getCategoryInstanceOrNull(String categoryPk) {
     return (select(categories)..where((c) => c.categoryPk.equals(categoryPk)))
-        .getSingleOrNull();
-  }
-
-  // get budget given key
-  Future<Budget> getBudgetInstance(String budgetPk) {
-    return (select(budgets)..where((t) => t.budgetPk.equals(budgetPk)))
-        .getSingle();
-  }
-
-  Future<Objective> getObjectiveInstance(String objectivePk) {
-    return (select(objectives)..where((t) => t.objectivePk.equals(objectivePk)))
-        .getSingle();
-  }
-
-  // getIsDifferenceOnlyLoan(objective)
-  // This defines what a difference only loan can be
-  Expression<bool> getIsDifferenceOnlyLoanFromTable($ObjectivesTable o) {
-    if (appStateSettings["longTermLoansDifferenceFeature"] == false)
-      return Constant(false);
-    return o.amount.equals(-1) & o.type.equals(ObjectiveType.loan.index);
-  }
-
-  Future<Objective?> getPersonsLongTermDifferenceLoanInstance(
-      String personName) {
-    return (select(objectives)
-          ..where((o) =>
-              (o.name.trim().lower().equals(personName.trim().toLowerCase()) |
-                  o.name.equals(personName)) &
-              getIsDifferenceOnlyLoanFromTable(o)))
         .getSingleOrNull();
   }
 
@@ -3351,41 +2753,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  Stream<List<Objective>> watchAllObjectives({
-    String? searchFor,
-    int? limit,
-    int? offset,
-    bool? isIncome,
-    bool hideArchived = false,
-    bool archivedLast = false,
-    required ObjectiveType objectiveType,
-
-    //If null - include both, if true - only difference, if false - no difference
-    bool? showDifferenceLoans = null,
-  }) {
-    return (select(objectives)
-          ..where((i) =>
-              (hideArchived == true
-                  ? i.archived.equals(false)
-                  : Constant(true)) &
-              (showDifferenceLoans == null
-                  ? Constant(true)
-                  : getIsDifferenceOnlyLoanFromTable(i)
-                      .equals(showDifferenceLoans)) &
-              i.type.equals(objectiveType.index) &
-              onlyShowBasedOnIncomeObjective(i, isIncome) &
-              (searchFor == null
-                  ? Constant(true)
-                  : i.name
-                      .collate(Collate.noCase)
-                      .like("%" + (searchFor) + "%")))
-          ..orderBy([
-            if (archivedLast) (i) => OrderingTerm.asc(i.archived),
-            (i) => OrderingTerm.asc(i.order),
-          ]))
-        .watch();
-  }
-
   Stream<Map<String, TransactionCategory>> watchAllCategoriesMapped(
       {int? limit, int? offset}) {
     return (select(categories)
@@ -3428,72 +2795,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get()
         .then(
             (result) => result.map((category) => category.categoryPk).toList());
-  }
-
-  Future<List<Budget>> getAllBudgets() {
-    return (select(budgets)
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-  }
-
-  Future<List<CategoryBudgetLimit>> getAllCategorySpendingLimits() {
-    return (select(categoryBudgetLimits)).get();
-  }
-
-  Future<List<CategoryBudgetLimit>> getAllCategorySpendingLimitsInBudget(
-      String budgetPk) {
-    return (select(categoryBudgetLimits)
-          ..where((l) => l.budgetFk.equals(budgetPk)))
-        .get();
-  }
-
-  Future<List<Objective>> getAllObjectives(
-      {required ObjectiveType objectiveType,
-      bool? showDifferenceLoans,
-      bool? isArchived}) {
-    return (select(objectives)
-          ..where((t) =>
-              t.type.equals(objectiveType.index) &
-              (isArchived == null
-                  ? Constant(true)
-                  : t.archived.equals(isArchived)) &
-              (showDifferenceLoans == null
-                  ? Constant(true)
-                  : getIsDifferenceOnlyLoanFromTable(objectives)
-                      .equals(showDifferenceLoans)))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-  }
-
-  Future<List<Objective>> getAllObjectivesWithoutType() {
-    return (select(objectives)..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-  }
-
-  Stream<List<Budget>> watchAllAddableBudgets({bool archivedLast = true}) {
-    return (select(budgets)
-          ..where((b) => (b.sharedKey.isNotNull() |
-              (b.addedTransactionsOnly.equals(true) & b.sharedKey.isNull())))
-          ..orderBy([
-            if (archivedLast) (b) => OrderingTerm.asc(b.archived),
-            (b) => OrderingTerm.asc(b.order)
-          ]))
-        .watch();
-  }
-
-  Stream<List<Budget>> watchAllNonAddableBudgets() {
-    return (select(budgets)
-          ..where((b) => (b.addedTransactionsOnly.equals(false)))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .watch();
-  }
-
-  Future<List<Budget>> getAllBudgetsAddedTransactionsOnly() {
-    return (select(budgets)
-          ..where((b) =>
-              (b.addedTransactionsOnly.equals(true) & b.sharedKey.isNull()))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
   }
 
   Future<int> getAmountOfCategories() async {
@@ -3624,54 +2925,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .getSingle();
   }
 
-  // delete budget given key
-  Future<int> deleteBudget(context, Budget budget) async {
-    if (budget.addedTransactionsOnly) {
-      // Clear the budget the transactions are added to
-      List<Transaction> transactionsAddedToThisBudget =
-          await getAllTransactionsBelongingToSharedBudget(budget.budgetPk);
-      await moveTransactionsToBudget(transactionsAddedToThisBudget, null);
-    }
-
-    List<Transaction> transactionsExcludedFromThisBudget =
-        await getAllTransactionsBelongingToExcludedBudget(budget.budgetPk);
-    await clearExcludeTransactions(
-        transactionsExcludedFromThisBudget, budget.budgetPk);
-
-    if (appStateSettings["lineGraphDisplayType"] ==
-            LineGraphDisplay.Budget.index &&
-        appStateSettings["lineGraphReferenceBudgetPk"] == budget.budgetPk) {
-      updateSettings(
-        "lineGraphDisplayType",
-        LineGraphDisplay.Default30Days.index,
-        pagesNeedingRefresh: [0],
-        updateGlobalState: false,
-      );
-    }
-
-    await shiftBudgets(-1, budget.order);
-    await deleteCategoryBudgetLimitsInBudget(budget.budgetPk);
-    await createDeleteLog(DeleteLogType.Budget, budget.budgetPk);
-    return (delete(budgets)..where((b) => b.budgetPk.equals(budget.budgetPk)))
-        .go();
-  }
-
-  Future<int> deleteObjective(context, Objective objective) async {
-    // Clear the objective the transactions are added to
-    List<Transaction> transactionsAddedToThisObjective =
-        await getAllTransactionsBelongingToObjective(objective.objectivePk);
-    await moveTransactionsToObjective(
-        transactionsAddedToThisObjective, null, ObjectiveType.goal);
-    await moveTransactionsToObjective(
-        transactionsAddedToThisObjective, null, ObjectiveType.loan);
-
-    await shiftObjectives(-1, objective.order, objectiveType: objective.type);
-    await createDeleteLog(DeleteLogType.Objective, objective.objectivePk);
-    return (delete(objectives)
-          ..where((b) => b.objectivePk.equals(objective.objectivePk)))
-        .go();
-  }
-
   //delete transaction given key
   Future deleteTransaction(String transactionPk) async {
     await createDeleteLog(DeleteLogType.Transaction, transactionPk);
@@ -3684,22 +2937,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     await createDeleteLogs(DeleteLogType.Transaction, transactionPks);
     return (delete(transactions)
           ..where((t) => t.transactionPk.isIn(transactionPks)))
-        .go();
-  }
-
-  Future forceDeleteBudgets(List<String> budgetPks) async {
-    return (delete(budgets)..where((t) => t.budgetPk.isIn(budgetPks))).go();
-  }
-
-  Future forceDeleteObjectives(List<String> objectivePks) async {
-    return (delete(objectives)..where((t) => t.objectivePk.isIn(objectivePks)))
-        .go();
-  }
-
-  Future deleteCategoryBudgetLimit(String categoryLimitPk) async {
-    await createDeleteLog(DeleteLogType.CategoryBudgetLimit, categoryLimitPk);
-    return (delete(categoryBudgetLimits)
-          ..where((t) => t.categoryLimitPk.equals(categoryLimitPk)))
         .go();
   }
 
@@ -3792,32 +3029,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .go();
     await fixOrderAssociatedTitles();
     return;
-  }
-
-  Future deleteCategoryBudgetLimitsInBudget(String budgetPk) async {
-    List<CategoryBudgetLimit> limitsToDelete =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.budgetFk.equals(budgetPk)))
-            .get();
-    List<String> limitPks =
-        limitsToDelete.map((limit) => limit.categoryLimitPk).toList();
-    await createDeleteLogs(DeleteLogType.TransactionAssociatedTitle, limitPks);
-    return (delete(categoryBudgetLimits)
-          ..where((t) => t.budgetFk.equals(budgetPk)))
-        .go();
-  }
-
-  Future deleteCategoryBudgetLimitsInCategory(String categoryPk) async {
-    List<CategoryBudgetLimit> limitsToDelete =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.categoryFk.equals(categoryPk)))
-            .get();
-    List<String> limitPks =
-        limitsToDelete.map((limit) => limit.categoryLimitPk).toList();
-    await createDeleteLogs(DeleteLogType.TransactionAssociatedTitle, limitPks);
-    return (delete(categoryBudgetLimits)
-          ..where((t) => t.categoryFk.equals(categoryPk)))
-        .go();
   }
 
   // Delete an account and its transactions.
@@ -4020,79 +3231,6 @@ class FinanceDatabase extends _$FinanceDatabase {
       secondOffset++;
     }
     await updateBatchTransactionsOnly(allTransactionsToUpdate);
-  }
-
-  // Returns the number of updates transactions
-  Future<int> moveTransactionsToBudget(
-      List<Transaction> transactionsToMove, String? addedBudgetPk) async {
-    List<Transaction> allTransactionsToUpdate = [];
-    for (Transaction transaction in transactionsToMove) {
-      // if (addedBudgetPk == null ||
-      //     canAddToBudget(transaction.income, transaction.type)) {
-      allTransactionsToUpdate.add(transaction.copyWith(
-        sharedReferenceBudgetPk: Value(addedBudgetPk),
-        dateTimeModified: Value(DateTime.now()),
-      ));
-    }
-    await updateBatchTransactionsOnly(allTransactionsToUpdate);
-    return allTransactionsToUpdate.length;
-  }
-
-  // Returns the number of updates transactions
-  Future<int> clearExcludeTransactions(List<Transaction> transactionsToMove,
-      String? excludedBudgetPkToClear) async {
-    List<Transaction> allTransactionsToUpdate = [];
-    for (Transaction transaction in transactionsToMove) {
-      List<String> budgetFksExclude = transaction.budgetFksExclude ?? [];
-      budgetFksExclude.remove(excludedBudgetPkToClear);
-      allTransactionsToUpdate.add(transaction.copyWith(
-        budgetFksExclude:
-            Value(budgetFksExclude.isEmpty ? null : budgetFksExclude),
-        dateTimeModified: Value(DateTime.now()),
-      ));
-    }
-    await updateBatchTransactionsOnly(allTransactionsToUpdate);
-    return allTransactionsToUpdate.length;
-  }
-
-  Future<int> moveTransactionsToObjective(List<Transaction> transactionsToMove,
-      String? objectivePk, ObjectiveType objectiveType) async {
-    List<Transaction> allTransactionsToUpdate = [];
-    for (Transaction transaction in transactionsToMove) {
-      if (objectiveType == ObjectiveType.goal) {
-        if (objectivePk == null) {
-          transaction = transaction.copyWith(
-            objectiveFk: Value(null),
-          );
-        } else {
-          transaction = transaction.copyWith(
-            objectiveFk: Value(objectivePk),
-            objectiveLoanFk: Value(null),
-          );
-        }
-      } else if (objectiveType == ObjectiveType.loan) {
-        if (objectivePk == null) {
-          transaction = transaction.copyWith(
-            objectiveLoanFk: Value(null),
-          );
-        } else {
-          transaction = transaction.copyWith(
-            objectiveFk: Value(null),
-            objectiveLoanFk: Value(objectivePk),
-          );
-        }
-      }
-
-      transaction = cleanseTransactionForLongTermLoan(transaction);
-
-      transaction = transaction.copyWith(
-        dateTimeModified: Value(DateTime.now()),
-      );
-
-      allTransactionsToUpdate.add(transaction);
-    }
-    await updateBatchTransactionsOnly(allTransactionsToUpdate);
-    return allTransactionsToUpdate.length;
   }
 
   Future moveTransactionsToCategory(List<Transaction> transactionsToMove,
@@ -4310,255 +3448,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     });
   }
 
-  // If a category budget limit is not tied to an existing wallet,
-  // make it the primary currency
-  // This is because the total banner category limits would be incorrect
-  // (Would not default to a factor of one since we loop through the wallets,
-  // not the wallets that the limits exist in)
-  //
-  // Also delete any spending category limit that is not tied to any category
-  Future<bool> fixWanderingCategoryLimitsInBudget({
-    required AllWallets allWallets,
-  }) async {
-    List<CategoryBudgetLimit> wanderingLimits =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.walletFk.isNotIn(allWallets.indexedByPk.keys)))
-            .get();
-    for (CategoryBudgetLimit limit in wanderingLimits) {
-      await createOrUpdateCategoryLimit(
-          limit.copyWith(walletFk: appStateSettings["selectedWalletPk"]));
-    }
-
-    //Remove limits not belonging to a category
-    List<TransactionCategory> allCategories = await select(categories).get();
-    List<String> categoryKeys = allCategories.map((e) => e.categoryPk).toList();
-    List<CategoryBudgetLimit> wanderingCategoryLimits =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.categoryFk.isNotIn(categoryKeys)))
-            .get();
-    for (CategoryBudgetLimit limit in wanderingCategoryLimits) {
-      await deleteCategoryBudgetLimit(limit.categoryLimitPk);
-    }
-    if (wanderingCategoryLimits.isNotEmpty)
-      print("Deleted wandering spending limits with no category");
-
-    //Remove limits not belonging to a budget
-    List<Budget> allBudgets = await select(budgets).get();
-    List<String> budgetKeys = allBudgets.map((e) => e.budgetPk).toList();
-    List<CategoryBudgetLimit> wanderingBudgetLimits =
-        await (select(categoryBudgetLimits)
-              ..where((t) => t.budgetFk.isNotIn(budgetKeys)))
-            .get();
-    for (CategoryBudgetLimit limit in wanderingBudgetLimits) {
-      await deleteCategoryBudgetLimit(limit.categoryLimitPk);
-    }
-    if (wanderingBudgetLimits.isNotEmpty)
-      print("Deleted wandering spending limits with no budget");
-
-    List<String> duplicatedCategoryLimits = await customSelect(
-      '''
-        SELECT * FROM category_budget_limits
-        WHERE category_limit_pk NOT IN (
-          SELECT MAX(category_limit_pk) FROM category_budget_limits
-          GROUP BY budget_fk, category_fk
-        )
-      ''',
-      readsFrom: {categoryBudgetLimits},
-    ).map((row) => row.read<String>('category_limit_pk')).get();
-    for (String limitPkDuplicate in duplicatedCategoryLimits) {
-      await deleteCategoryBudgetLimit(limitPkDuplicate);
-    }
-    if (duplicatedCategoryLimits.isNotEmpty)
-      print(
-          "Deleted wandering spending limits that duplicate a budget AND category id");
-
-    return true;
-  }
-
-  Stream<double?> watchTotalOfCategoryLimitsInBudgetWithCategories({
-    required AllWallets allWallets,
-    required String budgetPk,
-    required List<String>? categoryPks,
-    required List<String>? categoryPksExclude,
-    required bool isAbsoluteSpendingLimit,
-  }) {
-    if (isAbsoluteSpendingLimit == false) {
-      final totalAmt = categoryBudgetLimits.amount.sum();
-      JoinedSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-          query;
-
-      query = selectOnly(categoryBudgetLimits)
-        ..join([
-          leftOuterJoin(categories,
-              categories.categoryPk.equalsExp(categoryBudgetLimits.categoryFk))
-        ])
-        ..addColumns([totalAmt])
-        ..where(categories.mainCategoryPk.isNull() &
-            categoryBudgetLimits.budgetFk.equals(budgetPk) &
-            isInCategory(
-                categoryBudgetLimits, categoryPks, categoryPksExclude));
-
-      return query.map((row) => row.read(totalAmt)).watchSingleOrNull();
-    } else {
-      List<Stream<double?>> mergedStreams = [];
-      for (TransactionWallet wallet in allWallets.list) {
-        final totalAmt = categoryBudgetLimits.amount.sum();
-        JoinedSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-            query;
-
-        query = selectOnly(categoryBudgetLimits)
-          ..join([
-            leftOuterJoin(
-                categories,
-                categories.categoryPk
-                    .equalsExp(categoryBudgetLimits.categoryFk))
-          ])
-          ..addColumns([totalAmt])
-          ..where(categoryBudgetLimits.walletFk.equals(wallet.walletPk) &
-              categories.mainCategoryPk.isNull() &
-              categoryBudgetLimits.budgetFk.equals(budgetPk) &
-              isInCategory(
-                  categoryBudgetLimits, categoryPks, categoryPksExclude));
-
-        mergedStreams.add(query
-            .map(((row) =>
-                (row.read(totalAmt) ?? 0) *
-                (amountRatioToPrimaryCurrency(allWallets, wallet.currency))))
-            .watchSingle());
-      }
-
-      return totalDoubleStream(mergedStreams);
-    }
-  }
-
-  Stream<double?> watchTotalOfCategoryLimitsInBudgetWithSubCategories(
-      {required AllWallets allWallets,
-      required String mainCategoryPk,
-      required String budgetPk,
-      required List<String>? categoryPks,
-      required List<String>? categoryPksExclude,
-      required bool isAbsoluteSpendingLimit}) {
-    if (isAbsoluteSpendingLimit == false) {
-      final totalAmt = categoryBudgetLimits.amount.sum();
-      JoinedSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-          query;
-
-      query = selectOnly(categoryBudgetLimits)
-        ..join([
-          leftOuterJoin(categories,
-              categories.categoryPk.equalsExp(categoryBudgetLimits.categoryFk))
-        ])
-        ..addColumns([totalAmt])
-        ..where(categories.mainCategoryPk.equals(mainCategoryPk) &
-            categoryBudgetLimits.budgetFk.equals(budgetPk) &
-            isInCategory(
-                categoryBudgetLimits, categoryPks, categoryPksExclude));
-
-      return query.map((row) => row.read(totalAmt)).watchSingleOrNull();
-    } else {
-      List<Stream<double?>> mergedStreams = [];
-      for (TransactionWallet wallet in allWallets.list) {
-        final totalAmt = categoryBudgetLimits.amount.sum();
-        JoinedSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-            query;
-
-        query = selectOnly(categoryBudgetLimits)
-          ..join([
-            leftOuterJoin(
-                categories,
-                categories.categoryPk
-                    .equalsExp(categoryBudgetLimits.categoryFk))
-          ])
-          ..addColumns([totalAmt])
-          ..where(categoryBudgetLimits.walletFk.equals(wallet.walletPk) &
-              categories.mainCategoryPk.equals(mainCategoryPk) &
-              categoryBudgetLimits.budgetFk.equals(budgetPk) &
-              isInCategory(
-                  categoryBudgetLimits, categoryPks, categoryPksExclude));
-
-        mergedStreams.add(query
-            .map(((row) =>
-                (row.read(totalAmt) ?? 0) *
-                (amountRatioToPrimaryCurrency(allWallets, wallet.currency))))
-            .watchSingle());
-      }
-      return totalDoubleStream(mergedStreams);
-    }
-  }
-
-  Stream<double?> watchTotalAmountObjectiveLoan(
-      AllWallets allWallets, Objective objective) {
-    List<Stream<double?>> mergedStreams = [];
-    for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt =
-          transactions.amount.sum(filter: transactions.paid.equals(true));
-      JoinedSelectStatement<$TransactionsTable, Transaction> query;
-
-      query = selectOnly(transactions)
-        ..addColumns([totalAmt])
-        ..where(transactions.objectiveLoanFk.equals(objective.objectivePk) &
-            transactions.walletFk.equals(wallet.walletPk) &
-            transactions.income.equals(!objective.income));
-
-      mergedStreams.add(query
-          .map(((row) =>
-              (row.read(totalAmt) ?? 0) *
-              (amountRatioToPrimaryCurrency(allWallets, wallet.currency))))
-          .watchSingle());
-    }
-    return totalDoubleStream(mergedStreams);
-  }
-
-  Stream<double?> watchTotalTowardsObjective(
-      AllWallets allWallets, Objective objective) {
-    List<Stream<double?>> mergedStreams = [];
-    for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt =
-          transactions.amount.sum(filter: transactions.paid.equals(true));
-      JoinedSelectStatement<$TransactionsTable, Transaction> query;
-
-      query = selectOnly(transactions)
-        ..addColumns([totalAmt])
-        ..where((objective.type == ObjectiveType.loan
-                ? transactions.objectiveLoanFk.equals(objective.objectivePk)
-                : transactions.objectiveFk.equals(objective.objectivePk)) &
-            transactions.walletFk.equals(wallet.walletPk));
-
-      mergedStreams.add(query
-          .map(((row) =>
-              (row.read(totalAmt) ?? 0) *
-              (amountRatioToPrimaryCurrency(allWallets, wallet.currency))))
-          .watchSingle());
-    }
-    return totalDoubleStream(mergedStreams);
-  }
-
-  Future<double?> getTotalTowardsObjective(AllWallets allWallets,
-      String objectivePk, ObjectiveType objectiveType) async {
-    double totalAmount = 0;
-    for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt =
-          transactions.amount.sum(filter: transactions.paid.equals(true));
-      JoinedSelectStatement<$TransactionsTable, Transaction> query;
-
-      query = selectOnly(transactions)
-        ..addColumns([totalAmt])
-        ..where(
-          (objectiveType == ObjectiveType.loan
-                  ? transactions.objectiveLoanFk.equals(objectivePk)
-                  : transactions.objectiveFk.equals(objectivePk)) &
-              transactions.walletFk.equals(wallet.walletPk),
-        );
-
-      totalAmount += await query
-          .map(((row) =>
-              (row.read(totalAmt) ?? 0) *
-              (amountRatioToPrimaryCurrency(allWallets, wallet.currency))))
-          .getSingle();
-    }
-    return totalAmount;
-  }
-
   Stream<double?> watchTotalSpentGivenList(
       AllWallets allWallets, List<String> transactionPks) {
     List<Stream<double?>> mergedStreams = [];
@@ -4730,87 +3619,6 @@ class FinanceDatabase extends _$FinanceDatabase {
           ..orderBy([(b) => OrderingTerm.desc(b.dateCreated)])
           ..limit(limit ?? DEFAULT_LIMIT))
         .watch();
-  }
-
-  Stream<double?> watchTotalOfBudget({
-    required AllWallets allWallets,
-    required DateTime start,
-    required DateTime end,
-    required List<String>? categoryFks,
-    required List<String>? categoryFksExclude,
-    required List<BudgetTransactionFilters>? budgetTransactionFilters,
-    required List<String>? memberTransactionFilters,
-    String? member,
-    String? onlyShowTransactionsBelongingToBudgetPk,
-    Budget? budget,
-    bool allTime = false,
-    List<String>? walletPks,
-    bool? isIncome = null,
-    bool followCustomPeriodCycle = false,
-    String? mainCategoryPkIfSubCategories,
-    String cycleSettingsExtension = "",
-    SearchFilters? searchFilters,
-    DateTimeRange? forcedDateTimeRange,
-    bool paidOnly = true,
-  }) {
-    DateTime startDate = start.justDay();
-    DateTime endDate = end.justDay();
-    // we have to convert currencies to account for all wallets
-    List<Stream<double?>> mergedStreams = [];
-    for (TransactionWallet wallet in allWallets.list) {
-      if (walletPks != null && walletPks.contains(wallet.walletPk) == false)
-        continue;
-      final totalAmt = transactions.amount.sum(
-          filter: paidOnly == true
-              ? transactions.paid.equals(true)
-              : Constant(true));
-      final query = selectOnly(transactions)
-        ..addColumns([totalAmt])
-        // This query should match that of the one below!
-        // watchTotalSpentInEachCategoryInTimeRangeFromCategories
-        // If you make changes to this, make changes here: watchTotalSpentInEachCategoryInTimeRangeFromCategories
-        ..where(onlyShowIfFollowsSearchFilters(
-              transactions,
-              searchFilters,
-              joinedWithSubcategoriesTable: null,
-              joinedWithCategories: false,
-              joinedWithBudgets: false,
-              joinedWithObjectives: false,
-              joinedWithObjectiveLoans: null,
-            ) &
-            onlyShowBasedOnTimeRange(transactions, startDate, endDate, budget,
-                allTime: allTime) &
-            isInCategory(transactions, categoryFks, categoryFksExclude) &
-            onlyShowBasedOnWalletFks(transactions, budget?.walletFks) &
-            onlyShowIfNotBalanceCorrection(transactions, isIncome) &
-            onlyShowIfFollowCustomPeriodCycle(
-              transactions,
-              followCustomPeriodCycle,
-              cycleSettingsExtension: cycleSettingsExtension,
-              forcedDateTimeRange: forcedDateTimeRange,
-            ) &
-            // evaluateIfNull(tbl.income.equals(income ?? false), income, true) &
-            transactions.walletFk.equals(wallet.walletPk) &
-            onlyShowIfFollowsFilters(transactions,
-                budget: budget,
-                budgetTransactionFilters: budgetTransactionFilters,
-                memberTransactionFilters: memberTransactionFilters) &
-            onlyShowIfMember(transactions, member) &
-            onlyShowBasedOnIncome(transactions, isIncome) &
-            onlyShowIfNotExcludedFromBudget(transactions, budget?.budgetPk) &
-            onlyShowIfCertainBudget(
-                transactions, onlyShowTransactionsBelongingToBudgetPk) &
-            (mainCategoryPkIfSubCategories == null
-                ? Constant(true)
-                : transactions.categoryFk
-                    .equals(mainCategoryPkIfSubCategories)));
-      mergedStreams.add(query
-          .map((row) =>
-              (row.read(totalAmt) ?? 0) *
-              (amountRatioToPrimaryCurrency(allWallets, wallet.currency)))
-          .watchSingle());
-    }
-    return totalDoubleStream(mergedStreams);
   }
 
   // The total amount of that category will always be that last column
@@ -5395,35 +4203,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     return query.map((row) => row.read(totalCount)).get();
   }
 
-  Future<List<int?>> getTotalCountOfObjectives(
-      {required ObjectiveType objectiveType}) async {
-    final totalCount = objectives.objectivePk.count();
-    final query = selectOnly(objectives)
-      ..where(objectives.type.equals(objectiveType.index))
-      ..addColumns([totalCount]);
-    return query.map((row) => row.read(totalCount)).get();
-  }
-
-  Future<int?> getTotalCountOfTransactionsInBudget(String budgetPk) async {
-    final totalCount = transactions.transactionPk.count();
-    final query = selectOnly(transactions)
-      ..where(transactions.sharedReferenceBudgetPk.equals(budgetPk))
-      ..addColumns([totalCount]);
-    final result = await query.map((row) => row.read(totalCount)).getSingle();
-    return result;
-  }
-
-  (Stream<int?>, Future<int?>) getTotalCountOfTransactionsInObjective(
-      String objectivePk) {
-    final totalCount = transactions.transactionPk.count();
-    final query = selectOnly(transactions)
-      ..where(transactions.objectiveFk.equals(objectivePk) |
-          transactions.objectiveLoanFk.equals(objectivePk))
-      ..addColumns([totalCount]);
-    final result = query.map((row) => row.read(totalCount));
-    return (result.watchSingle(), result.getSingle());
-  }
-
   // get all transactions that occurred in a given time period that belong to categories
   Stream<List<Transaction>> getTransactionsInTimeRangeFromCategories(
     DateTime start,
@@ -5812,15 +4591,6 @@ class FinanceDatabase extends _$FinanceDatabase {
     print(closeBalanceCorrection);
     return await createOrUpdateTransaction(closeBalanceCorrection,
         insert: false);
-  }
-
-  Stream<List<Budget>> watchAllExcludedTransactionsBudgetsInUse() {
-    return customSelect(
-      "SELECT DISTINCT budgets.* FROM transactions INNER JOIN budgets ON transactions.budget_fks_exclude LIKE '%' || budgets.budget_pk || '%'",
-      readsFrom: {transactions, budgets},
-    ).watch().map((rows) {
-      return rows.map((row) => budgets.map(row.data)).toList();
-    });
   }
 
   Future<int> fixTransactionPolarity() async {
