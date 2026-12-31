@@ -718,28 +718,12 @@ class FinanceDatabase extends _$FinanceDatabase {
   @override
   MigrationStrategy get migration => _migrationStrategy;
 
-  Future<void> deleteEverything() {
-    return transaction(() async {
-      for (final table in allTables) {
-        await delete(table).go();
-      }
-    });
-  }
-
   Stream<List<ScannerTemplate>> watchAllScannerTemplates(
       {int? limit, int? offset}) {
     return (select(scannerTemplates)
           ..orderBy([(s) => OrderingTerm.asc(s.dateCreated)])
           ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
         .watch();
-  }
-
-  Future<List<ScannerTemplate>> getAllScannerTemplates(
-      {int? limit, int? offset}) {
-    return (select(scannerTemplates)
-          ..orderBy([(s) => OrderingTerm.asc(s.dateCreated)])
-          ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .get();
   }
 
   //Overwrite settings entry, it will always have id 0

@@ -610,11 +610,4 @@ extension TransactionFilterQueries on FinanceDatabase {
                 tbl.budgetFksExclude.contains(budgetPk).not())
         : Constant(true));
   }
-
-  Expression<bool> onlyShowIfCertainObjective(
-      $TransactionsTable tbl, String? objectivePk) {
-    return (objectivePk != null
-        ? tbl.objectiveFk.equals(objectivePk)
-        : Constant(true));
-  }
 }
