@@ -387,6 +387,436 @@ class _AddObjectivePageState extends State<AddObjectivePage>
     }
   }
 
+  Widget _buildSaveButton(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.bottomCenter,
+      child: selectedTitle == "" || selectedTitle == null
+          ? SaveBottomButton(
+              label: "set-name".tr(),
+              onTap: () async {
+                FocusScope.of(context).unfocus();
+                Future.delayed(Duration(milliseconds: 100), () {
+                  _titleFocusNode.requestFocus();
+                });
+              },
+              disabled: false,
+            )
+          : selectedAmount == 0 &&
+                  widget.objective == null &&
+                  isDifferenceOnlyLoan == false
+              ? SaveBottomButton(
+                  label: "set-amount".tr(),
+                  onTap: () async {
+                    selectAmount(context);
+                  },
+                  disabled: false,
+                )
+              : SaveBottomButton(
+                  label: widget.objective == null
+                      ? objectiveType == ObjectiveType.loan
+                          ? "add-loan".tr()
+                          : "add-goal".tr()
+                      : "save-changes".tr(),
+                  onTap: () async {
+                    await addObjective();
+                  },
+                  disabled: !(canAddObjective ?? false),
+                ),
+    );
+  }
+
+  Widget _buildTypeSelector(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 13),
+      // Flip the order if ObjectiveType.loan
+      child: Row(
+        children: [
+          Expanded(
+            child: AnimatedOpacity(
+              duration: Duration(milliseconds: 500),
+              opacity: isDifferenceOnlyLoan ? 0.5 : 1,
+              child: IncomeExpenseTabSelector(
+                hasBorderRadius: true,
+                onTabChanged: (isIncome) {
+                  if (objectiveType == ObjectiveType.loan) {
+                    setSelectedIncome(!isIncome);
+                  } else {
+                    setSelectedIncome(isIncome);
+                  }
+                },
+                initialTabIsIncome: objectiveType == ObjectiveType.loan
+                    ? !selectedIncome
+                    : selectedIncome,
+                syncWithInitial: true,
+                expenseLabel: objectiveType == ObjectiveType.goal
+                    ? "expense-goal".tr()
+                    : objectiveType == ObjectiveType.loan
+                        ? "lent".tr()
+                        : "",
+                incomeLabel: objectiveType == ObjectiveType.goal
+                    ? "savings-goal".tr()
+                    : objectiveType == ObjectiveType.loan
+                        ? "borrowed".tr()
+                        : "",
+                showIcons: objectiveType != ObjectiveType.loan,
+                expenseCustomIcon: objectiveType == ObjectiveType.goal
+                    ? null
+                    : Icon(
+                        getTransactionTypeIcon(TransactionSpecialType.credit),
+                      ),
+                incomeCustomIcon: objectiveType == ObjectiveType.goal
+                    ? null
+                    : Icon(
+                        getTransactionTypeIcon(TransactionSpecialType.debt),
+                      ),
+              ),
+            ),
+          ),
+          if (appStateSettings["longTermLoansDifferenceFeature"] == true &&
+              (widget.objectiveType == ObjectiveType.loan ||
+                  widget.objective?.type == ObjectiveType.loan))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 7),
+              child: ButtonIcon(
+                onTap: () {
+                  setState(() {
+                    if (isDifferenceOnlyLoan) {
+                      selectedAmount = 0;
+                    }
+                    isDifferenceOnlyLoan = !isDifferenceOnlyLoan;
+                  });
+                  determineBottomButton();
+                },
+                icon: UserSettings.outlinedIcons
+                    ? Icons.hourglass_empty_outlined
+                    : Icons.hourglass_empty_rounded,
+                color: isDifferenceOnlyLoan == false
+                    ? null
+                    : Theme.of(context).colorScheme.tertiaryContainer,
+                iconColor: isDifferenceOnlyLoan == false
+                    ? null
+                    : Theme.of(context).colorScheme.onTertiaryContainer,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIconAndTitle(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        Tappable(
+          onTap: () {
+            openBottomSheet(
+              context,
+              PopupFramework(
+                title: "select-icon".tr(),
+                child: SelectCategoryImage(
+                  setSelectedImage: setSelectedImage,
+                  setSelectedEmoji: setSelectedEmoji,
+                  selectedImage:
+                      "assets/categories/" + selectedImage.toString(),
+                  setSelectedTitle: (String? titleRecommendation) {},
+                ),
+              ),
+              showScrollbar: true,
+            );
+          },
+          color: Colors.transparent,
+          child: IconPreview(
+            selectedImage: selectedImage,
+            selectedEmoji: selectedEmoji,
+            selectedColor: selectedColor,
+          ),
+        ),
+        Expanded(
+          child: IntrinsicWidth(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 20, bottom: 40),
+              child: TextInput(
+                autoFocus: kIsWeb && getIsFullScreen(context),
+                focusNode: _titleFocusNode,
+                labelText: "name-placeholder".tr(),
+                bubbly: false,
+                onChanged: (text) {
+                  setSelectedTitle(text);
+                },
+                padding: EdgeInsetsDirectional.zero,
+                fontSize: getIsFullScreen(context) ? 34 : 27,
+                fontWeight: FontWeight.bold,
+                topContentPadding: 40,
+                initialValue: selectedTitle,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildColorSelector(BuildContext context) {
+    return Container(
+      height: 65,
+      child: SelectColor(
+        horizontalList: true,
+        selectedColor: selectedColor,
+        setSelectedColor: setSelectedColor,
+        previewBuilder: (color) => IconPreview(
+          selectedImage: selectedImage,
+          selectedEmoji: selectedEmoji,
+          selectedColor: color,
+          switcherDuration: Duration.zero,
+          smallPreview: true,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
+    return OutlinedContainer(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 8.0),
+        child: Column(
+          children: [
+            widget.objective != null && objectiveType == ObjectiveType.loan
+                ? TipBox(
+                    borderRadius: 0,
+                    onTap: () {
+                      pushRoute(
+                        context,
+                        AddTransactionPage(
+                          routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+                          selectedObjective: widget.objective,
+                          selectedIncome: !selectedIncome,
+                        ),
+                      );
+                    },
+                    text: selectedIncome
+                        ? "change-loan-amount-tip-lent".tr()
+                        : "change-loan-amount-tip-borrowed".tr(),
+                    settingsString: null,
+                  )
+                : isDifferenceOnlyLoan
+                    ? SizedBox.shrink()
+                    : _buildAmount(context),
+            if (isDifferenceOnlyLoan != true)
+              HorizontalBreakAbove(
+                child: Center(
+                  child: SelectDateRange(
+                    padding: EdgeInsetsDirectional.only(bottom: 8),
+                    initialStartDate: selectedStartDate,
+                    initialEndDate: selectedEndDate,
+                    onSelectedStartDate: setSelectedStartDate,
+                    onSelectedEndDate: setSelectedEndDate,
+                  ),
+                ),
+              ),
+            if (widget.objective != null &&
+                objectiveType == ObjectiveType.loan &&
+                isDifferenceOnlyLoan == false)
+              _buildTotalOffset(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAmount(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 14),
+          child: AnimatedSizeSwitcher(
+            child: TextFont(
+              key: ValueKey(selectedIncome.toString()),
+              text: objectiveType == ObjectiveType.loan
+                  ? selectedIncome
+                      ? "lent".tr()
+                      : "borrowed".tr()
+                  : "goal".tr() + " ",
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        TappableTextEntry(
+          title: convertToMoney(
+            alwaysShow: true,
+            Provider.of<AllWallets>(context),
+            selectedAmount,
+            currencyKey: Provider.of<AllWallets>(context, listen: true)
+                .indexedByPk[selectedWalletPk]
+                ?.currency,
+          ),
+          placeholder: convertToMoney(
+            alwaysShow: true,
+            Provider.of<AllWallets>(context),
+            0,
+            currencyKey: Provider.of<AllWallets>(context, listen: true)
+                .indexedByPk[selectedWalletPk]
+                ?.currency,
+          ),
+          showPlaceHolderWhenTextEquals: convertToMoney(
+            alwaysShow: true,
+            Provider.of<AllWallets>(context),
+            0,
+            currencyKey: Provider.of<AllWallets>(context, listen: true)
+                .indexedByPk[selectedWalletPk]
+                ?.currency,
+          ),
+          onTap: () {
+            selectAmount(context);
+          },
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+          internalPadding:
+              EdgeInsetsDirectional.symmetric(vertical: 2, horizontal: 4),
+          padding: EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 5),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTotalOffset(BuildContext context) {
+    return HorizontalBreakAbove(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(5.0),
+        child: Column(
+          children: [
+            HeaderWithIconAndInfo(
+              padding:
+                  const EdgeInsetsDirectional.symmetric(horizontal: 20 - 5.0),
+              iconData: UserSettings.outlinedIcons
+                  ? Icons.exposure_outlined
+                  : Icons.exposure_rounded,
+              iconScale: 1,
+              text: "total-offset".tr(),
+              infoButton: IconButtonScaled(
+                iconData: UserSettings.outlinedIcons
+                    ? Icons.info_outlined
+                    : Icons.info_outline_rounded,
+                iconSize: 16,
+                scale: 1.6,
+                onTap: () {
+                  openPopup(
+                    context,
+                    title: "total-offset".tr(),
+                    description: "total-offset-description".tr(),
+                    icon: UserSettings.outlinedIcons
+                        ? Icons.exposure_outlined
+                        : Icons.exposure_rounded,
+                    onSubmit: () {
+                      popRoute(context);
+                    },
+                    onSubmitLabel: "ok".tr(),
+                  );
+                },
+              ),
+            ),
+            TappableTextEntry(
+              title: convertToMoney(
+                alwaysShow: true,
+                Provider.of<AllWallets>(context),
+                selectedAmount,
+                currencyKey: Provider.of<AllWallets>(context, listen: true)
+                    .indexedByPk[selectedWalletPk]
+                    ?.currency,
+              ),
+              placeholder: convertToMoney(
+                alwaysShow: true,
+                Provider.of<AllWallets>(context),
+                0,
+                currencyKey: Provider.of<AllWallets>(context, listen: true)
+                    .indexedByPk[selectedWalletPk]
+                    ?.currency,
+              ),
+              showPlaceHolderWhenTextEquals: convertToMoney(
+                alwaysShow: true,
+                Provider.of<AllWallets>(context),
+                0,
+                currencyKey: Provider.of<AllWallets>(context, listen: true)
+                    .indexedByPk[selectedWalletPk]
+                    ?.currency,
+              ),
+              onTap: () {
+                selectAmount(context, allowZero: true);
+              },
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              internalPadding:
+                  EdgeInsetsDirectional.symmetric(vertical: 2, horizontal: 4),
+              padding:
+                  EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 5),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                  start: 8, end: 8, bottom: 8, top: 2),
+              child: _buildTotalWithOffset(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTotalWithOffset(BuildContext context) {
+    return StreamBuilder<Objective>(
+      stream: database.getObjective(widget.objective?.objectivePk ?? "0"),
+      builder: (context, snapshot) {
+        if (snapshot.data == null) return SizedBox.shrink();
+        Objective objective = snapshot.data!.copyWith(
+          income: selectedIncome,
+          amount: 0,
+          walletFk: selectedWalletPk,
+        );
+        return WatchTotalAndAmountOfObjective(
+          objective: objective,
+          builder: (double objectiveAmount, double totalAmount,
+              double percentageTowardsGoal) {
+            double selectedAmountConverted = selectedAmount *
+                amountRatioToPrimaryCurrency(
+                  Provider.of<AllWallets>(context),
+                  Provider.of<AllWallets>(context)
+                      .indexedByPk[objective.walletFk]
+                      ?.currency,
+                );
+            return TextFont(
+              text: (selectedIncome ? "lent".tr() : "borrowed".tr()) +
+                  " " +
+                  "total".tr() +
+                  ": " +
+                  convertToMoney(
+                    alwaysShow: true,
+                    Provider.of<AllWallets>(context),
+                    selectedAmountConverted,
+                  ) +
+                  " + " +
+                  convertToMoney(
+                    alwaysShow: true,
+                    Provider.of<AllWallets>(context),
+                    objectiveAmount,
+                  ) +
+                  " = " +
+                  convertToMoney(
+                    alwaysShow: true,
+                    Provider.of<AllWallets>(context),
+                    objectiveAmount + selectedAmountConverted,
+                  ),
+              fontSize: 14.5,
+              textAlign: TextAlign.center,
+              textColor: getColor(context, "textLight"),
+              maxLines: 4,
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -463,191 +893,16 @@ class _AddObjectivePageState extends State<AddObjectivePage>
             ],
           ),
         ],
-        staticOverlay: Align(
-          alignment: AlignmentDirectional.bottomCenter,
-          child: selectedTitle == "" || selectedTitle == null
-              ? SaveBottomButton(
-                  label: "set-name".tr(),
-                  onTap: () async {
-                    FocusScope.of(context).unfocus();
-                    Future.delayed(Duration(milliseconds: 100), () {
-                      _titleFocusNode.requestFocus();
-                    });
-                  },
-                  disabled: false,
-                )
-              : selectedAmount == 0 &&
-                      widget.objective == null &&
-                      isDifferenceOnlyLoan == false
-                  ? SaveBottomButton(
-                      label: "set-amount".tr(),
-                      onTap: () async {
-                        selectAmount(context);
-                      },
-                      disabled: false,
-                    )
-                  : SaveBottomButton(
-                      label: widget.objective == null
-                          ? objectiveType == ObjectiveType.loan
-                              ? "add-loan".tr()
-                              : "add-goal".tr()
-                          : "save-changes".tr(),
-                      onTap: () async {
-                        await addObjective();
-                      },
-                      disabled: !(canAddObjective ?? false),
-                    ),
-        ),
+        staticOverlay: _buildSaveButton(context),
         slivers: [
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 13),
-              // Flip the order if ObjectiveType.loan
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AnimatedOpacity(
-                      duration: Duration(milliseconds: 500),
-                      opacity: isDifferenceOnlyLoan ? 0.5 : 1,
-                      child: IncomeExpenseTabSelector(
-                        hasBorderRadius: true,
-                        onTabChanged: (isIncome) {
-                          if (objectiveType == ObjectiveType.loan) {
-                            setSelectedIncome(!isIncome);
-                          } else {
-                            setSelectedIncome(isIncome);
-                          }
-                        },
-                        initialTabIsIncome: objectiveType == ObjectiveType.loan
-                            ? !selectedIncome
-                            : selectedIncome,
-                        syncWithInitial: true,
-                        expenseLabel: objectiveType == ObjectiveType.goal
-                            ? "expense-goal".tr()
-                            : objectiveType == ObjectiveType.loan
-                                ? "lent".tr()
-                                : "",
-                        incomeLabel: objectiveType == ObjectiveType.goal
-                            ? "savings-goal".tr()
-                            : objectiveType == ObjectiveType.loan
-                                ? "borrowed".tr()
-                                : "",
-                        showIcons: objectiveType != ObjectiveType.loan,
-                        expenseCustomIcon: objectiveType == ObjectiveType.goal
-                            ? null
-                            : Icon(
-                                getTransactionTypeIcon(
-                                    TransactionSpecialType.credit),
-                              ),
-                        incomeCustomIcon: objectiveType == ObjectiveType.goal
-                            ? null
-                            : Icon(
-                                getTransactionTypeIcon(
-                                    TransactionSpecialType.debt),
-                              ),
-                      ),
-                    ),
-                  ),
-                  if (appStateSettings["longTermLoansDifferenceFeature"] ==
-                          true &&
-                      (widget.objectiveType == ObjectiveType.loan ||
-                          widget.objective?.type == ObjectiveType.loan))
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 7),
-                      child: ButtonIcon(
-                        onTap: () {
-                          setState(() {
-                            if (isDifferenceOnlyLoan) {
-                              selectedAmount = 0;
-                            }
-                            isDifferenceOnlyLoan = !isDifferenceOnlyLoan;
-                          });
-                          determineBottomButton();
-                        },
-                        icon: UserSettings.outlinedIcons
-                            ? Icons.hourglass_empty_outlined
-                            : Icons.hourglass_empty_rounded,
-                        color: isDifferenceOnlyLoan == false
-                            ? null
-                            : Theme.of(context).colorScheme.tertiaryContainer,
-                        iconColor: isDifferenceOnlyLoan == false
-                            ? null
-                            : Theme.of(context).colorScheme.onTertiaryContainer,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            child: _buildTypeSelector(context),
           ),
           SliverToBoxAdapter(
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Tappable(
-                  onTap: () {
-                    openBottomSheet(
-                      context,
-                      PopupFramework(
-                        title: "select-icon".tr(),
-                        child: SelectCategoryImage(
-                          setSelectedImage: setSelectedImage,
-                          setSelectedEmoji: setSelectedEmoji,
-                          selectedImage:
-                              "assets/categories/" + selectedImage.toString(),
-                          setSelectedTitle: (String? titleRecommendation) {},
-                        ),
-                      ),
-                      showScrollbar: true,
-                    );
-                  },
-                  color: Colors.transparent,
-                  child: IconPreview(
-                    selectedImage: selectedImage,
-                    selectedEmoji: selectedEmoji,
-                    selectedColor: selectedColor,
-                  ),
-                ),
-                Expanded(
-                  child: IntrinsicWidth(
-                    child: Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(end: 20, bottom: 40),
-                      child: TextInput(
-                        autoFocus: kIsWeb && getIsFullScreen(context),
-                        focusNode: _titleFocusNode,
-                        labelText: "name-placeholder".tr(),
-                        bubbly: false,
-                        onChanged: (text) {
-                          setSelectedTitle(text);
-                        },
-                        padding: EdgeInsetsDirectional.zero,
-                        fontSize: getIsFullScreen(context) ? 34 : 27,
-                        fontWeight: FontWeight.bold,
-                        topContentPadding: 40,
-                        initialValue: selectedTitle,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: _buildIconAndTitle(context),
           ),
           SliverToBoxAdapter(
-            child: Container(
-              height: 65,
-              child: SelectColor(
-                horizontalList: true,
-                selectedColor: selectedColor,
-                setSelectedColor: setSelectedColor,
-                previewBuilder: (color) => IconPreview(
-                  selectedImage: selectedImage,
-                  selectedEmoji: selectedEmoji,
-                  selectedColor: color,
-                  switcherDuration: Duration.zero,
-                  smallPreview: true,
-                ),
-              ),
-            ),
+            child: _buildColorSelector(context),
           ),
           SliverToBoxAdapter(
             child: SizedBox(
@@ -658,278 +913,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 20),
-                child: OutlinedContainer(
-                  child: Padding(
-                    padding:
-                        const EdgeInsetsDirectional.symmetric(vertical: 8.0),
-                    child: Column(
-                      children: [
-                        widget.objective != null &&
-                                objectiveType == ObjectiveType.loan
-                            ? TipBox(
-                                borderRadius: 0,
-                                onTap: () {
-                                  pushRoute(
-                                    context,
-                                    AddTransactionPage(
-                                      routesToPopAfterDelete:
-                                          RoutesToPopAfterDelete.None,
-                                      selectedObjective: widget.objective,
-                                      selectedIncome: !selectedIncome,
-                                    ),
-                                  );
-                                },
-                                text: selectedIncome
-                                    ? "change-loan-amount-tip-lent".tr()
-                                    : "change-loan-amount-tip-borrowed".tr(),
-                                settingsString: null,
-                              )
-                            : isDifferenceOnlyLoan
-                                ? SizedBox.shrink()
-                                : Wrap(
-                                    alignment: WrapAlignment.center,
-                                    crossAxisAlignment: WrapCrossAlignment.end,
-                                    children: [
-                                      Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.only(
-                                                bottom: 14),
-                                        child: AnimatedSizeSwitcher(
-                                          child: TextFont(
-                                            key: ValueKey(
-                                                selectedIncome.toString()),
-                                            text: objectiveType ==
-                                                    ObjectiveType.loan
-                                                ? selectedIncome
-                                                    ? "lent".tr()
-                                                    : "borrowed".tr()
-                                                : "goal".tr() + " ",
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      TappableTextEntry(
-                                        title: convertToMoney(
-                                          alwaysShow: true,
-                                          Provider.of<AllWallets>(context),
-                                          selectedAmount,
-                                          currencyKey: Provider.of<AllWallets>(
-                                                  context,
-                                                  listen: true)
-                                              .indexedByPk[selectedWalletPk]
-                                              ?.currency,
-                                        ),
-                                        placeholder: convertToMoney(
-                                          alwaysShow: true,
-                                          Provider.of<AllWallets>(context),
-                                          0,
-                                          currencyKey: Provider.of<AllWallets>(
-                                                  context,
-                                                  listen: true)
-                                              .indexedByPk[selectedWalletPk]
-                                              ?.currency,
-                                        ),
-                                        showPlaceHolderWhenTextEquals:
-                                            convertToMoney(
-                                          alwaysShow: true,
-                                          Provider.of<AllWallets>(context),
-                                          0,
-                                          currencyKey: Provider.of<AllWallets>(
-                                                  context,
-                                                  listen: true)
-                                              .indexedByPk[selectedWalletPk]
-                                              ?.currency,
-                                        ),
-                                        onTap: () {
-                                          selectAmount(context);
-                                        },
-                                        fontSize: 32,
-                                        fontWeight: FontWeight.bold,
-                                        internalPadding:
-                                            EdgeInsetsDirectional.symmetric(
-                                                vertical: 2, horizontal: 4),
-                                        padding:
-                                            EdgeInsetsDirectional.symmetric(
-                                                vertical: 10, horizontal: 5),
-                                      ),
-                                    ],
-                                  ),
-                        if (isDifferenceOnlyLoan != true)
-                          HorizontalBreakAbove(
-                            child: Center(
-                              child: SelectDateRange(
-                                padding: EdgeInsetsDirectional.only(bottom: 8),
-                                initialStartDate: selectedStartDate,
-                                initialEndDate: selectedEndDate,
-                                onSelectedStartDate: setSelectedStartDate,
-                                onSelectedEndDate: setSelectedEndDate,
-                              ),
-                            ),
-                          ),
-                        if (widget.objective != null &&
-                            objectiveType == ObjectiveType.loan &&
-                            isDifferenceOnlyLoan == false)
-                          HorizontalBreakAbove(
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.all(5.0),
-                              child: Column(
-                                children: [
-                                  HeaderWithIconAndInfo(
-                                    padding:
-                                        const EdgeInsetsDirectional.symmetric(
-                                            horizontal: 20 - 5.0),
-                                    iconData: UserSettings.outlinedIcons
-                                        ? Icons.exposure_outlined
-                                        : Icons.exposure_rounded,
-                                    iconScale: 1,
-                                    text: "total-offset".tr(),
-                                    infoButton: IconButtonScaled(
-                                      iconData:
-                                          UserSettings.outlinedIcons
-                                              ? Icons.info_outlined
-                                              : Icons.info_outline_rounded,
-                                      iconSize: 16,
-                                      scale: 1.6,
-                                      onTap: () {
-                                        openPopup(
-                                          context,
-                                          title: "total-offset".tr(),
-                                          description:
-                                              "total-offset-description".tr(),
-                                          icon:
-                                              UserSettings.outlinedIcons
-                                                  ? Icons.exposure_outlined
-                                                  : Icons.exposure_rounded,
-                                          onSubmit: () {
-                                            popRoute(context);
-                                          },
-                                          onSubmitLabel: "ok".tr(),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  TappableTextEntry(
-                                    title: convertToMoney(
-                                      alwaysShow: true,
-                                      Provider.of<AllWallets>(context),
-                                      selectedAmount,
-                                      currencyKey: Provider.of<AllWallets>(
-                                              context,
-                                              listen: true)
-                                          .indexedByPk[selectedWalletPk]
-                                          ?.currency,
-                                    ),
-                                    placeholder: convertToMoney(
-                                      alwaysShow: true,
-                                      Provider.of<AllWallets>(context),
-                                      0,
-                                      currencyKey: Provider.of<AllWallets>(
-                                              context,
-                                              listen: true)
-                                          .indexedByPk[selectedWalletPk]
-                                          ?.currency,
-                                    ),
-                                    showPlaceHolderWhenTextEquals:
-                                        convertToMoney(
-                                      alwaysShow: true,
-                                      Provider.of<AllWallets>(context),
-                                      0,
-                                      currencyKey: Provider.of<AllWallets>(
-                                              context,
-                                              listen: true)
-                                          .indexedByPk[selectedWalletPk]
-                                          ?.currency,
-                                    ),
-                                    onTap: () {
-                                      selectAmount(context, allowZero: true);
-                                    },
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.bold,
-                                    internalPadding:
-                                        EdgeInsetsDirectional.symmetric(
-                                            vertical: 2, horizontal: 4),
-                                    padding: EdgeInsetsDirectional.symmetric(
-                                        vertical: 10, horizontal: 5),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                        start: 8, end: 8, bottom: 8, top: 2),
-                                    child: StreamBuilder<Objective>(
-                                      stream: database.getObjective(
-                                          widget.objective?.objectivePk ?? "0"),
-                                      builder: (context, snapshot) {
-                                        if (snapshot.data == null)
-                                          return SizedBox.shrink();
-                                        Objective objective =
-                                            snapshot.data!.copyWith(
-                                          income: selectedIncome,
-                                          amount: 0,
-                                          walletFk: selectedWalletPk,
-                                        );
-                                        return WatchTotalAndAmountOfObjective(
-                                          objective: objective,
-                                          builder: (double objectiveAmount,
-                                              double totalAmount,
-                                              double percentageTowardsGoal) {
-                                            double selectedAmountConverted =
-                                                selectedAmount *
-                                                    amountRatioToPrimaryCurrency(
-                                                      Provider.of<AllWallets>(
-                                                          context),
-                                                      Provider.of<AllWallets>(
-                                                              context)
-                                                          .indexedByPk[objective
-                                                              .walletFk]
-                                                          ?.currency,
-                                                    );
-                                            return TextFont(
-                                              text: (selectedIncome
-                                                      ? "lent".tr()
-                                                      : "borrowed".tr()) +
-                                                  " " +
-                                                  "total".tr() +
-                                                  ": " +
-                                                  convertToMoney(
-                                                    alwaysShow: true,
-                                                    Provider.of<AllWallets>(
-                                                        context),
-                                                    selectedAmountConverted,
-                                                  ) +
-                                                  " + " +
-                                                  convertToMoney(
-                                                    alwaysShow: true,
-                                                    Provider.of<AllWallets>(
-                                                        context),
-                                                    objectiveAmount,
-                                                  ) +
-                                                  " = " +
-                                                  convertToMoney(
-                                                    alwaysShow: true,
-                                                    Provider.of<AllWallets>(
-                                                        context),
-                                                    objectiveAmount +
-                                                        selectedAmountConverted,
-                                                  ),
-                                              fontSize: 14.5,
-                                              textAlign: TextAlign.center,
-                                              textColor: getColor(
-                                                  context, "textLight"),
-                                              maxLines: 4,
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+                child: _buildDetails(context),
               ),
             ),
 
