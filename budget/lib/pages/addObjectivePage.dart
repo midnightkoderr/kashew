@@ -643,41 +643,45 @@ class _AddObjectivePageState extends State<AddObjectivePage>
             ),
           ),
         ),
-        TappableTextEntry(
-          title: convertToMoney(
-            alwaysShow: true,
-            Provider.of<AllWallets>(context),
-            selectedAmount,
-            currencyKey: Provider.of<AllWallets>(context, listen: true)
-                .indexedByPk[selectedWalletPk]
-                ?.currency,
-          ),
-          placeholder: convertToMoney(
-            alwaysShow: true,
-            Provider.of<AllWallets>(context),
-            0,
-            currencyKey: Provider.of<AllWallets>(context, listen: true)
-                .indexedByPk[selectedWalletPk]
-                ?.currency,
-          ),
-          showPlaceHolderWhenTextEquals: convertToMoney(
-            alwaysShow: true,
-            Provider.of<AllWallets>(context),
-            0,
-            currencyKey: Provider.of<AllWallets>(context, listen: true)
-                .indexedByPk[selectedWalletPk]
-                ?.currency,
-          ),
-          onTap: () {
-            selectAmount(context);
-          },
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          internalPadding:
-              EdgeInsetsDirectional.symmetric(vertical: 2, horizontal: 4),
-          padding: EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 5),
-        ),
+        _buildAmountEntry(context),
       ],
+    );
+  }
+
+  Widget _buildAmountEntry(BuildContext context, {bool allowZero = false}) {
+    return TappableTextEntry(
+      title: convertToMoney(
+        alwaysShow: true,
+        Provider.of<AllWallets>(context),
+        selectedAmount,
+        currencyKey: Provider.of<AllWallets>(context, listen: true)
+            .indexedByPk[selectedWalletPk]
+            ?.currency,
+      ),
+      placeholder: convertToMoney(
+        alwaysShow: true,
+        Provider.of<AllWallets>(context),
+        0,
+        currencyKey: Provider.of<AllWallets>(context, listen: true)
+            .indexedByPk[selectedWalletPk]
+            ?.currency,
+      ),
+      showPlaceHolderWhenTextEquals: convertToMoney(
+        alwaysShow: true,
+        Provider.of<AllWallets>(context),
+        0,
+        currencyKey: Provider.of<AllWallets>(context, listen: true)
+            .indexedByPk[selectedWalletPk]
+            ?.currency,
+      ),
+      onTap: () {
+        selectAmount(context, allowZero: allowZero);
+      },
+      fontSize: 32,
+      fontWeight: FontWeight.bold,
+      internalPadding:
+          EdgeInsetsDirectional.symmetric(vertical: 2, horizontal: 4),
+      padding: EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 5),
     );
   }
 
@@ -717,41 +721,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                 },
               ),
             ),
-            TappableTextEntry(
-              title: convertToMoney(
-                alwaysShow: true,
-                Provider.of<AllWallets>(context),
-                selectedAmount,
-                currencyKey: Provider.of<AllWallets>(context, listen: true)
-                    .indexedByPk[selectedWalletPk]
-                    ?.currency,
-              ),
-              placeholder: convertToMoney(
-                alwaysShow: true,
-                Provider.of<AllWallets>(context),
-                0,
-                currencyKey: Provider.of<AllWallets>(context, listen: true)
-                    .indexedByPk[selectedWalletPk]
-                    ?.currency,
-              ),
-              showPlaceHolderWhenTextEquals: convertToMoney(
-                alwaysShow: true,
-                Provider.of<AllWallets>(context),
-                0,
-                currencyKey: Provider.of<AllWallets>(context, listen: true)
-                    .indexedByPk[selectedWalletPk]
-                    ?.currency,
-              ),
-              onTap: () {
-                selectAmount(context, allowZero: true);
-              },
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              internalPadding:
-                  EdgeInsetsDirectional.symmetric(vertical: 2, horizontal: 4),
-              padding:
-                  EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 5),
-            ),
+            _buildAmountEntry(context, allowZero: true),
             Padding(
               padding: const EdgeInsetsDirectional.only(
                   start: 8, end: 8, bottom: 8, top: 2),
@@ -817,19 +787,24 @@ class _AddObjectivePageState extends State<AddObjectivePage>
     );
   }
 
+  // Asks first when there are changes that are not saved
+  Future<void> _closePage() async {
+    if (widget.objective != null) {
+      discardChangesPopup(
+        context,
+        previousObject: widget.objective,
+        currentObject: await createObjective(),
+      );
+    } else {
+      showDiscardChangesPopupIfNotEditing();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        if (widget.objective != null) {
-          discardChangesPopup(
-            context,
-            previousObject: widget.objective,
-            currentObject: await createObjective(),
-          );
-        } else {
-          showDiscardChangesPopupIfNotEditing();
-        }
+        await _closePage();
         return false;
       },
       child: PageFramework(
@@ -843,28 +818,8 @@ class _AddObjectivePageState extends State<AddObjectivePage>
                     ? "add-loan".tr()
                     : "edit-loan".tr())
                 : "",
-        onBackButton: () async {
-          if (widget.objective != null) {
-            discardChangesPopup(
-              context,
-              previousObject: widget.objective,
-              currentObject: await createObjective(),
-            );
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
-        onDragDownToDismiss: () async {
-          if (widget.objective != null) {
-            discardChangesPopup(
-              context,
-              previousObject: widget.objective,
-              currentObject: await createObjective(),
-            );
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
+        onBackButton: _closePage,
+        onDragDownToDismiss: _closePage,
         actions: [
           CustomPopupMenuButton(
             showButtons:

@@ -499,6 +499,14 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
 
   GlobalKey<_BudgetDetailsState> _budgetDetailsStateKey = GlobalKey();
 
+  // Shared budgets and those with only added transactions have no filters
+  bool get _choosesTransactions =>
+      !selectedAddedTransactionsOnly &&
+      ((widget.budget != null &&
+              widget.budget!.sharedKey == null &&
+              widget.budget!.addedTransactionsOnly == false) ||
+          widget.budget == null);
+
   Widget _buildMenu(BuildContext context) {
     return CustomPopupMenuButton(
       showButtons: true,
@@ -772,14 +780,29 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
     );
   }
 
+  String _transactionFilterLabel(BudgetTransactionFilters filter) {
+    switch (filter) {
+      case BudgetTransactionFilters.defaultBudgetTransactionFilters:
+        return "default".tr();
+      case BudgetTransactionFilters.includeIncome:
+        return selectedIncome ? "include-expense".tr() : "include-income".tr();
+      case BudgetTransactionFilters.addedToOtherBudget:
+        return "added-to-other-budgets".tr();
+      case BudgetTransactionFilters.addedToObjective:
+        return "added-to-goal".tr();
+      case BudgetTransactionFilters.sharedToOtherBudget:
+        return "shared-to-other-budgets".tr();
+      case BudgetTransactionFilters.includeDebtAndCredit:
+        return "include-debt-and-credit".tr();
+      case BudgetTransactionFilters.includeBalanceCorrection:
+        return "balance-correction".tr();
+    }
+  }
+
   Widget _buildTransactionsToInclude(BuildContext context) {
     return SliverStickyLabelDivider(
       info: "transactions-to-include".tr(),
-      visible: !selectedAddedTransactionsOnly &&
-          ((widget.budget != null &&
-                  widget.budget!.sharedKey == null &&
-                  widget.budget!.addedTransactionsOnly == false) ||
-              widget.budget == null),
+      visible: _choosesTransactions,
       sliver: SliverToBoxAdapter(
         child: FutureBuilder<TransactionCategory?>(
             future: database.getCategory("0").$2,
@@ -818,37 +841,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                         if (snapshot.hasData)
                           BudgetTransactionFilters.includeBalanceCorrection,
                       ],
-                      getLabel: (dynamic item) {
-                        return item ==
-                                BudgetTransactionFilters
-                                    .defaultBudgetTransactionFilters
-                            ? "default".tr()
-                            : item == BudgetTransactionFilters.includeIncome
-                                ? selectedIncome
-                                    ? "include-expense".tr()
-                                    : "include-income".tr()
-                                : item ==
-                                        BudgetTransactionFilters
-                                            .addedToOtherBudget
-                                    ? "added-to-other-budgets".tr()
-                                    : item ==
-                                            BudgetTransactionFilters
-                                                .addedToObjective
-                                        ? "added-to-goal".tr()
-                                        : item ==
-                                                BudgetTransactionFilters
-                                                    .sharedToOtherBudget
-                                            ? "shared-to-other-budgets".tr()
-                                            : item ==
-                                                    BudgetTransactionFilters
-                                                        .includeDebtAndCredit
-                                                ? "include-debt-and-credit".tr()
-                                                : item ==
-                                                        BudgetTransactionFilters
-                                                            .includeBalanceCorrection
-                                                    ? "balance-correction".tr()
-                                                    : "";
-                      },
+                      getLabel: (dynamic item) => _transactionFilterLabel(item),
                       onSelected: (dynamic item) {
                         if (item ==
                             BudgetTransactionFilters
@@ -901,11 +894,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
     return SliverStickyLabelDivider(
       info: "select-categories".tr(),
       extraInfo: getSelectedCategoriesText(selectedCategoryPks),
-      visible: !selectedAddedTransactionsOnly &&
-          ((widget.budget != null &&
-                  widget.budget!.sharedKey == null &&
-                  widget.budget!.addedTransactionsOnly == false) ||
-              widget.budget == null),
+      visible: _choosesTransactions,
       sliver: SliverToBoxAdapter(
         child: AnimatedOpacity(
           duration: Duration(milliseconds: 500),
@@ -939,11 +928,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
       info: "select-exclude-categories".tr(),
       extraInfo: getSelectedCategoriesText(selectedCategoryPksExclude,
           defaultText: "no-categories".tr()),
-      visible: !selectedAddedTransactionsOnly &&
-          ((widget.budget != null &&
-                  widget.budget!.sharedKey == null &&
-                  widget.budget!.addedTransactionsOnly == false) ||
-              widget.budget == null),
+      visible: _choosesTransactions,
       sliver: SliverToBoxAdapter(
         child: AnimatedOpacity(
           duration: Duration(milliseconds: 500),
@@ -973,35 +958,28 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
     );
   }
 
+  // Asks first when there are changes that are not saved
+  Future<void> _closePage() async {
+    if (widget.budget != null) {
+      discardChangesPopupIfBudgetPassed();
+    } else {
+      showDiscardChangesPopupIfNotEditing();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        if (widget.budget != null) {
-          discardChangesPopupIfBudgetPassed();
-        } else {
-          showDiscardChangesPopupIfNotEditing();
-        }
+        await _closePage();
         return false;
       },
       child: PageFramework(
         resizeToAvoidBottomInset: true,
         dragDownToDismiss: true,
         title: widget.budget == null ? "add-budget".tr() : "edit-budget".tr(),
-        onBackButton: () async {
-          if (widget.budget != null) {
-            discardChangesPopupIfBudgetPassed();
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
-        onDragDownToDismiss: () async {
-          if (widget.budget != null) {
-            discardChangesPopupIfBudgetPassed();
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
+        onBackButton: _closePage,
+        onDragDownToDismiss: _closePage,
         actions: [
           _buildMenu(context),
         ],
@@ -1140,11 +1118,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
             ),
           SliverStickyLabelDivider(
             info: "select-accounts".tr(),
-            visible: !selectedAddedTransactionsOnly &&
-                ((widget.budget != null &&
-                        widget.budget!.sharedKey == null &&
-                        widget.budget!.addedTransactionsOnly == false) ||
-                    widget.budget == null),
+            visible: _choosesTransactions,
             sliver: SliverToBoxAdapter(
                 child: WalletChipSelector(
               expand: !selectedAddedTransactionsOnly,

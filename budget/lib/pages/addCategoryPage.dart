@@ -839,17 +839,22 @@ class _AddCategoryPageState extends State<AddCategoryPage>
         });
   }
 
+  // Asks first when there are changes that are not saved
+  Future<void> _closePage() async {
+    if (widget.category != null) {
+      discardChangesPopup(context,
+          previousObject: widget.category!,
+          currentObject: await createTransactionCategory());
+    } else {
+      showDiscardChangesPopupIfNotEditing();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        if (widget.category != null) {
-          discardChangesPopup(context,
-              previousObject: widget.category!,
-              currentObject: await createTransactionCategory());
-        } else {
-          showDiscardChangesPopupIfNotEditing();
-        }
+        await _closePage();
         return false;
       },
       child: PageFramework(
@@ -886,24 +891,8 @@ class _AddCategoryPageState extends State<AddCategoryPage>
         title: widget.category == null
             ? "add-category".tr()
             : "edit-category".tr(),
-        onBackButton: () async {
-          if (widget.category != null) {
-            discardChangesPopup(context,
-                previousObject: widget.category!,
-                currentObject: await createTransactionCategory());
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
-        onDragDownToDismiss: () async {
-          if (widget.category != null) {
-            discardChangesPopup(context,
-                previousObject: widget.category!,
-                currentObject: await createTransactionCategory());
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
+        onBackButton: _closePage,
+        onDragDownToDismiss: _closePage,
         actions: [
           widget.category != null &&
                   widget.routesToPopAfterDelete !=
