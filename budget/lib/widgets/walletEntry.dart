@@ -5,6 +5,7 @@ import 'package:budget/pages/homePage/homePageWalletSwitcher.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/fadeIn.dart';
 import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
@@ -97,12 +98,18 @@ class WalletEntry extends StatelessWidget {
                           ),
                           TextFont(
                             textAlign: TextAlign.start,
-                            text: walletWithDetails.numberTransactions
-                                    .toString() +
-                                " " +
-                                (walletWithDetails.numberTransactions == 1
-                                    ? "transaction".tr().toLowerCase()
-                                    : "transactions".tr().toLowerCase()),
+                            text: (walletWithDetails.wallet.isCredit
+                                    ? getCardAvailableText(
+                                        Provider.of<AllWallets>(context),
+                                        walletWithDetails.wallet,
+                                        walletWithDetails.totalSpent ?? 0)
+                                    : null) ??
+                                walletWithDetails.numberTransactions
+                                        .toString() +
+                                    " " +
+                                    (walletWithDetails.numberTransactions == 1
+                                        ? "transaction".tr().toLowerCase()
+                                        : "transactions".tr().toLowerCase()),
                             fontSize: 14,
                             textColor:
                                 getColor(context, "black").withOpacity(0.65),
@@ -275,6 +282,8 @@ class WalletEntryRow extends StatelessWidget {
                     walletWithDetails: walletWithDetails,
                     textAlign: TextAlign.end,
                     fontSize: 18,
+                    // A currency row is the total of several accounts
+                    showAsCard: isCurrencyRow == false,
                   )
                 ],
               ),
@@ -320,15 +329,27 @@ class AmountAccount extends StatelessWidget {
     required this.walletWithDetails,
     required this.textAlign,
     required this.fontSize,
+    this.showAsCard = true,
     super.key,
   });
 
   final WalletWithDetails walletWithDetails;
   final TextAlign textAlign;
   final double fontSize;
+  // Say what is owed when the account is a credit card
+  final bool showAsCard;
 
   @override
   Widget build(BuildContext context) {
+    if (showAsCard && walletWithDetails.wallet.isCredit) {
+      return TextFont(
+        textAlign: textAlign,
+        text: getCardBalanceText(Provider.of<AllWallets>(context),
+            walletWithDetails.wallet, walletWithDetails.totalSpent ?? 0),
+        fontSize: fontSize,
+        fontWeight: FontWeight.bold,
+      );
+    }
     double? roundedWalletWithTotal = (double.tryParse(
         absoluteZero(walletWithDetails.totalSpent ?? 0)
             .toStringAsFixed(walletWithDetails.wallet.decimals)));

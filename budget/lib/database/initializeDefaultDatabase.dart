@@ -47,5 +47,6 @@ TransactionWallet defaultWallet() {
     dateTimeModified: null,
     decimals: 2,
     homePageWidgetDisplay: defaultWalletHomePageWidgetDisplay,
+    isCredit: false,
   );
 }

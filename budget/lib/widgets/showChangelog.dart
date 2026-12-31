@@ -26,6 +26,14 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 4.0.0
+    New Credit Card accounts: turn on Credit Card when you add or edit an account, and enter its limit if you like. The account then shows what you owe and what is still available, also on the page where you edit it
+    What you buy with the card counts as spending on the day you buy it, and shows as Borrowed until you pay the bill
+    New Pay Bill button on the card: paying the bill no longer counts as spending a second time
+    Bill payments you saved as an expense can be corrected: open the expense and choose Change to bill payment
+    Fixed transfers between currencies using a wrong amount when you had to choose the account after tapping the button
+    Backups made with this version can't be opened in older versions of Kashew
+
     < 3.0.0
     New Hide Amounts setting: show amounts blurred or as ****. The eye on the home page shows them until you leave the app
     With the app lock or Hide Amounts on, Kashew is blank in the list of recent apps

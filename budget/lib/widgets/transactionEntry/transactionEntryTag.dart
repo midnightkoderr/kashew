@@ -1,9 +1,11 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/objectivesListPage.dart';
+import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/categoryIcon.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/widgets/util/infiniteRotationAnimation.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -47,6 +49,13 @@ class TransactionEntryTag extends StatelessWidget {
       showExcludedBudgetTagCheck = showExcludedBudgetTag!(transaction);
     }
 
+    // Bought with a credit card, and the bill is not paid yet
+    bool isBorrowed = context.select((BorrowedTransactions borrowed) =>
+            borrowed.transactionPks.contains(transaction.transactionPk)) &&
+        transaction.categoryFk != "0" &&
+        transaction.type != TransactionSpecialType.credit &&
+        transaction.objectiveLoanFk == null;
+
     return Theme(
       data: Theme.of(context)
           .copyWith(colorScheme: getColorScheme(Theme.of(context).brightness)),
@@ -66,6 +75,7 @@ class TransactionEntryTag extends StatelessWidget {
             transaction.objectiveLoanFk != null, //3
             transaction.objectiveFk != null, //4
             showExcludedBudgetTagCheck, //5
+            isBorrowed, //6
           ];
           int tagCount = tagsToShow.where((element) => element == true).length;
           List<Widget> tags = [
@@ -185,6 +195,11 @@ class TransactionEntryTag extends StatelessWidget {
             TransactionTag(
               color: Colors.grey,
               name: "excluded".tr(),
+            ),
+            // 6
+            TransactionTag(
+              color: getColor(context, "unPaidOverdue"),
+              name: "borrowed".tr(),
             ),
           ];
           // work in preogress...
@@ -672,12 +687,14 @@ class _WalletBalanceAfterTransactionTextState
             double transactionsAfter = snapshotAfter.data ?? 0;
             // Remaining account balance after this transaction
             double remainingBalance = totalBalance - transactionsAfter;
-            String moneyText = convertToMoney(
-              allWallets,
-              remainingBalance,
-              currencyKey: wallet?.currency,
-              decimals: wallet?.decimals,
-            );
+            String moneyText = wallet != null && wallet.isCredit
+                ? getCardBalanceText(allWallets, wallet, remainingBalance)
+                : convertToMoney(
+                    allWallets,
+                    remainingBalance,
+                    currencyKey: wallet?.currency,
+                    decimals: wallet?.decimals,
+                  );
             return TextFont(
               text: moneyText,
               fontSize: widget.fontSize,

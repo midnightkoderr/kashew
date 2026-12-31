@@ -1323,5 +1323,22 @@
   "receipt-storage-app-description": "Not saved in the backup folder. They are lost if the app is removed",
   "receipt-storage-folder-description": "Only in the backup folder. They are lost if that folder is deleted",
   "receipt-storage-both-description": "In the app, with a copy in the backup folder",
-  "receipt-photo-not-in-folder": "Could not save receipt photos in the backup folder. They stay in the app for now"
+  "receipt-photo-not-in-folder": "Could not save receipt photos in the backup folder. They stay in the app for now",
+  "credit-card": "Credit Card",
+  "credit-card-description": "Purchases show as borrowed until you pay the bill",
+  "credit-limit-description": "Enter 0 for no limit",
+  "no-credit-limit": "No limit set",
+  "already-owed": "Already owed",
+  "you-owe-amount": "You owe {}",
+  "amount-in-credit": "{} in credit",
+  "amount-available": "{} available",
+  "amount-over-limit": "{} over the limit",
+  "over-credit-limit": "Over the credit limit",
+  "pay-bill": "Pay Bill",
+  "pay-bill-from": "Pay from which account?",
+  "card-bill-payment": "{} bill payment",
+  "change-to-bill-payment": "Change to bill payment",
+  "change-to-bill-payment-question": "Change to bill payment?",
+  "change-to-bill-payment-description": "This stops counting as spending and is taken off what you owe on {}",
+  "which-card-was-paid": "Which card was paid?"
 }

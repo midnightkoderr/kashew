@@ -18,6 +18,7 @@ import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/budgetHistoryLineGraph.dart';
 import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/countNumber.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/dropdownSelect.dart';
 import 'package:budget/widgets/editRowEntry.dart';
 import 'package:budget/widgets/framework/popupFramework.dart';
@@ -639,7 +640,15 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
           enabled:
               enableDoubleColumn(context) == false && widget.wallet == null,
         )),
-        child: TransactionsAmountBox(
+        child: widget.wallet?.isCredit == true
+            ? CreditCardSummary(
+                card: widget.wallet!,
+                openPage: TransactionsSearchPage(
+                  initialFilters:
+                      SearchFilters().copyWith(walletPks: walletPks),
+                ),
+              )
+            : TransactionsAmountBox(
           onLongPress: () {
             if (widget.wallet == null) {
               selectAllSpendingPeriod();
