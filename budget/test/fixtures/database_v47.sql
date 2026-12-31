@@ -1,4 +1,4 @@
--- A database as Kashew 3.1.0 (database version 47) makes it, with made-up data.
+-- A database as Kashew 4.0.0 (database version 47) makes it, with made-up data.
 -- Used by test/database_upgrade_test.dart. Never change this file to make a test
 -- pass: it stands for the backups people already have. When a release raises the
 -- database version, add a second file for the new version.
