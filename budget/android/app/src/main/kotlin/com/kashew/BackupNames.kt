@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * Names of automatic backups: kashew_backup_2026-12-31_02-00-01.sql, or .enc with a password. Manual
- * exports (kashew_manual_backup_..., see exportDB.dart) are not matched, so they are never deleted.
+ * exports have the same name (see exportDB.dart), but are in their own folder, which is never cleaned up.
  * Has no Android imports, so it can be tested (BackupNamesTest).
  */
 object BackupNames {

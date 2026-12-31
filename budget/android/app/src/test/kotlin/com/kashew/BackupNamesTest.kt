@@ -16,10 +16,10 @@ class BackupNamesTest {
     }
 
     @Test
-    fun onlyAutomaticBackupsAreRecognized() {
+    fun onlyBackupsAreRecognized() {
         assertTrue(BackupNames.isBackup(BackupNames.create(date, encrypted = true)))
         assertTrue(BackupNames.isBackup("kashew-backup-2026-12-30_02-00-01.sql"))
-        assertFalse(BackupNames.isBackup("kashew_manual_backup_2026-12-31_02-00-01.enc"))
+        assertFalse(BackupNames.isBackup("kashew_export_2026-12-31_02-00-01.csv"))
         assertFalse(BackupNames.isBackup("kashew_backup_notes.txt"))
     }
 

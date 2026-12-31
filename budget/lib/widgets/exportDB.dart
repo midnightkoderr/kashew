@@ -47,9 +47,9 @@ Future saveDBFileToDevice({
 
 Future exportDB({required BuildContext boxContext}) async {
   await openLoadingPopupTryCatch(() async {
-    // Not the name of automatic backups, those are deleted after a while. See
-    // BackupNames.kt
-    String fileName = "kashew_manual_backup_" +
+    // The same name as automatic backups, see BackupNames.kt. Those are cleaned up
+    // after a while, but only outside the exports folder
+    String fileName = "kashew_backup_" +
         DateFormat("yyyy-MM-dd_HH-mm-ss", "en_US").format(DateTime.now()) +
         ".sql";
     await saveDBFileToDevice(boxContext: boxContext, fileName: fileName);
