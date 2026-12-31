@@ -33,6 +33,7 @@ String getChangelogString() {
     New Extra Reminder under Notifications: be reminded some days before a payment is due
     Titles remember the subcategory too
     Backup files have clearer names: kashew_backup_ for automatic backups and kashew_manual_backup_ for exported data files, followed by the date and time
+    Exported data files are saved in the backup folder, and CSV files in csv-exports inside it. Without a backup folder they go to Downloads as before
     With Hide Amounts on, home screen widgets hide amounts as well
     Kashew tells you when automatic backups stop working, and no longer tries again every minute
     Budgets that start on the 29th, 30th or 31st use the last day of a shorter month

@@ -261,6 +261,40 @@ object AutoBackup {
         return true
     }
 
+    /**
+     * Saves a file the user exports, in the backup folder or in [subfolder] inside it. Returns where it is, or
+     * null when no folder is set. Throws when it could not be saved.
+     */
+    fun saveInFolder(context: Context, name: String, data: ByteArray, subfolder: String): String? {
+        val tree = treeUri(context) ?: return null
+        if (!hasWritePermission(context, tree)) throw IllegalStateException("No access to the backup folder")
+        val resolver = context.contentResolver
+        val rootId = DocumentsContract.getTreeDocumentId(tree)
+        val root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
+        val folder = if (subfolder.isEmpty()) {
+            root
+        } else {
+            children(context, tree, rootId).firstOrNull { it.first == subfolder }
+                ?.let { DocumentsContract.buildDocumentUriUsingTree(tree, it.second) }
+                ?: DocumentsContract.createDocument(
+                    resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, subfolder,
+                ) ?: throw IllegalStateException("Could not create the folder $subfolder")
+        }
+        val type = if (name.endsWith(".csv")) "text/csv" else "application/octet-stream"
+        val created = DocumentsContract.createDocument(resolver, folder, type, name)
+            ?: throw IllegalStateException("Could not create the file")
+        try {
+            val out = resolver.openOutputStream(created, "w")
+                ?: throw IllegalStateException("Could not write the file")
+            out.use { it.write(data) }
+        } catch (e: Exception) {
+            deleteIncomplete(context, created)
+            throw e
+        }
+        return listOf(folderLabel(tree).orEmpty().trimEnd('/'), subfolder, name)
+            .filter { it.isNotEmpty() }.joinToString("/")
+    }
+
     /** A half-written file would count as one of the backups to keep */
     private fun deleteIncomplete(context: Context, target: Uri) {
         try {

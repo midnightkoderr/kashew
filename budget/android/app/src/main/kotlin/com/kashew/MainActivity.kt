@@ -240,6 +240,12 @@ class MainActivity : FlutterFragmentActivity() {
                 "encrypt" -> inBackground(result) {
                     AutoBackup.encrypt(applicationContext, call.argument<ByteArray>("data")!!)
                 }
+                "saveInFolder" -> inBackground(result) {
+                    AutoBackup.saveInFolder(
+                        applicationContext, call.argument<String>("name")!!, call.argument<ByteArray>("data")!!,
+                        call.argument<String>("subfolder").orEmpty(),
+                    )
+                }
                 "isEncryptedFile" -> inBackground(result) {
                     AutoBackup.isEncryptedFile(File(call.argument<String>("path")!!))
                 }

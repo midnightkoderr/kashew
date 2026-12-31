@@ -39,6 +39,7 @@ Future saveDBFileToDevice({
     dataStore: dataStore,
     dataString: null,
     fileName: fileName,
+    backupSubfolder: "",
     successMessage: "backup-saved-success".tr(),
     errorMessage: "error-saving".tr(),
   );
