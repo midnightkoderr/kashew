@@ -27,7 +27,7 @@ import 'listItem.dart';
 String getChangelogString() {
   return """
     < 4.1.1
-    Tidied up the code behind the database. Nothing changes in how Kashew works or in your data
+    Tidied up the code behind the database and the larger pages. Nothing changes in how Kashew works or in your data
 
     < 4.1.0
     Importing a CSV understands bank statements: separate columns for withdrawals and deposits, and no category needed. The category is guessed from titles you used before
