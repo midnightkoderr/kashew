@@ -2,14 +2,6 @@ part of 'tables.dart';
 
 // Finds, saves and deletes transactions.
 extension TransactionQueries on FinanceDatabase {
-  //get transactions that occurred on a given date
-  (Stream<List<Transaction>>, Future<List<Transaction>>) getTransactionWithDate(
-      DateTime date) {
-    final SimpleSelectStatement<$TransactionsTable, Transaction> query =
-        select(transactions)..where((tbl) => tbl.dateCreated.equals(date));
-    return (query.watch(), query.get());
-  }
-
   //get transactions that occurred on a given day and category
   Stream<List<TransactionWithCategory>> getTransactionCategoryWithDay(
     DateTime? start,
@@ -139,97 +131,6 @@ extension TransactionQueries on FinanceDatabase {
         .watchSingle();
   }
 
-  // Unused
-  Stream<List<DateTime?>> getUniqueDates({
-    required DateTime? start,
-    required DateTime? end,
-    String search = "",
-    // Search will be ignored... if these params are passed in
-    List<String>? categoryFks,
-    List<String>? categoryFksExclude,
-    List<String> walletFks = const [],
-    bool? income,
-    required List<BudgetTransactionFilters>? budgetTransactionFilters,
-    required List<String>? memberTransactionFilters,
-    String? member,
-    String? onlyShowTransactionsBelongingToBudgetPk,
-    Budget? budget,
-    int? limit,
-    SearchFilters? searchFilters,
-  }) {
-    DateTime? startDate = start == null ? null : start.justDay();
-    DateTime? endDate = end == null ? null : end.justDay();
-    final $CategoriesTable subCategories = alias(categories, 'subCategories');
-
-    final query = selectOnly(transactions, distinct: true)
-      ..join([
-        leftOuterJoin(categories,
-            categories.categoryPk.equalsExp(transactions.categoryFk)),
-        leftOuterJoin(subCategories,
-            subCategories.categoryPk.equalsExp(transactions.subCategoryFk)),
-      ])
-      ..orderBy([OrderingTerm.desc(transactions.dateCreated)])
-      ..where(
-        onlyShowTransactionBasedOnSearchQuery(transactions, search,
-                withCategories: true,
-                joinedWithSubcategoriesTable: subCategories,
-                joinedWithObjectiveLoans: null) &
-            onlyShowIfFollowsSearchFilters(
-              transactions,
-              searchFilters,
-              joinedWithCategories: true,
-              joinedWithSubcategoriesTable: subCategories,
-              joinedWithBudgets: false,
-              joinedWithObjectives: false,
-              joinedWithObjectiveLoans: null,
-            ) &
-            onlyShowIfFollowsFilters(transactions,
-                budget: budget,
-                budgetTransactionFilters: budgetTransactionFilters,
-                memberTransactionFilters: memberTransactionFilters) &
-            onlyShowBasedOnTimeRange(transactions, startDate, endDate, budget) &
-            onlyShowBasedOnExcludedCategoryFks(
-                transactions, categoryFksExclude) &
-            (onlyShowBasedOnCategoryFks(
-                    transactions, categoryFks, categoryFksExclude) |
-                onlyShowBasedOnSubcategoryFks(transactions, categoryFks)) &
-            onlyShowBasedOnWalletFks(transactions, walletFks) &
-            onlyShowBasedOnIncome(transactions, income) &
-            onlyShowIfMember(transactions, member) &
-            onlyShowIfNotExcludedFromBudget(transactions, budget?.budgetPk) &
-            onlyShowIfCertainBudget(
-                transactions, onlyShowTransactionsBelongingToBudgetPk),
-      )
-      ..addColumns([transactions.dateCreated])
-      ..where(transactions.dateCreated.isNotNull())
-      ..limit(limit ?? DEFAULT_LIMIT, offset: null);
-
-    if (limit == null)
-      return query.map((row) => row.read(transactions.dateCreated)).watch();
-    else
-      return query
-          .map((row) => row.read(transactions.dateCreated))
-          .watch()
-          .map((list) => list.reversed.toList());
-  }
-
-  //watch all transactions sorted by date
-  Stream<List<Transaction>> watchAllTransactions(
-      {int? limit, DateTime? startDate, DateTime? endDate}) {
-    return (select(transactions)
-          ..where((tbl) {
-            if (startDate != null && endDate != null) {
-              return tbl.dateCreated.isBiggerOrEqualValue(startDate) &
-                  tbl.dateCreated.isSmallerOrEqualValue(endDate);
-            } else {
-              return tbl.walletFk.isNotNull();
-            }
-          })
-          ..orderBy([(b) => OrderingTerm.desc(b.dateCreated)])
-          ..limit(limit ?? DEFAULT_LIMIT))
-        .watch();
-  }
-
   // This gets all overdue subscription transactions
   (Stream<List<Transaction>>, Future<List<Transaction>>) getAllSubscriptions() {
     final query = select(transactions)
@@ -291,25 +192,6 @@ extension TransactionQueries on FinanceDatabase {
     return query.get();
   }
 
-  Stream<List<Transaction>> watchAllUpcomingTransactions(String? searchString,
-      {int? limit, DateTime? startDate, DateTime? endDate, bool? isIncome}) {
-    final query = select(transactions)
-      ..orderBy([(b) => OrderingTerm.asc(b.dateCreated)])
-      ..where((transactions) =>
-          onlyShowBasedOnIncome(transactions, isIncome) &
-          transactions.skipPaid.equals(false) &
-          transactions.paid.equals(false) &
-          transactions.dateCreated
-              .isBiggerThanValue(startDate ?? DateTime.now()) &
-          transactions.dateCreated.isSmallerThanValue(
-              endDate ?? DateTime.now().add(Duration(days: 1000))) &
-          (transactions.type.equals(TransactionSpecialType.subscription.index) |
-              transactions.type
-                  .equals(TransactionSpecialType.repetitive.index) |
-              transactions.type.equals(TransactionSpecialType.upcoming.index)));
-    return query.watch();
-  }
-
   Stream<List<Transaction>> watchAllOverdueUpcomingTransactions(
       bool? isOverdueTransactions,
       {int? limit,
@@ -343,26 +225,6 @@ extension TransactionQueries on FinanceDatabase {
               transactions.type.equals(TransactionSpecialType.upcoming.index)));
 
     return query.map((row) => row.readTable(transactions)).watch();
-  }
-
-  //get dates of all transactions in the month and year
-  Stream<List<DateTime>> getTransactionDays(DateTime date) {
-    final query = (select(transactions)
-      ..where((tbl) {
-        final dateCreated = tbl.dateCreated;
-        return dateCreated.year.equals(date.year) &
-            dateCreated.month.equals(date.month);
-      }));
-
-    return query.map((tbl) => tbl.dateCreated.justDay()).watch();
-  }
-
-  Future<List<Transaction>> getAllPreviewTransactions() {
-    return (select(transactions)
-          ..where((tbl) =>
-              tbl.methodAdded.equalsValue(MethodAdded.preview) &
-              tbl.methodAdded.isNotNull()))
-        .get();
   }
 
   // The card purchases that are not paid back yet, see CreditCards.borrowed
@@ -571,28 +433,6 @@ extension TransactionQueries on FinanceDatabase {
                 onlyShowBasedOnIncome(tbl, isIncome);
           })
           ..orderBy([(t) => OrderingTerm.desc(t.dateCreated)]))
-        .watch();
-  }
-
-  Stream<List<Transaction>> watchAllTransactionsByUser(
-      {int? limit,
-      required DateTime start,
-      required DateTime end,
-      required List<String>? categoryFks,
-      required List<String>? categoryFksExclude,
-      required String userEmail}) {
-    DateTime startDate = start.justDay();
-    DateTime endDate = end.justDay();
-    return (select(transactions)
-          ..where((tbl) {
-            return tbl.dateCreated.isBetweenValues(startDate, endDate) &
-                tbl.paid.equals(true) &
-                isExpenseSide(tbl) &
-                isInCategory(tbl, categoryFks, categoryFksExclude) &
-                tbl.transactionOwnerEmail.equals(userEmail);
-          })
-          ..orderBy([(b) => OrderingTerm.desc(b.dateCreated)])
-          ..limit(limit ?? DEFAULT_LIMIT))
         .watch();
   }
 
@@ -1016,19 +856,5 @@ extension TransactionQueries on FinanceDatabase {
           "Deleted wandering transactions (transactions without an existing category)");
     }
     return true;
-  }
-
-  Future<int> fixTransactionPolarity() async {
-    List<Transaction> allTransactions = await (select(transactions)).get();
-    List<Transaction> transactionsToUpdate = [];
-    for (Transaction transaction in allTransactions) {
-      double newAmount =
-          transaction.amount.abs() * (transaction.income ? 1 : -1);
-      if (transaction.amount != newAmount)
-        transactionsToUpdate.add(transaction.copyWith(
-            amount: newAmount, dateTimeModified: Value(DateTime.now())));
-    }
-    await updateBatchTransactionsOnly(transactionsToUpdate);
-    return transactionsToUpdate.length;
   }
 }
