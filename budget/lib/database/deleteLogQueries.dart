@@ -2,21 +2,6 @@ part of 'tables.dart';
 
 // The log of what was deleted.
 extension DeleteLogQueries on FinanceDatabase {
-  Future<List<DeleteLog>> getAllNewDeleteLogs(DateTime lastSynced) async {
-    return (select(deleteLogs)
-          ..where(
-              (tbl) => tbl.dateTimeModified.isBiggerOrEqualValue(lastSynced)))
-        .get();
-  }
-
-  Future<List<DeleteLog>> getAllDeleteLogs() async {
-    return select(deleteLogs).get();
-  }
-
-  Stream<List<DeleteLog>> watchAllDeleteLogs() {
-    return (select(deleteLogs)).watch();
-  }
-
   Future<bool> createDeleteLog(DeleteLogType type, String deletedPk,
       {Transaction? transaction}) async {
     if (type == DeleteLogType.Transaction) {
@@ -32,7 +17,6 @@ extension DeleteLogQueries on FinanceDatabase {
         dateTimeModified: Value(DateTime.now()),
       ),
     );
-    // print((await getAllDeleteLogs()).length);
     return true;
   }
 
@@ -72,9 +56,5 @@ extension DeleteLogQueries on FinanceDatabase {
   Future deleteDeleteLog(String deleteLogPk) async {
     return (delete(deleteLogs)..where((t) => t.deleteLogPk.equals(deleteLogPk)))
         .go();
-  }
-
-  Future<int> deleteAllDeleteLogs() async {
-    return await delete(deleteLogs).go();
   }
 }

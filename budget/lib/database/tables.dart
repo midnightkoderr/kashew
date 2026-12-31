@@ -23,8 +23,8 @@ import 'package:budget/pages/activityPage.dart';
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
 part 'migrations.dart';
+part 'batchWrites.dart';
 part 'deleteLogQueries.dart';
-part 'syncQueries.dart';
 part 'transactionFilterQueries.dart';
 
 int schemaVersionGlobal = 47;
