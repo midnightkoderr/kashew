@@ -3,7 +3,6 @@ import 'package:budget/database/initializeDefaultDatabase.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/main.dart';
-import 'package:budget/pages/accountsPage.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addCategoryPage.dart';
 import 'package:budget/pages/addObjectivePage.dart';
@@ -280,7 +279,6 @@ GlobalKey<UpcomingOverdueTransactionsState>
     upcomingOverdueTransactionsStateKey = GlobalKey();
 GlobalKey<CreditDebtTransactionsState> creditDebtTransactionsKey = GlobalKey();
 // GlobalKey<ProductsState> purchasesStateKey = GlobalKey(); // Removed Pro related code
-GlobalKey<AccountsPageState> accountsPageStateKey = GlobalKey();
 GlobalKey<NavigationSidebarState> sidebarStateKey = GlobalKey();
 GlobalKey<GlobalLoadingProgressState> loadingProgressKey = GlobalKey();
 GlobalKey<GlobalLoadingIndeterminateState> loadingIndeterminateKey =
@@ -289,24 +287,6 @@ GlobalKey<GlobalSnackbarState> snackbarKey = GlobalKey();
 GlobalKey<RenderHomePageWidgetsState> renderHomePageWidgetsKey = GlobalKey();
 
 late bool entireAppLoaded;
-bool runningCloudFunctions = false;
-bool errorSigningInDuringCloud = false;
-Future<bool> runAllCloudFunctions(BuildContext context,
-    {bool forceSignIn = false}) async {
-  print("Skipping All Cloud Functions - Running in local mode");
-  runningCloudFunctions = true;
-  errorSigningInDuringCloud = false;
-  
-  // Skip all cloud functions for local-only use
-  // This includes: sync data, email scanning, cloud budgets, backups, exchange rates
-  
-  loadingIndeterminateKey.currentState?.setVisibility(false);
-  Future.delayed(Duration(milliseconds: 2000), () {
-    runningCloudFunctions = false;
-  });
-  errorSigningInDuringCloud = false;
-  return true;
-}
 
 class PageNavigationFrameworkState extends State<PageNavigationFramework> {
   final List<Widget> pages = [
@@ -321,7 +301,8 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
     NotificationsPage(), //6
     WalletDetailsPage(
         key: walletDetailsAllSpendingPageStateKey, wallet: null), //7
-    AccountsPage(key: accountsPageStateKey), // 8
+    // Unused. It keeps the numbers of the pages below, see navBarIconsData
+    SizedBox.shrink(), // 8
     EditWalletsPage(), //9
     EditBudgetPage(), //10
     EditCategoriesPage(), //11
@@ -376,10 +357,7 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
 
       await initializeNotificationsPlatform();
 
-      bool isChangelogShown = showChangelog(context);
-      // Removed code related to the rating feature
-      bool isRatingPopupShown = false; // Keep the variable to avoid breaking other logic
-
+      showChangelog(context);
 
       await initializeDefaultDatabase();
       runNotificationPayLoads(context);
@@ -387,16 +365,6 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
       initializeLocalizedMonthNames();
       // initializeStoreAndPurchases(
       //     context: context, popRouteWithPurchase: false); // Removed Pro related code
-
-      if (entireAppLoaded == false) {
-        await runAllCloudFunctions(context);
-      }
-
-      // Do this after cloud functions attempt (i.e. if user is not signed in we can show it)
-      // Simplified condition check, removed rating popup related checks
-      if (isChangelogShown == false) {
-        // Remove backup reminder popup since it's not implemented
-      }
 
       // Mark subscriptions as paid AFTER syncing with cloud
       // Maybe another device already marked them as paid
@@ -414,11 +382,6 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
       entireAppLoaded = true;
 
       print("Entire app loaded");
-
-      database.watchAllForAutoSync().listen((event) {
-        // Removed Google login check since Google services are removed
-        // Auto sync functionality is disabled
-      });
 
       if (kIsWeb) {
         // On web, disable the browser's context menu since this example uses a custom

@@ -6,12 +6,11 @@ import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
-import 'package:budget/struct/shareBudget.dart';
 import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/periodCyclePicker.dart';
 import 'package:budget/widgets/walletEntry.dart';
-import 'dart:async';
 import 'package:async/async.dart';
+import 'dart:async';
 import 'package:drift/drift.dart';
 export 'platform/shared.dart';
 import 'dart:convert';
@@ -3500,11 +3499,8 @@ class FinanceDatabase extends _$FinanceDatabase {
   Future<int?>? createOrUpdateTransaction(
     Transaction transaction, {
     bool insert = false,
-    bool updateSharedEntry = true,
     Transaction? originalTransaction,
   }) async {
-    if (updateSharedEntry == true && appStateSettings["sharedBudgets"] == false)
-      updateSharedEntry = false;
     double maxAmount = 999999999999;
     if (transaction.amount >= maxAmount)
       transaction = transaction.copyWith(amount: maxAmount);
@@ -3564,7 +3560,6 @@ class FinanceDatabase extends _$FinanceDatabase {
 
       await createOrUpdateCategory(
         categoryInUse.copyWith(dateTimeModified: Value(DateTime.now())),
-        updateSharedEntry: false,
       );
     } catch (e) {
       throw ("category-no-longer-exists");
@@ -3577,7 +3572,6 @@ class FinanceDatabase extends _$FinanceDatabase {
             await getCategoryInstance(transaction.subCategoryFk!);
         await createOrUpdateCategory(
           subCategoryInUse.copyWith(dateTimeModified: Value(DateTime.now())),
-          updateSharedEntry: false,
         );
       } catch (e) {
         print("subcategory no longer exists");
@@ -3587,66 +3581,6 @@ class FinanceDatabase extends _$FinanceDatabase {
 
     // Restrict transaction details when added to long term loan
     transaction = cleanseTransactionForLongTermLoan(transaction);
-
-    // Update the servers entry of the transaction
-    if (transaction.paid && updateSharedEntry == true) {
-      if (transaction.sharedReferenceBudgetPk != null) {
-        Budget budget = await database
-            .getBudgetInstance(transaction.sharedReferenceBudgetPk!);
-        if (originalTransaction != null) {
-          if (originalTransaction.sharedReferenceBudgetPk !=
-              transaction.sharedReferenceBudgetPk) {
-            await deleteTransaction(transaction.transactionPk);
-            return await createOrUpdateTransaction(
-              insert: true,
-              transaction.copyWith(
-                transactionPk: "-1",
-                sharedKey: Value(null),
-                // transactionOwnerEmail: Value(null),
-                // transactionOriginalOwnerEmail: Value(null),
-                sharedDateUpdated: Value(null),
-                sharedStatus: Value(null),
-                // sharedReferenceBudgetPk: Value(null),
-              ),
-            );
-          }
-        }
-
-        if (transaction.sharedKey != null && budget.sharedKey != null) {
-          sendTransactionSet(transaction, budget);
-          transaction =
-              transaction.copyWith(sharedStatus: Value(SharedStatus.waiting));
-        } else if (transaction.sharedKey == null && budget.sharedKey != null) {
-          sendTransactionAdd(transaction, budget);
-          transaction =
-              transaction.copyWith(sharedStatus: Value(SharedStatus.waiting));
-        }
-      } else {
-        if (transaction.sharedStatus == null &&
-            originalTransaction != null &&
-            originalTransaction.sharedStatus == null) {
-        } else {
-          try {
-            print("REMOVING SHARED");
-            await deleteTransaction(transaction.transactionPk);
-          } catch (e) {
-            print(e.toString());
-          }
-          return await createOrUpdateTransaction(
-              insert: true,
-              transaction.copyWith(
-                transactionPk: "-1",
-                sharedKey: Value(null),
-                transactionOwnerEmail: Value(null),
-                transactionOriginalOwnerEmail: Value(null),
-                sharedDateUpdated: Value(null),
-                sharedStatus: Value(null),
-                sharedReferenceBudgetPk: Value(null),
-              ),
-              updateSharedEntry: false);
-        }
-      }
-    }
 
     transaction = transaction.copyWith(dateTimeModified: Value(DateTime.now()));
     TransactionsCompanion companionToInsert = transaction.toCompanion(true);
@@ -3882,13 +3816,9 @@ class FinanceDatabase extends _$FinanceDatabase {
   // create or update a category
   Future<int> createOrUpdateCategory(
     TransactionCategory category, {
-    bool updateSharedEntry = true,
     DateTime? customDateTimeModified,
     bool insert = false,
   }) async {
-    if (updateSharedEntry == true && appStateSettings["sharedBudgets"] == false)
-      updateSharedEntry = false;
-
     category = category.copyWith(name: category.name.trim());
     category = category.copyWith(
         dateTimeModified: Value(customDateTimeModified ?? DateTime.now()));
@@ -3904,51 +3834,7 @@ class FinanceDatabase extends _$FinanceDatabase {
     int result = await into(categories)
         .insert((companionToInsert), mode: InsertMode.insertOrReplace);
 
-    if (updateSharedEntry)
-      updateTransactionOnServerAfterChangingCategoryInformation(category);
     return result;
-  }
-
-  Future<int> createOrUpdateFromSharedBudget(Budget budget,
-      {insert = false}) async {
-    if (budget.sharedKey != null) {
-      Budget sharedBudget;
-
-      try {
-        // entry exists, update it
-        List<Budget> sharedBudgets = await (select(budgets)
-              ..where((t) => t.sharedKey.equals(budget.sharedKey ?? "")))
-            .get();
-        if (sharedBudgets.isEmpty) throw ("Need to make a new entry");
-        sharedBudget = sharedBudgets.first;
-        sharedBudget = budget.copyWith(
-            budgetPk: sharedBudget.budgetPk,
-            order: sharedBudget.order,
-            pinned: sharedBudget.pinned);
-        return into(budgets).insertOnConflictUpdate(
-            sharedBudget.copyWith(dateTimeModified: Value(DateTime.now())));
-      } catch (e) {
-        int numberOfBudgets = (await database.getAmountOfBudgets());
-        // new entry is needed
-        sharedBudget = budget.copyWith(
-            dateTimeModified: Value(DateTime.now()), order: numberOfBudgets);
-        BudgetsCompanion companionToInsert = sharedBudget.toCompanion(true);
-        if (insert) {
-          // Use auto incremented ID when inserting
-          companionToInsert =
-              companionToInsert.copyWith(budgetPk: Value.absent());
-        }
-        return into(budgets).insert((companionToInsert));
-      }
-    } else {
-      return 0;
-    }
-  }
-
-  Future<Budget> getSharedBudget(String sharedKey) async {
-    return (await (select(budgets)..where((t) => t.sharedKey.equals(sharedKey)))
-            .get())
-        .first;
   }
 
   Future<List<Transaction>> getAllTransactionsFromCategory(String categoryPk) {
@@ -4025,64 +3911,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  Future<int> createOrUpdateFromSharedTransaction(Transaction transaction,
-      {bool insert = false}) async {
-    if (transaction.sharedKey != null) {
-      Transaction sharedTransaction;
-      try {
-        // entry exists, update it
-        List<Transaction> sharedTransactions = await (select(transactions)
-              ..where((t) =>
-                  t.sharedKey.equals(transaction.sharedKey ?? "") |
-                  t.sharedOldKey.equals(transaction.sharedKey ?? "")))
-            .get();
-        if (sharedTransactions.isEmpty) throw ("Need to make a new entry");
-        sharedTransaction = sharedTransactions[0];
-        sharedTransaction = transaction.copyWith(
-            transactionPk: sharedTransaction.transactionPk);
-        return into(transactions).insertOnConflictUpdate(sharedTransaction
-            .copyWith(dateTimeModified: Value(DateTime.now())));
-      } catch (e) {
-        print(e.toString());
-        // new entry is needed
-        transaction =
-            transaction.copyWith(dateTimeModified: Value(DateTime.now()));
-        TransactionsCompanion companionToInsert = transaction.toCompanion(true);
-        if (insert) {
-          // Use auto incremented ID when inserting
-          companionToInsert =
-              companionToInsert.copyWith(transactionPk: Value.absent());
-        }
-        return into(transactions).insert((companionToInsert));
-      }
-    } else {
-      return 0;
-    }
-  }
-
-  Future<int> deleteFromSharedTransaction(String sharedTransactionKey) async {
-    Transaction transactionToDelete = (await (select(transactions)
-              ..where((t) => t.sharedKey.equals(sharedTransactionKey)))
-            .get())
-        .first;
-    await createDeleteLog(
-        DeleteLogType.Transaction, transactionToDelete.transactionPk);
-    return (delete(transactions)
-          ..where(
-              (t) => t.transactionPk.equals(transactionToDelete.transactionPk)))
-        .go();
-  }
-
-  Future<List<Transaction>> get allTransactions => select(transactions).get();
-
-  // create or update a label
-  // Future<int> createOrUpdateLabel(TransactionLabel label) {
-  //   return into(labels).insertOnConflictUpdate(
-  //       label.copyWith(dateTimeModified: Value(DateTime.now())));
-  // }
-
-  // create or update a budget
-
   Budget limitBudgetPeriod(Budget budget) {
     int maxTimePeriodYears = 10;
     int maxTimePeriodMonths = 100;
@@ -4109,20 +3937,14 @@ class FinanceDatabase extends _$FinanceDatabase {
     return budget;
   }
 
-  Future<int> createOrUpdateBudget(Budget budget,
-      {bool updateSharedEntry = true, bool insert = false}) async {
+  Future<int> createOrUpdateBudget(Budget budget, {bool insert = false}) async {
     budget = limitBudgetPeriod(budget);
 
     double maxAmount = 999999999999;
     if (budget.amount >= maxAmount) budget = budget.copyWith(amount: maxAmount);
 
-    if (updateSharedEntry == true && appStateSettings["sharedBudgets"] == false)
-      updateSharedEntry = false;
-
     budget = budget.copyWith(name: budget.name.trim());
     // print(budget);
-
-    // Cloud sharing functionality has been removed, so we don't need to update Firebase
 
     budget = budget.copyWith(dateTimeModified: Value(DateTime.now()));
     BudgetsCompanion companionToInsert = budget.toCompanion(true);
@@ -4482,13 +4304,8 @@ class FinanceDatabase extends _$FinanceDatabase {
             (result) => result.map((category) => category.categoryPk).toList());
   }
 
-  Future<List<Budget>> getAllBudgets({bool? sharedBudgetsOnly}) {
+  Future<List<Budget>> getAllBudgets() {
     return (select(budgets)
-          ..where((b) => ((sharedBudgetsOnly == null
-              ? Constant(true)
-              : sharedBudgetsOnly == true
-                  ? b.sharedKey.isNotNull()
-                  : b.sharedKey.isNull())))
           ..orderBy([(c) => OrderingTerm.asc(c.order)]))
         .get();
   }
@@ -4543,16 +4360,6 @@ class FinanceDatabase extends _$FinanceDatabase {
           ..where((b) => (b.addedTransactionsOnly.equals(false)))
           ..orderBy([(c) => OrderingTerm.asc(c.order)]))
         .watch();
-  }
-
-  Future<List<String>> getAllMembersOfBudgets() async {
-    List<Budget> sharedBudgets = await getAllBudgets(sharedBudgetsOnly: true);
-    Set<String> members = {};
-    for (Budget budget in sharedBudgets) {
-      for (String member in budget.sharedAllMembersEver ?? [])
-        members.add(member);
-    }
-    return members.toList();
   }
 
   Future<List<Budget>> getAllBudgetsAddedTransactionsOnly() {
@@ -4693,15 +4500,6 @@ class FinanceDatabase extends _$FinanceDatabase {
 
   // delete budget given key
   Future<int> deleteBudget(context, Budget budget) async {
-    if (budget.sharedKey != null) {
-      loadingIndeterminateKey.currentState?.setVisibility(true);
-      if (budget.sharedOwnerMember == SharedOwnerMember.owner) {
-        bool result = await removedSharedFromBudget(budget);
-      } else {
-        bool result = await leaveSharedBudget(budget);
-      }
-      loadingIndeterminateKey.currentState?.setVisibility(false);
-    }
     if (budget.addedTransactionsOnly) {
       // Clear the budget the transactions are added to
       List<Transaction> transactionsAddedToThisBudget =
@@ -4749,45 +4547,14 @@ class FinanceDatabase extends _$FinanceDatabase {
   }
 
   //delete transaction given key
-  Future deleteTransaction(String transactionPk,
-      {bool updateSharedEntry = true}) async {
-    if (updateSharedEntry == true && appStateSettings["sharedBudgets"] == false)
-      updateSharedEntry = false;
-    // Send the delete log to the server
-    if (updateSharedEntry) {
-      Transaction transactionToDelete =
-          await database.getTransactionFromPk(transactionPk);
-      if (transactionToDelete.sharedKey != null &&
-          transactionToDelete.sharedReferenceBudgetPk != null) {
-        Budget budget = await database
-            .getBudgetInstance(transactionToDelete.sharedReferenceBudgetPk!);
-        sendTransactionDelete(transactionToDelete, budget);
-      }
-    }
+  Future deleteTransaction(String transactionPk) async {
     await createDeleteLog(DeleteLogType.Transaction, transactionPk);
     return (delete(transactions)
           ..where((t) => t.transactionPk.equals(transactionPk)))
         .go();
   }
 
-  Future deleteTransactions(List<String> transactionPks,
-      {bool updateSharedEntry = true}) async {
-    if (updateSharedEntry == true && appStateSettings["sharedBudgets"] == false)
-      updateSharedEntry = false;
-    // Send the delete log to the server
-    for (String transactionPk in transactionPks) {
-      if (updateSharedEntry) {
-        Transaction transactionToDelete =
-            await database.getTransactionFromPk(transactionPk);
-        if (transactionToDelete.sharedKey != null &&
-            transactionToDelete.sharedReferenceBudgetPk != null) {
-          Budget budget = await database
-              .getBudgetInstance(transactionToDelete.sharedReferenceBudgetPk!);
-          sendTransactionDelete(transactionToDelete, budget);
-        }
-      }
-    }
-
+  Future deleteTransactions(List<String> transactionPks) async {
     await createDeleteLogs(DeleteLogType.Transaction, transactionPks);
     return (delete(transactions)
           ..where((t) => t.transactionPk.isIn(transactionPks)))
@@ -7366,21 +7133,6 @@ class FinanceDatabase extends _$FinanceDatabase {
         .get();
   }
 
-  // when a change is made we can listen to it, debounce and sync after debounce timer
-  // this is handled in navigationFramework
-  Stream<dynamic> watchAllForAutoSync() {
-    StreamGroup streamGroup = StreamGroup<dynamic>();
-    streamGroup.add(select(transactions).watch());
-    streamGroup.add(select(categories).watch());
-    streamGroup.add(select(wallets).watch());
-    streamGroup.add(select(budgets).watch());
-    streamGroup.add(select(categoryBudgetLimits).watch());
-    streamGroup.add(select(associatedTitles).watch());
-    streamGroup.add(select(objectives).watch());
-    streamGroup.add(select(scannerTemplates).watch());
-    return streamGroup.stream;
-  }
-
   // transactions not belonging to a category should be deleted
   Future<bool> deleteWanderingTransactions() async {
     List<TransactionCategory> allCategories = await getAllCategories();
@@ -7390,8 +7142,7 @@ class FinanceDatabase extends _$FinanceDatabase {
           ..where((t) => t.categoryFk.isNotIn(categoryPks)))
         .get();
     for (Transaction transaction in wanderingTransactions) {
-      await deleteTransaction(transaction.transactionPk,
-          updateSharedEntry: true);
+      await deleteTransaction(transaction.transactionPk);
     }
     if (wanderingTransactions.isNotEmpty) {
       print(

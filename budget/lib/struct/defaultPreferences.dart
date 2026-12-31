@@ -16,16 +16,10 @@ import 'package:flutter/services.dart';
 Future<Map<String, dynamic>> getDefaultPreferences() async {
   return {
     "databaseJustImported": false,
-    "backupLimit": 20,
-    "backupSync": true,
-    "syncEveryChange": kIsWeb,
-    "devicesHaveBeenSynced": 1,
-    "numBackups": 1,
     "theme": "system", //system, light, dark
     "use24HourFormat": "system", //system, 12-hour, 24-hour
     "numberCountUpAnimation": true,
     "appAnimations": AppAnimations.all.index,
-    "showFAQAndHelpLink": true,
     "showExtraInfoText": true,
     "selectedWalletPk": "0",
     // No starred account: new transactions ask which account to use.
@@ -134,26 +128,12 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "hasOnboarded": true,
     "restrictAmountOfInitiallyLoadedTransactions": false,
     "autoAddAssociatedTitles": true,
-    "AutoTransactions-canReadEmails": false,
-    "notificationScanningDebug": true,
     "notificationScanning": false,
     "accountColorfulAmountsWithArrows": false,
     "netTotalsColorful": false,
-    "EmailAutoTransactions-amountOfEmails": 10,
-    "autoBackups": true,
-    "autoBackupsFrequency": 3, //in days
-    "hasSignedIn": false,
-    "lastBackup": DateTime.now().subtract(Duration(days: 1)).toString(),
     "lastLoginVersion": "",
     "numLogins": 0,
-    "enableGoogleLoginFlyIn": false,
-    "openedStoreRating": false,
-    "dismissedStoreRating": false,
-    "submittedFeedback": false,
-    "canShowBackupReminderPopup": false,
     "canShowTransactionActionButtonTip": true,
-    "autoLoginDisabledOnWebTip": true,
-    "forceAutoLogin": false,
     "allSpendingPageTip": true,
     "notificationsUpcomingTransactions": true,
     "budgetAlerts": true,
@@ -164,7 +144,6 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "materialYou": supportsSystemColor(),
     "colorTintCategoryIcon": false,
     "subcategoryColorFollowsMain": false,
-    "sendTransactionsToServerQueue": {},
     "currentUserEmail": "",
     "usersNicknames": {},
     "requireAuth": false,
@@ -187,14 +166,9 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "walletsListCurrencyBreakdown": false,
     "allSpendingSummaryAllWallets": true,
     "showPastSpendingTrajectory": false,
-    "lastSynced": null,
     "font": "Avenir",
     "forceSmallHeader": false,
     "animationSpeed": 1.0,
-    "logging": false,
-    "sharedBudgets": false,
-    "emailScanning": false,
-    "emailScanningPullToRefresh": false,
     "incognitoKeyboard": false,
     // the key is the budgetPk (in String!)
     // Should be of type Map<String, List<String>>
@@ -210,10 +184,8 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "locale": "System", // the locale code or "System"
     "firstDayOfWeek": -1, // -1: Locale/System, 0: Sunday, 1: Monday,
     "disableShadows": false,
-    "showBillSplitterShortcut": false,
     "showTransactionPk": false,
     "showMethodAdded": false,
-    "showBackupLimit": false,
     "outlinedIcons": false,
 
     "showAccountLabelTagInTransactionEntry": false,
@@ -346,13 +318,6 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     // "customPeriodEndDateWalletsList": null,
     // "customPeriodPastDaysWalletsList": 30,
     // *********************************************************** //
-    //
-    // Web app asks to login every time on launch setting, on by default - still testing
-    // because Safari blocks popups when webpage loads? so there is no point!
-    // The last synced button is there though!
-    // "webForceLoginPopupOnLaunch": true,
-    //
-
     // This key is used as a migration
     // "migratedSetLongTermLoansAmountTo0": false,
   };
