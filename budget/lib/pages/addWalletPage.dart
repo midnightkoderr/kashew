@@ -4,6 +4,7 @@ import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/editWalletsPage.dart';
 import 'package:budget/pages/exchangeRatesPage.dart';
 import 'package:budget/pages/settingsPage.dart';
+import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/repeatDates.dart';
@@ -115,6 +116,10 @@ class _AddWalletPageState extends State<AddWalletPage> {
     }
 
     if (popContext) {
+      if (widget.wallet?.isCredit == false && selectedIsCredit) {
+        await askOwedOnNewCard();
+        if (!mounted) return;
+      }
       savingHapticFeedback();
       popRoute(context);
       if (widget.wallet == null || widget.wallet?.currency != selectedCurrency)
@@ -122,6 +127,24 @@ class _AddWalletPageState extends State<AddWalletPage> {
     } else {
       walletInitial = await createTransactionWallet();
     }
+  }
+
+  // Money that was already on the account counts as paying for what is bought
+  // with the card, so nothing would show as Borrowed
+  Future<void> askOwedOnNewCard() async {
+    final TransactionWallet card = await createTransactionWallet();
+    final double balance =
+        await database.watchTotalOfWalletNoConversion(card.walletPk).first ?? 0;
+    if (!mounted || CreditCards.inCredit(balance, card.decimals) <= 0) return;
+    final dynamic owed = await openBottomSheet(
+      context,
+      fullSnap: true,
+      CardOwedPopup(card: card, balance: balance),
+    );
+    // Closed without an answer: the balance is right as it is
+    if (!mounted || owed is! double) return;
+    await correctWalletBalance(
+        context, -owed - balance, -owed, card, DateTime.now(), "");
   }
 
   Future<TransactionWallet> createTransactionWallet() async {

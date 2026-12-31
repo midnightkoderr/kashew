@@ -134,6 +134,23 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('asking what is owed on an account that becomes a card',
+      (tester) async {
+    await prepare(tester);
+    await show(
+        tester,
+        SingleChildScrollView(
+          child: CardOwedPopup(
+              card: allWallets.indexedByPk['card']!, balance: 5000),
+        ),
+        width: 700);
+    // Titles of popups are capitalized
+    expect(find.text('How-much-owed-on-card'), findsOneWidget);
+    expect(find.text('set-amount'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
   testWidgets('editing a card and an account', (tester) async {
     for (final (pk, isCredit) in [('card', true), ('0', false)]) {
       await prepare(tester);

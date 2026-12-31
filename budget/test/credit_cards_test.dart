@@ -188,6 +188,93 @@ void main() {
       expect(await borrowed(), {'new'});
     });
 
+    // What the Borrowed box on the home page and the Loans page show
+    Future<TotalWithCount> loans({required bool? isCredit}) async =>
+        (await database
+            .watchTotalWithCountOfCreditDebt(
+                allWallets: allWallets, isCredit: isCredit, selectedTab: null)
+            .first)!;
+    Future<Set<String>> loansList({required bool? isCredit}) async =>
+        (await database.watchAllCreditDebtTransactions(isCredit, null).first)
+            .map((transaction) => transaction.transactionPk)
+            .toSet();
+
+    test('card purchases are part of the borrowed money', () async {
+      await spend('lunch', '0', 100, 1);
+      await spend('old', 'card', 700, 1);
+      await spend('new', 'card', 300, 2);
+      for (final bool? isCredit in [null, false]) {
+        expect((await loans(isCredit: isCredit)).total, 1000);
+        expect((await loans(isCredit: isCredit)).count, 2);
+        expect(await loansList(isCredit: isCredit), {'old', 'new'});
+      }
+      expect((await loans(isCredit: true)).count, 0);
+      expect(await loansList(isCredit: true), isEmpty);
+
+      // Only the rest of a purchase that is partly paid is still borrowed
+      await payBill(200);
+      expect((await loans(isCredit: false)).total, 800);
+      expect(await loansList(isCredit: false), await borrowed());
+      await payBill(600);
+      expect((await loans(isCredit: false)).total, 200);
+      expect(await loansList(isCredit: false), {'new'});
+      expect(await borrowed(), {'new'});
+
+      await payBill(200);
+      expect((await loans(isCredit: false)).total, 0);
+      expect(await loansList(isCredit: false), isEmpty);
+    });
+
+    test('a purchase is borrowed after money on the account is corrected',
+        () async {
+      final card = allWallets.indexedByPk['card']!;
+      // A normal account with money that was changed to a credit card
+      await createCorrectionTransaction(5000, card,
+          dateTime: DateTime(2026, 11, 1));
+      await spend('groceries', 'card', 100, 1);
+      expect(await borrowed(), isEmpty);
+      expect((await loans(isCredit: false)).total, 0);
+
+      // The total balance is updated to what is owed: from 4900 to -100
+      await createCorrectionTransaction(-5000, card,
+          dateTime: DateTime(2026, 12, 2));
+      expect(await balance('card'), -100);
+      expect(await borrowed(), {'groceries'});
+      expect(await loansList(isCredit: false), {'groceries'});
+      expect((await loans(isCredit: false)).total, 100);
+    });
+
+    test('borrowed money of a card and a loan are added up', () async {
+      await spend('groceries', 'card', 1000, 1);
+      await database.into(database.transactions).insert(
+          TransactionsCompanion.insert(
+              transactionPk: const Value('loan'),
+              name: 'loan',
+              amount: 50,
+              note: '',
+              categoryFk: 'food',
+              walletFk: const Value('0'),
+              income: const Value(true),
+              type: const Value(TransactionSpecialType.debt),
+              dateCreated: Value(DateTime(2026, 12, 1)),
+              paid: const Value(true)));
+      expect((await loans(isCredit: false)).total, 1050);
+      expect(await loansList(isCredit: false), {'groceries', 'loan'});
+    });
+
+    test('the filter Borrowed finds card purchases', () async {
+      await spend('lunch', '0', 100, 1);
+      await spend('groceries', 'card', 1000, 1);
+      final total = await database
+          .watchTotalCountOfTransactionsWithSearchFilters(
+              allWallets: allWallets,
+              searchFilters: SearchFilters(
+                  transactionTypes: [TransactionSpecialType.debt]))
+          .first;
+      expect(total!.count, 1);
+      expect(total.total, -1000);
+    });
+
     test('purchases from other accounts are never borrowed', () async {
       await spend('lunch', '0', 100, 1);
       expect(await borrowed(), isEmpty);
