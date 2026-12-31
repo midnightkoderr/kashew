@@ -1056,6 +1056,8 @@
   "credit-limit-description": "Enter 0 for no limit",
   "no-credit-limit": "No limit set",
   "already-owed": "Already owed",
+  "how-much-owed-on-card": "How much do you owe on this card?",
+  "how-much-owed-on-card-description": "This account has {} in it, so purchases would not show as borrowed. Enter what you owe, or close this to keep the balance",
   "you-owe-amount": "You owe {}",
   "amount-in-credit": "{} in credit",
   "amount-available": "{} available",

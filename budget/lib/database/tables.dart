@@ -2499,6 +2499,9 @@ class FinanceDatabase extends _$FinanceDatabase {
       ])
       ..where(wallets.isCredit.equals(true) & transactions.paid.equals(true))
       ..orderBy([
+        // A corrected balance is not a purchase. As the oldest it is paid back
+        // first, so it never takes the place of a purchase made before it
+        OrderingTerm.asc(transactions.categoryFk.equals("0")),
         OrderingTerm.desc(transactions.dateCreated),
         OrderingTerm.desc(transactions.transactionPk),
       ]);
@@ -2513,6 +2516,59 @@ class FinanceDatabase extends _$FinanceDatabase {
               )
           ]),
         ));
+  }
+
+  // Every card purchase with what is still owed after payments cleared the
+  // purchases before it, the same rule as CreditCards.borrowed
+  static const String _cardPurchasesOwed = """
+    SELECT card_t.transaction_pk, card_t.wallet_fk, card_t.amount,
+      card_t.category_fk, card_t.type, card_t.objective_loan_fk,
+      ROUND(
+        -SUM(card_t.amount) OVER (PARTITION BY card_t.wallet_fk)
+        + COALESCE(SUM(MIN(card_t.amount, 0)) OVER (
+            PARTITION BY card_t.wallet_fk
+            ORDER BY card_t.category_fk = '0', card_t.date_created DESC,
+              card_t.transaction_pk DESC
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0),
+        card_w.decimals) AS owed_left
+    FROM transactions card_t
+    INNER JOIN wallets card_w ON card_w.wallet_pk = card_t.wallet_fk
+    WHERE card_w.is_credit = 1 AND card_t.paid = 1""";
+
+  // Bought with a credit card and not paid back yet. The same transactions get
+  // the label Borrowed, see TransactionEntryTag
+  Expression<bool> isBorrowedCardPurchase($TransactionsTable tbl) {
+    return CustomExpression<bool>(
+      """"${tbl.aliasedName}"."transaction_pk" IN (
+        SELECT transaction_pk FROM ($_cardPurchasesOwed)
+        WHERE amount < 0 AND owed_left > 0 AND category_fk <> '0'
+          AND objective_loan_fk IS NULL
+          AND (type IS NULL OR type <> ${TransactionSpecialType.credit.index}))""",
+      watchedTables: [transactions, wallets],
+    );
+  }
+
+  // The total of borrowed money of one card. Loans are saved as a positive
+  // amount and purchases as a negative one. Of the purchase that is partly paid
+  // only the rest counts, there is never more than one of those.
+  Expression<double> _totalBorrowedWithCard(
+      $TransactionsTable tbl, String walletPk) {
+    final String amount = '"${tbl.aliasedName}"."amount"';
+    final String partlyPaid = """
+      FROM ($_cardPurchasesOwed)
+      WHERE wallet_fk = '${walletPk.replaceAll("'", "''")}'
+        AND amount < 0 AND owed_left > 0 AND owed_left < -amount""";
+    final Expression<double> owed = CustomExpression<double>(
+      """CASE "${tbl.aliasedName}"."transaction_pk"
+        WHEN (SELECT transaction_pk $partlyPaid)
+        THEN (SELECT owed_left $partlyPaid)
+        ELSE -$amount END""",
+      watchedTables: [transactions, wallets],
+    );
+    return CaseWhenExpression<double>(
+      cases: [CaseWhen(isBorrowedCardPurchase(tbl), then: owed)],
+      orElse: tbl.amount,
+    ).sum();
   }
 
   Stream<List<TransactionWallet>> watchAllWallets(
@@ -5635,6 +5691,7 @@ class FinanceDatabase extends _$FinanceDatabase {
 
     Expression<bool> isLongTermLoanBorrowed = Constant(false);
     Expression<bool> isLongTermLoanLent = Constant(false);
+    Expression<bool> isCardPurchaseBorrowed = Constant(false);
     if (searchFilters.transactionTypes
         .contains(TransactionSpecialType.credit)) {
       if (joinedWithObjectiveLoans != null)
@@ -5644,6 +5701,7 @@ class FinanceDatabase extends _$FinanceDatabase {
         isLongTermLoanLent = tbl.objectiveLoanFk.isNotNull() & tbl.income.not();
     }
     if (searchFilters.transactionTypes.contains(TransactionSpecialType.debt)) {
+      isCardPurchaseBorrowed = isBorrowedCardPurchase(tbl);
       if (joinedWithObjectiveLoans != null)
         isLongTermLoanBorrowed = tbl.objectiveLoanFk.isNotNull() &
             joinedWithObjectiveLoans.income.not();
@@ -5654,7 +5712,8 @@ class FinanceDatabase extends _$FinanceDatabase {
         searchFilters.transactionTypes.length > 0
             ? tbl.type.isInValues(searchFilters.transactionTypes) |
                 isLongTermLoanLent |
-                isLongTermLoanBorrowed
+                isLongTermLoanBorrowed |
+                isCardPurchaseBorrowed
             : Constant(true);
 
     Expression<bool> includeShared =
@@ -6682,7 +6741,10 @@ class FinanceDatabase extends _$FinanceDatabase {
   }) {
     List<Stream<TotalWithCount?>> mergedStreams = [];
     for (TransactionWallet wallet in allWallets.list) {
-      final totalAmt = transactions.amount.sum();
+      final bool withCardPurchases = wallet.isCredit && isCredit != true;
+      final totalAmt = withCardPurchases
+          ? _totalBorrowedWithCard(transactions, wallet.walletPk)
+          : transactions.amount.sum();
       final totalCount = transactions.transactionPk.count();
       final $CategoriesTable subCategories = alias(categories, 'subCategories');
       final query = selectOnly(transactions)
@@ -6737,7 +6799,7 @@ class FinanceDatabase extends _$FinanceDatabase {
                       .like("%" + (searchString ?? "") + "%")))) &
               transactions.paid.equals(true) &
               transactions.walletFk.equals(wallet.walletPk) &
-              (isCredit == null
+              ((isCredit == null
                   ? transactions.type
                           .equals(TransactionSpecialType.credit.index) |
                       transactions.type
@@ -6751,7 +6813,10 @@ class FinanceDatabase extends _$FinanceDatabase {
                       : transactions.type
                               .equals(TransactionSpecialType.debt.index) |
                           (transactions.objectiveLoanFk.isNotNull() &
-                              objectives.income.equals(false))),
+                              objectives.income.equals(false))) |
+                  (withCardPurchases
+                      ? isBorrowedCardPurchase(transactions)
+                      : Constant(false))),
         );
       mergedStreams.add(query.map((row) {
         // print(row.rawData.data);
@@ -6840,12 +6905,14 @@ class FinanceDatabase extends _$FinanceDatabase {
           ) &
           (isCredit == null
               ? transactions.type.equals(TransactionSpecialType.credit.index) |
-                  transactions.type.equals(TransactionSpecialType.debt.index)
+                  transactions.type.equals(TransactionSpecialType.debt.index) |
+                  isBorrowedCardPurchase(transactions)
               : isCredit
                   ? transactions.type
                       .equals(TransactionSpecialType.credit.index)
                   : transactions.type
-                      .equals(TransactionSpecialType.debt.index)));
+                          .equals(TransactionSpecialType.debt.index) |
+                      isBorrowedCardPurchase(transactions)));
     return query.map((row) => row.readTable(transactions)).watch();
   }
 

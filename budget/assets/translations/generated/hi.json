@@ -1056,6 +1056,8 @@
   "credit-limit-description": "कोई सीमा नहीं हो तो 0 डालें",
   "no-credit-limit": "कोई सीमा तय नहीं",
   "already-owed": "पहले से बकाया",
+  "how-much-owed-on-card": "इस कार्ड पर कितना बकाया है?",
+  "how-much-owed-on-card-description": "इस खाते में {} हैं, इसलिए खरीदारी उधार के रूप में नहीं दिखेगी। बकाया राशि डालें, या बैलेंस वैसा ही रखने के लिए इसे बंद करें",
   "you-owe-amount": "बकाया {}",
   "amount-in-credit": "{} अतिरिक्त जमा",
   "amount-available": "{} उपलब्ध",
