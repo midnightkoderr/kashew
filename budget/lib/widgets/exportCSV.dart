@@ -72,7 +72,7 @@ class ExportCSV extends StatelessWidget {
       if (transactions.length <= 0) {
         openSnackbar(SnackbarMessage(
           title: "no-transactions-within-time-range".tr().capitalizeFirstofEach,
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
         ));
@@ -165,7 +165,7 @@ class ExportCSV extends StatelessWidget {
           );
         },
         title: "export-csv".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.file_present_outlined
             : Icons.file_present_rounded,
       );
@@ -210,7 +210,7 @@ class _ExportCSVPopupState extends State<ExportCSVPopup> {
                 description: "export-csv-warning-description".tr(),
                 color: Colors.orange,
                 padding: EdgeInsetsDirectional.zero,
-                smallIcon: appStateSettings["outlinedIcons"]
+                smallIcon: UserSettings.outlinedIcons
                     ? Icons.warning_outlined
                     : Icons.warning_rounded,
               ),
@@ -233,7 +233,7 @@ class _ExportCSVPopupState extends State<ExportCSVPopup> {
               Expanded(
                 child: OutlinedButtonStacked(
                   text: "all-time".tr().capitalizeFirstofEach,
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.calendar_month_outlined
                       : Icons.calendar_month_rounded,
                   onTap: () async {
@@ -250,7 +250,7 @@ class _ExportCSVPopupState extends State<ExportCSVPopup> {
               Expanded(
                 child: OutlinedButtonStacked(
                   text: "date-range".tr().capitalizeFirstofEach,
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.date_range_outlined
                       : Icons.date_range_rounded,
                   onTap: () async {
@@ -265,7 +265,7 @@ class _ExportCSVPopupState extends State<ExportCSVPopup> {
                     if (dateRange.dateTimeRange == null) {
                       openSnackbar(
                         SnackbarMessage(
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.event_busy_outlined
                               : Icons.event_busy_rounded,
                           title: "date-not-selected".tr(),

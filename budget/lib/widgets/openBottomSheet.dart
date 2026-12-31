@@ -58,7 +58,7 @@ double getHorizontalPaddingConstrained(BuildContext context,
 }
 
 Color getPopupBackgroundColor(BuildContext context) {
-  return appStateSettings["materialYou"]
+  return UserSettings.materialYou
       ? dynamicPastel(context, Theme.of(context).colorScheme.secondaryContainer,
           amountDark: 0.3, amountLight: 0.6)
       : getColor(context, "lightDarkAccent");

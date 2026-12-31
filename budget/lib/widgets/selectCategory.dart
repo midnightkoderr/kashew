@@ -247,7 +247,7 @@ class _SelectCategoryState extends State<SelectCategory> {
                           isOutlined: widget.forceSelectAllToFalse == true
                               ? false
                               : selectedCategories.isEmpty,
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.category_outlined
                               : Icons.category_rounded,
                         ),

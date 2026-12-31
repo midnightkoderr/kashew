@@ -191,7 +191,7 @@ class PopupFramework extends StatelessWidget {
                   padding: EdgeInsetsDirectional.all(
                       getPlatform() == PlatformOS.isIOS ? 15 : 20),
                   icon: Icon(
-                    appStateSettings["outlinedIcons"]
+                    UserSettings.outlinedIcons
                         ? Icons.close_outlined
                         : Icons.close_rounded,
                   ),

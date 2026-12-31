@@ -411,7 +411,7 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
           index: currentPage,
           duration: !kIsWeb
               ? Duration.zero
-              : appStateSettings["batterySaver"]
+              : UserSettings.batterySaver
                   ? Duration.zero
                   : Duration(milliseconds: 300),
         ),
@@ -508,7 +508,7 @@ class AddMoreThingsPopup extends StatelessWidget {
                         horizontal: 10, vertical: 12),
                     text: "correct-total-balance".tr(),
                     fontSize: 15,
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.library_add_outlined
                         : Icons.library_add_rounded,
                     onTap: () async {
@@ -546,7 +546,7 @@ class AddMoreThingsPopup extends StatelessWidget {
                           horizontal: 10, vertical: 12),
                       text: "transfer-balance".tr(),
                       fontSize: 15,
-                      iconData: appStateSettings["outlinedIcons"]
+                      iconData: UserSettings.outlinedIcons
                           ? Icons.compare_arrows_outlined
                           : Icons.compare_arrows_rounded,
                       onTap: () {
@@ -590,7 +590,7 @@ class AddMoreThingsPopup extends StatelessWidget {
                 }
                 return AddThing(
                   infoButton: IconButtonScaled(
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.info_outlined
                         : Icons.info_outline_rounded,
                     iconSize: 14,
@@ -599,7 +599,7 @@ class AddMoreThingsPopup extends StatelessWidget {
                     onTap: () {
                       openPopup(
                         context,
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.dynamic_feed_outlined
                             : Icons.dynamic_feed_rounded,
                         title: "most-common-transactions".tr(),
@@ -774,10 +774,10 @@ class AddMoreThingsPopup extends StatelessWidget {
               return LayoutBuilder(builder: (context2, constraints) {
                 return Icon(
                   selection == "long-term"
-                      ? appStateSettings["outlinedIcons"]
+                      ? UserSettings.outlinedIcons
                           ? Icons.av_timer_outlined
                           : Icons.av_timer_rounded
-                      : appStateSettings["outlinedIcons"]
+                      : UserSettings.outlinedIcons
                           ? Icons.event_available_outlined
                           : Icons.event_available_rounded,
                   color: Theme.of(context).colorScheme.primary,
@@ -821,7 +821,7 @@ class AddMoreThingsPopup extends StatelessWidget {
             getAvatar: (String selection) {
               return LayoutBuilder(builder: (context2, constraints) {
                 return Icon(
-                  appStateSettings["outlinedIcons"]
+                  UserSettings.outlinedIcons
                       ? Icons.punch_clock_outlined
                       : Icons.punch_clock_rounded,
                   color: Theme.of(context).colorScheme.primary,

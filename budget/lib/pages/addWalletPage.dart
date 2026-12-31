@@ -324,7 +324,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
         SnackbarMessage(
           title: "maximum-precision".tr(),
           description: "maximum-precision-description".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Symbols.decimal_increase_sharp
               : Symbols.decimal_increase_rounded,
         ),
@@ -466,7 +466,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                 DropdownItemMenu(
                   id: "delete-account",
                   label: "delete-account".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded,
                   action: () {
@@ -559,7 +559,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                       determineBottomButton();
                     },
                     enableBorderRadius: true,
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.credit_card_outlined
                         : Icons.credit_card_rounded,
                   ),
@@ -578,7 +578,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                             ),
                       onTap: openCreditLimitPopup,
                       enableBorderRadius: true,
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.speed_outlined
                           : Icons.speed_rounded,
                     ),
@@ -621,7 +621,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                           );
                       },
                       title: "merge-account".tr(),
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.merge_outlined
                           : Icons.merge_rounded,
                       iconScale: 1,
@@ -661,7 +661,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                                 );
                               },
                               title: "correct-total-balance".tr(),
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Icons.library_add_outlined
                                   : Icons.library_add_rounded,
                               iconScale: 1,
@@ -699,7 +699,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                                   }
                                 },
                                 title: "transfer-balance".tr(),
-                                icon: appStateSettings["outlinedIcons"]
+                                icon: UserSettings.outlinedIcons
                                     ? Icons.compare_arrows_outlined
                                     : Icons.compare_arrows_rounded,
                                 iconScale: 1,
@@ -719,7 +719,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                                 openDecimalPrecisionPopup();
                               },
                               title: "decimal-precision".tr(),
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Symbols.decimal_increase_sharp
                                   : Symbols.decimal_increase_rounded,
                               iconScale: 1,
@@ -809,7 +809,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
                     openDecimalPrecisionPopup();
                   },
                   title: "decimal-precision".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Symbols.decimal_increase_sharp
                       : Symbols.decimal_increase_rounded,
                   iconScale: 1,
@@ -865,7 +865,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
     Widget editTransferDetails = Column(
       children: [
         TextInput(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.title_outlined
               : Icons.title_rounded,
           autoFocus: widget.showAllEditDetails == false,
@@ -905,7 +905,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
       outsideExtraWidget: widget.showAllEditDetails
           ? null
           : OutsideExtraWidgetIconButton(
-              iconData: appStateSettings["outlinedIcons"]
+              iconData: UserSettings.outlinedIcons
                   ? Icons.edit_outlined
                   : Icons.edit_rounded,
               onPressed: () async {
@@ -956,7 +956,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                     padding:
                         const EdgeInsetsDirectional.symmetric(horizontal: 10),
                     child: Icon(
-                      appStateSettings["outlinedIcons"]
+                      UserSettings.outlinedIcons
                           ? Icons.arrow_forward_outlined
                           : Icons.arrow_forward_rounded,
                     ),
@@ -1020,7 +1020,7 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                           (widget.wallet.isCredit && totalWalletAmount == 0),
                       syncWithInitialValue: false,
                       runOnSwitchedInitially: true,
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.exposure_outlined
                           : Icons.exposure_rounded,
                     ),
@@ -1090,7 +1090,7 @@ Future<bool> correctWalletBalance(
     SnackbarMessage(
       title: "updated-total-balance".tr(),
       description: transferString,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.library_add_outlined
           : Icons.library_add_rounded,
     ),
@@ -1388,7 +1388,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     if (walletFrom.walletPk == walletTo?.walletPk) {
       openSnackbar(
         SnackbarMessage(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
           title: "same-accounts".tr(),
@@ -1492,7 +1492,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
         description: repeat == null
             ? transferString
             : transferString + " · " + repeatLabel,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.compare_arrows_outlined
             : Icons.compare_arrows_rounded,
       ),
@@ -1506,7 +1506,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     Widget editTransferDetails = Column(
       children: [
         TextInput(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.title_outlined
               : Icons.title_rounded,
           autoFocus: widget.showAllEditDetails == false,
@@ -1542,7 +1542,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
           : OutsideExtraWidgetIconButton(
               iconData: null,
               customIconWidget: SelectedIconForIconButton(
-                iconData: appStateSettings["outlinedIcons"]
+                iconData: UserSettings.outlinedIcons
                     ? Icons.edit_outlined
                     : Icons.edit_rounded,
                 isSelected:
@@ -1616,7 +1616,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
                       turns: isNegative ? 0.5 : 1,
                       curve: ElasticOutCurve(0.6),
                       child: Icon(
-                        appStateSettings["outlinedIcons"]
+                        UserSettings.outlinedIcons
                             ? Icons.arrow_forward_outlined
                             : Icons.arrow_forward_rounded,
                       ),
@@ -1755,7 +1755,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      appStateSettings["outlinedIcons"]
+                      UserSettings.outlinedIcons
                           ? Icons.event_repeat_outlined
                           : Icons.event_repeat_rounded,
                       size: 20,

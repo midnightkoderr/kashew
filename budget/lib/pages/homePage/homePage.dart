@@ -279,7 +279,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           onPressed: () {
                             pushRoute(context, EditHomePage());
                           },
-                          icon: Icon(appStateSettings["outlinedIcons"]
+                          icon: Icon(UserSettings.outlinedIcons
                               ? Icons.more_vert_outlined
                               : Icons.more_vert_rounded),
                         ),

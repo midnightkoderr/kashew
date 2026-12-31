@@ -26,6 +26,9 @@ import 'listItem.dart';
 
 String getChangelogString() {
   return """
+    < 4.1.2
+    Tidied up the code behind the database and the larger pages. Nothing changes in how Kashew works or in your data
+
     < 4.1.1
     Fixed credit card purchases missing from the Borrowed totals, the list of lent and borrowed transactions and the Borrowed filter
     Fixed the Borrowed label missing on card purchases after correcting the balance of the card

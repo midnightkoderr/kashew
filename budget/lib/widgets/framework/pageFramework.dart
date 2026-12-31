@@ -590,7 +590,7 @@ class PageFrameworkState extends State<PageFramework>
               borderRadius: BorderRadiusDirectional.circular(
                   getPlatform() == PlatformOS.isIOS ? 10 : 15),
               child: ButtonIcon(
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.chevron_left_outlined
                     : Icons.chevron_left_rounded,
                 onTap: () {
@@ -667,7 +667,7 @@ class PageFrameworkState extends State<PageFramework>
                           child: Transform.rotate(
                             angle: directionalityReverse(context) * pi / 2,
                             child: Icon(
-                              appStateSettings["outlinedIcons"]
+                              UserSettings.outlinedIcons
                                   ? Icons.chevron_left_outlined
                                   : Icons.chevron_left_rounded,
                               color: Theme.of(context)
@@ -692,7 +692,7 @@ class PageFrameworkState extends State<PageFramework>
                           child: Transform.rotate(
                             angle: directionalityReverse(context) * -pi / 2,
                             child: Icon(
-                              appStateSettings["outlinedIcons"]
+                              UserSettings.outlinedIcons
                                   ? Icons.chevron_left_outlined
                                   : Icons.chevron_left_rounded,
                               color: Theme.of(context)
@@ -869,10 +869,10 @@ class PageFrameworkSliverAppBar extends StatelessWidget {
                 },
                 icon: Icon(
                   getPlatform() == PlatformOS.isIOS
-                      ? appStateSettings["outlinedIcons"]
+                      ? UserSettings.outlinedIcons
                           ? Icons.chevron_left_outlined
                           : Icons.chevron_left_rounded
-                      : appStateSettings["outlinedIcons"]
+                      : UserSettings.outlinedIcons
                           ? Icons.arrow_back_outlined
                           : Icons.arrow_back_rounded,
                   color: getColor(context, "black"),
@@ -1095,7 +1095,7 @@ List<Widget> getAppBarBackgroundColorLayers({
                     ? dynamicPastel(
                         context,
                         Theme.of(context).colorScheme.secondaryContainer,
-                        amount: appStateSettings["materialYou"] ? 0.4 : 0.55,
+                        amount: UserSettings.materialYou ? 0.4 : 0.55,
                       )
                     : appBarBackgroundColor,
               );
@@ -1181,7 +1181,7 @@ List<Widget> getAppBarBackgroundColorLayers({
                         ? dynamicPastel(context,
                             Theme.of(context).colorScheme.secondaryContainer,
                             amount:
-                                appStateSettings["materialYou"] ? 0.4 : 0.55)
+                                UserSettings.materialYou ? 0.4 : 0.55)
                         : appBarBackgroundColor,
                     inverse: true,
                     amount: 0.05,

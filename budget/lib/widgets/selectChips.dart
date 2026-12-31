@@ -169,7 +169,7 @@ class _SelectChipsState<T> extends State<SelectChips<T>> {
                               widget.getCustomSelectedColor!(item) != null
                           ? widget.getCustomSelectedColor!(item)
                           : widget.selectedColor ??
-                              (appStateSettings["materialYou"]
+                              (UserSettings.materialYou
                                   ? null
                                   : (Theme.of(context).brightness ==
                                           Brightness.light

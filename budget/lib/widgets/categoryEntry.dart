@@ -154,7 +154,7 @@ class CategoryEntry extends StatelessWidget {
                       appStateSettings["circularProgressRotation"] == true
                           ? percentageOffset
                           : 0,
-                  progressBackgroundColor: appStateSettings["materialYou"]
+                  progressBackgroundColor: UserSettings.materialYou
                       ? Theme.of(context).colorScheme.secondaryContainer
                       : selected
                           ? getColor(context, "white")
@@ -189,7 +189,7 @@ class CategoryEntry extends StatelessWidget {
                                     child: Transform.rotate(
                                       angle: categorySpent >= 0 ? pi : 0,
                                       child: Icon(
-                                        appStateSettings["outlinedIcons"]
+                                        UserSettings.outlinedIcons
                                             ? Icons.arrow_drop_down_outlined
                                             : Icons.arrow_drop_down_rounded,
                                         color: showIncomeExpenseIcons
@@ -263,7 +263,7 @@ class CategoryEntry extends StatelessWidget {
                                       ),
                                       child: ThinProgress(
                                         backgroundColor:
-                                            appStateSettings["materialYou"]
+                                            UserSettings.materialYou
                                                 ? Theme.of(context)
                                                     .colorScheme
                                                     .secondaryContainer

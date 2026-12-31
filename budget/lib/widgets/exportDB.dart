@@ -69,7 +69,7 @@ class ExportDB extends StatelessWidget {
         title: "export-data-file".tr(),
         description:
             receiptsSupported ? "export-without-receipt-photos".tr() : null,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.upload_outlined
             : Icons.upload_rounded,
       );

@@ -261,15 +261,15 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
                 ),
               );
             },
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.event_repeat_outlined
                 : Icons.event_repeat_rounded,
             text: "set-up-monthly-transfer".tr(),
             color: dynamicPastel(
               context,
               Theme.of(context).colorScheme.secondaryContainer,
-              amountLight: appStateSettings["materialYou"] ? 0.25 : 0.4,
-              amountDark: appStateSettings["materialYou"] ? 0.4 : 0.55,
+              amountLight: UserSettings.materialYou ? 0.25 : 0.4,
+              amountDark: UserSettings.materialYou ? 0.4 : 0.55,
             ),
             buttonIconColor: dynamicPastel(
                 context,
@@ -320,7 +320,7 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
         Theme.of(context).brightness == Brightness.dark &&
                 appStateSettings["forceFullDarkBackground"]
             ? Colors.black
-            : appStateSettings["materialYou"]
+            : UserSettings.materialYou
                 ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
                     amount: 0.92)
                 : null;
@@ -364,7 +364,7 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
                     label: widget.objective.type == ObjectiveType.loan
                         ? "edit-loan".tr()
                         : "edit-goal".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.edit_outlined
                         : Icons.edit_rounded,
                     action: () {
@@ -749,7 +749,7 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
                                   context: context,
                                   initialObjective: widget.objective);
                             },
-                            icon: appStateSettings["outlinedIcons"]
+                            icon: UserSettings.outlinedIcons
                                 ? Icons.punch_clock_outlined
                                 : Icons.punch_clock_rounded,
                             text: "setup-installment-payments".tr(),
@@ -757,9 +757,9 @@ class _ObjectivePageContentState extends State<_ObjectivePageContent> {
                               context,
                               Theme.of(context).colorScheme.secondaryContainer,
                               amountLight:
-                                  appStateSettings["materialYou"] ? 0.25 : 0.4,
+                                  UserSettings.materialYou ? 0.25 : 0.4,
                               amountDark:
-                                  appStateSettings["materialYou"] ? 0.4 : 0.55,
+                                  UserSettings.materialYou ? 0.4 : 0.55,
                             ),
                             buttonIconColor: dynamicPastel(
                                 context,

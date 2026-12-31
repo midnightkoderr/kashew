@@ -73,7 +73,7 @@ class TransactionEntryActionButton extends StatelessWidget {
                         SnackbarMessage(
                           title: "paid".tr(),
                           description: transactionLabel,
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.check_circle_outlined
                               : Icons.check_circle_rounded,
                           timeout: Duration(milliseconds: 2500),
@@ -181,7 +181,7 @@ class TransactionEntryTypeButton extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.symmetric(
                           vertical: 6, horizontal: 7),
                       decoration: BoxDecoration(
-                          color: appStateSettings["materialYou"]
+                          color: UserSettings.materialYou
                               ? Theme.of(context)
                                   .colorScheme
                                   .primary

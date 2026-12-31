@@ -114,10 +114,10 @@ class SelectedTransactionsAppBar extends StatelessWidget {
                         color: Theme.of(context).colorScheme.secondary,
                         icon: Icon(
                           getPlatform() == PlatformOS.isIOS
-                              ? appStateSettings["outlinedIcons"]
+                              ? UserSettings.outlinedIcons
                                   ? Icons.chevron_left_outlined
                                   : Icons.chevron_left_rounded
-                              : appStateSettings["outlinedIcons"]
+                              : UserSettings.outlinedIcons
                                   ? Icons.arrow_back_outlined
                                   : Icons.arrow_back_rounded,
                           color: Theme.of(context).colorScheme.secondary,
@@ -285,7 +285,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
       if (duplicateForNow) {
         openSnackbar(
           SnackbarMessage(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.file_copy_outlined
                 : Icons.file_copy_rounded,
             title: "created-copy-for-current-time".tr(),
@@ -297,7 +297,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
       } else {
         openSnackbar(
           SnackbarMessage(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.file_copy_outlined
                 : Icons.file_copy_rounded,
             title: "created-copy".tr(),
@@ -371,7 +371,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                       DropdownItemMenu(
                         id: "settle-all",
                         label: "settle-and-collect-all".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.check_circle_outline
                             : Icons.check_circle_rounded,
                         action: () async {
@@ -384,7 +384,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                           }
                           openSnackbar(
                             SnackbarMessage(
-                              icon: appStateSettings["outlinedIcons"]
+                              icon: UserSettings.outlinedIcons
                                   ? Icons.check_circle_outline
                                   : Icons.check_circle_rounded,
                               title: "settled-and-collected".tr(),
@@ -406,7 +406,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                       DropdownItemMenu(
                         id: "select-all",
                         label: "select-all".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.select_all_outlined
                             : Icons.select_all_rounded,
                         action: () async {
@@ -415,7 +415,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                               maxSelectableTransactionsListedOnPage) {
                             openSnackbar(
                               SnackbarMessage(
-                                icon: appStateSettings["outlinedIcons"]
+                                icon: UserSettings.outlinedIcons
                                     ? Icons.rule_outlined
                                     : Icons.rule_rounded,
                                 title: "maximum-transactions".tr(),
@@ -440,7 +440,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                       DropdownItemMenu(
                         id: "create-copy",
                         label: "duplicate".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Icons.file_copy_outlined
                             : Icons.file_copy_rounded,
                         iconScale: 0.97,
@@ -456,14 +456,14 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                     DropdownItemMenu(
                       id: "edit",
                       label: "edit".tr(),
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.edit_outlined
                           : Icons.edit_rounded,
                       action: () async {
                         List<EditSelectedTransactionsContainer>
                             editSelectedTransactionsContainers = [
                           EditSelectedTransactionsContainer(
-                            iconData: appStateSettings["outlinedIcons"]
+                            iconData: UserSettings.outlinedIcons
                                 ? Icons.calendar_month_outlined
                                 : Icons.calendar_month_rounded,
                             text: "change-date".tr(),
@@ -481,7 +481,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                                       transactions, selectedDate);
                               openSnackbar(
                                 SnackbarMessage(
-                                  icon: appStateSettings["outlinedIcons"]
+                                  icon: UserSettings.outlinedIcons
                                       ? Icons.calendar_month_outlined
                                       : Icons.calendar_month_rounded,
                                   title: "changed-date".tr(),
@@ -503,7 +503,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                             },
                           ),
                           EditSelectedTransactionsContainer(
-                            iconData: appStateSettings["outlinedIcons"]
+                            iconData: UserSettings.outlinedIcons
                                 ? Icons.title_outlined
                                 : Icons.title_rounded,
                             text: "change-title".tr(),
@@ -567,7 +567,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
 
                               openSnackbar(
                                 SnackbarMessage(
-                                  icon: appStateSettings["outlinedIcons"]
+                                  icon: UserSettings.outlinedIcons
                                       ? Icons.title_outlined
                                       : Icons.title_rounded,
                                   title: "changed-title".tr(),
@@ -590,7 +590,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                             },
                           ),
                           EditSelectedTransactionsContainer(
-                            iconData: appStateSettings["outlinedIcons"]
+                            iconData: UserSettings.outlinedIcons
                                 ? Icons.category_outlined
                                 : Icons.category_rounded,
                             text: "change-category".tr(),
@@ -623,7 +623,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                               );
                               openSnackbar(
                                 SnackbarMessage(
-                                  icon: appStateSettings["outlinedIcons"]
+                                  icon: UserSettings.outlinedIcons
                                       ? Icons.category_outlined
                                       : Icons.category_rounded,
                                   title: "changed-category".tr(),
@@ -646,7 +646,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                           ),
                           if (enableWalletSelection)
                             EditSelectedTransactionsContainer(
-                              iconData: appStateSettings["outlinedIcons"]
+                              iconData: UserSettings.outlinedIcons
                                   ? Icons.account_balance_wallet_outlined
                                   : Icons.account_balance_wallet_rounded,
                               text: "change-account".tr(),
@@ -669,7 +669,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                                 );
                                 openSnackbar(
                                   SnackbarMessage(
-                                    icon: appStateSettings["outlinedIcons"]
+                                    icon: UserSettings.outlinedIcons
                                         ? Icons.account_balance_wallet_outlined
                                         : Icons.account_balance_wallet_rounded,
                                     title: "changed-account".tr(),
@@ -694,11 +694,11 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                             ),
                           if (enableAddableBudgetSelection)
                             EditSelectedTransactionsContainer(
-                              iconData: appStateSettings["outlinedIcons"]
+                              iconData: UserSettings.outlinedIcons
                                   ? Icons.donut_small_outlined
                                   : MoreIcons.chart_pie,
                               iconScale:
-                                  appStateSettings["outlinedIcons"] ? 1 : 0.85,
+                                  UserSettings.outlinedIcons ? 1 : 0.85,
                               text: "add-to-budget".tr(),
                               onTap: () async {
                                 dynamic budget =
@@ -726,7 +726,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
 
                                 openSnackbar(
                                   SnackbarMessage(
-                                    icon: appStateSettings["outlinedIcons"]
+                                    icon: UserSettings.outlinedIcons
                                         ? Icons.donut_small_outlined
                                         : MoreIcons.chart_pie,
                                     title: budget == "none"
@@ -754,7 +754,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                             ),
                           if (enableObjectiveSelection)
                             EditSelectedTransactionsContainer(
-                              iconData: appStateSettings["outlinedIcons"]
+                              iconData: UserSettings.outlinedIcons
                                   ? Icons.savings_outlined
                                   : Icons.savings_rounded,
                               iconScale: 0.85,
@@ -782,7 +782,7 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
 
                                 openSnackbar(
                                   SnackbarMessage(
-                                    icon: appStateSettings["outlinedIcons"]
+                                    icon: UserSettings.outlinedIcons
                                         ? Icons.savings_outlined
                                         : Icons.savings_rounded,
                                     title: objective == "none"
@@ -1005,7 +1005,7 @@ Future duplicateTransaction(
     if (useCurrentDate) {
       openSnackbar(
         SnackbarMessage(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.file_copy_outlined
               : Icons.file_copy_rounded,
           title: "created-copy-for-current-time".tr(),
@@ -1025,7 +1025,7 @@ Future duplicateTransaction(
     } else {
       openSnackbar(
         SnackbarMessage(
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.file_copy_outlined
               : Icons.file_copy_rounded,
           title: "created-copy".tr(),

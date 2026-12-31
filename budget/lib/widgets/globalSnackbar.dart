@@ -178,7 +178,7 @@ class GlobalSnackbarState extends State<GlobalSnackbar>
                       }
                     },
                     borderRadius: 13,
-                    color: appStateSettings["materialYou"]
+                    color: UserSettings.materialYou
                         ? dynamicPastel(context,
                             Theme.of(context).colorScheme.secondaryContainer,
                             amountLight: 1, amountDark: 0.4)

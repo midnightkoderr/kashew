@@ -280,7 +280,7 @@ class EditHomePagePinnedGoalsPopup extends StatelessWidget {
               ? "select-goals".tr()
               : "select-loans".tr(),
           outsideExtraWidget: OutsideExtraWidgetIconButton(
-            iconData: appStateSettings["outlinedIcons"]
+            iconData: UserSettings.outlinedIcons
                 ? Icons.edit_outlined
                 : Icons.edit_rounded,
             onPressed: () async {

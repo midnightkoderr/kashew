@@ -69,7 +69,7 @@ class EditRowEntry extends StatelessWidget {
     double borderRadius = getPlatform() == PlatformOS.isIOS ? 0 : 18;
     List<BoxShadow> boxShadow = (getPlatform() == PlatformOS.isIOS
             ? []
-            : appStateSettings["materialYou"]
+            : UserSettings.materialYou
                 ? []
                 : boxShadowCheck(boxShadowGeneral(context))) ??
         [];
@@ -188,7 +188,7 @@ class EditRowEntry extends StatelessWidget {
                                           : double.infinity,
                                       width: 40,
                                       child: Icon(
-                                          appStateSettings["outlinedIcons"]
+                                          UserSettings.outlinedIcons
                                               ? Icons.delete_outlined
                                               : Icons.delete_rounded),
                                     ),
@@ -224,8 +224,7 @@ class EditRowEntry extends StatelessWidget {
                                                   disableIntrinsicContentHeight
                                                       ? extraButtonHeight
                                                       : double.infinity,
-                                              child: Icon(appStateSettings[
-                                                      "outlinedIcons"]
+                                              child: Icon(UserSettings.outlinedIcons
                                                   ? Icons.drag_handle_outlined
                                                   : Icons.drag_handle_rounded),
                                             ),
@@ -244,7 +243,7 @@ class EditRowEntry extends StatelessWidget {
                                               ? null
                                               : double.infinity,
                                           child: Icon(
-                                              appStateSettings["outlinedIcons"]
+                                              UserSettings.outlinedIcons
                                                   ? Icons.drag_handle_outlined
                                                   : Icons.drag_handle_rounded),
                                         ),
@@ -333,7 +332,7 @@ class EditRowEntry extends StatelessWidget {
     //                       child: Container(
     //                           height: double.infinity,
     //                           width: 40,
-    //                           child: Icon(appStateSettings["outlinedIcons"] ? Icons.delete_outlined : Icons.delete_rounded)),
+    //                           child: Icon(UserSettings.outlinedIcons ? Icons.delete_outlined : Icons.delete_rounded)),
     //                       onTap: onDelete,
     //                     )
     //                   : SizedBox.shrink(),
@@ -347,7 +346,7 @@ class EditRowEntry extends StatelessWidget {
     //                             margin: EdgeInsetsDirectional.only(end: 10),
     //                             width: 40,
     //                             height: double.infinity,
-    //                             child: Icon(appStateSettings["outlinedIcons"] ? Icons.drag_handle_outlined : Icons.drag_handle_rounded)),
+    //                             child: Icon(UserSettings.outlinedIcons ? Icons.drag_handle_outlined : Icons.drag_handle_rounded)),
     //                         onTap: () {},
     //                       ),
     //                     )
@@ -357,7 +356,7 @@ class EditRowEntry extends StatelessWidget {
     //                         margin: EdgeInsetsDirectional.only(end: 10),
     //                         width: 40,
     //                         height: double.infinity,
-    //                         child: Icon(appStateSettings["outlinedIcons"] ? Icons.drag_handle_outlined : Icons.drag_handle_rounded),
+    //                         child: Icon(UserSettings.outlinedIcons ? Icons.drag_handle_outlined : Icons.drag_handle_rounded),
     //                       ),
     //                     ),
     //             ],
@@ -460,7 +459,7 @@ class DismissibleEditRowEntry extends StatelessWidget {
               padding: EdgeInsetsDirectional.symmetric(horizontal: 15),
               alignment: AlignmentDirectional.centerStart,
               child: Icon(
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.delete_outlined
                     : Icons.delete_rounded,
                 color: Colors.white,
@@ -478,7 +477,7 @@ class DismissibleEditRowEntry extends StatelessWidget {
               padding: EdgeInsetsDirectional.symmetric(horizontal: 15),
               alignment: AlignmentDirectional.centerEnd,
               child: Icon(
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.delete_outlined
                     : Icons.delete_rounded,
                 color: Colors.white,
@@ -522,7 +521,7 @@ class HasMoreOptionsIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Icon(
-      appStateSettings["outlinedIcons"]
+      UserSettings.outlinedIcons
           ? Icons.more_vert_outlined
           : Icons.more_vert_rounded,
       size: 22,

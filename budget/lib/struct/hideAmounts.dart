@@ -54,10 +54,10 @@ class ShowAmountsButton extends StatelessWidget {
         onPressed: () => setAmountsRevealed(!revealed),
         icon: Icon(
           revealed
-              ? appStateSettings["outlinedIcons"]
+              ? UserSettings.outlinedIcons
                   ? Icons.visibility_outlined
                   : Icons.visibility_rounded
-              : appStateSettings["outlinedIcons"]
+              : UserSettings.outlinedIcons
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_off_rounded,
         ),
@@ -74,7 +74,7 @@ class HideAmountsSetting extends StatelessWidget {
     return SettingsContainerDropdown(
       title: "hide-amounts".tr(),
       description: "hide-amounts-description".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.visibility_off_outlined
           : Icons.visibility_off_rounded,
       initial: AmountPrivacy.styles.contains(appStateSettings["hideAmounts"])

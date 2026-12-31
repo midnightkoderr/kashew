@@ -86,7 +86,7 @@ class SubscriptionsPageState extends State<SubscriptionsPage> {
               DropdownItemMenu(
                 id: "settings",
                 label: "settings".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.more_vert_outlined
                     : Icons.more_vert_rounded,
                 action: () {
@@ -246,7 +246,7 @@ class UpcomingTransactionDateHeader extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        appStateSettings["outlinedIcons"]
+                        UserSettings.outlinedIcons
                             ? Icons.loop_outlined
                             : Icons.loop_rounded,
                         color: dynamicPastel(
@@ -415,7 +415,7 @@ class TotalUpcomingHeaderPeriodSwitcher extends StatelessWidget {
                     color: selectedType != SelectedSubscriptionsType.monthly
                         ? dynamicPastel(context,
                             Theme.of(context).colorScheme.secondaryContainer,
-                            amount: appStateSettings["materialYou"] ? 0.2 : 0.7)
+                            amount: UserSettings.materialYou ? 0.2 : 0.7)
                         : null,
                     textColor: selectedType != SelectedSubscriptionsType.monthly
                         ? getColor(context, "black").withOpacity(0.5)
@@ -441,7 +441,7 @@ class TotalUpcomingHeaderPeriodSwitcher extends StatelessWidget {
                     color: selectedType != SelectedSubscriptionsType.yearly
                         ? dynamicPastel(context,
                             Theme.of(context).colorScheme.secondaryContainer,
-                            amount: appStateSettings["materialYou"] ? 0.2 : 0.7)
+                            amount: UserSettings.materialYou ? 0.2 : 0.7)
                         : null,
                     textColor: selectedType != SelectedSubscriptionsType.yearly
                         ? getColor(context, "black").withOpacity(0.5)
@@ -467,7 +467,7 @@ class TotalUpcomingHeaderPeriodSwitcher extends StatelessWidget {
                     color: selectedType != SelectedSubscriptionsType.total
                         ? dynamicPastel(context,
                             Theme.of(context).colorScheme.secondaryContainer,
-                            amount: appStateSettings["materialYou"] ? 0.2 : 0.7)
+                            amount: UserSettings.materialYou ? 0.2 : 0.7)
                         : null,
                     textColor: selectedType != SelectedSubscriptionsType.total
                         ? getColor(context, "black").withOpacity(0.5)

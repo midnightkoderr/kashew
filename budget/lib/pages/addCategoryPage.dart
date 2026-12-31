@@ -163,7 +163,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
       openSnackbar(
         SnackbarMessage(
           title: "subcategory-created".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.move_to_inbox_outlined
               : Icons.move_to_inbox_rounded,
           description: (selectedTitle ?? "") + " → " + categoryMain.name,
@@ -313,15 +313,180 @@ class _AddCategoryPageState extends State<AddCategoryPage>
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildSaveButton(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.bottomCenter,
+      child: selectedTitle == "" || selectedTitle == null
+          ? SaveBottomButton(
+              label: "set-name".tr(),
+              onTap: () async {
+                FocusScope.of(context).unfocus();
+                Future.delayed(Duration(milliseconds: 100), () {
+                  _titleFocusNode.requestFocus();
+                });
+              },
+              disabled: false,
+            )
+          : canSelectIfSubCategoryOrMainCategory() &&
+                  mainCategoryPkForSubcategoryWhenCreating == null &&
+                  isMainCategoryWhenCreating == false
+              ? SaveBottomButton(
+                  label: "select-main-category".tr(),
+                  onTap: () async {
+                    openBottomSheet(
+                      context,
+                      PopupFramework(
+                        title: "select-category".tr(),
+                        subtitle:
+                            "select-the-main-category-for-this-subcategory"
+                                .tr(),
+                        child: SelectCategory(
+                          setSelectedCategory: (TransactionCategory category) {
+                            mainCategoryPkForSubcategoryWhenCreating =
+                                category.categoryPk;
+                          },
+                          next: () async {
+                            await addCategory();
+                          },
+                          addButton: false,
+                        ),
+                      ),
+                    );
+                  },
+                  disabled: !(canAddCategory ?? false),
+                )
+              : SaveBottomButton(
+                  label: widget.category == null
+                      ? "add-category".tr()
+                      : "save-changes".tr(),
+                  onTap: () async {
+                    await addCategory();
+                  },
+                  disabled: !(canAddCategory ?? false),
+                ),
+    );
+  }
+
+  Widget _buildIconAndTitle(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        Tappable(
+          onTap: () {
+            openBottomSheet(
+              context,
+              PopupFramework(
+                title: "select-icon".tr(),
+                child: SelectCategoryImage(
+                  setSelectedImage: setSelectedImage,
+                  setSelectedEmoji: setSelectedEmoji,
+                  selectedImage:
+                      "assets/categories/" + selectedImage.toString(),
+                  setSelectedTitle: (String? titleRecommendation) {
+                    if (titleRecommendation != null &&
+                        (userAttemptedToChangeTitle == false ||
+                            selectedTitle == "" ||
+                            selectedTitle == null))
+                      setSelectedTitle(
+                          titleRecommendation.capitalizeFirstofEach,
+                          modifyControllerValue: true);
+                  },
+                ),
+              ),
+              showScrollbar: true,
+            );
+          },
+          color: Colors.transparent,
+          child: IconPreview(
+            selectedImage: selectedImage,
+            selectedEmoji: selectedEmoji,
+            selectedColor: selectedColor,
+          ),
+        ),
+        Expanded(
+          child: IntrinsicWidth(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 20),
+              child: Builder(builder: (context) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextInput(
+                      autoFocus: kIsWeb && getIsFullScreen(context),
+                      focusNode: _titleFocusNode,
+                      labelText: "name-placeholder".tr(),
+                      bubbly: false,
+                      controller: _titleController,
+                      onChanged: (text) {
+                        setSelectedTitle(text,
+                            userAttemptedToChangeTitlePassed: true);
+                      },
+                      padding: EdgeInsetsDirectional.zero,
+                      fontSize: getIsFullScreen(context) ? 34 : 27,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    if (widget.category?.categoryPk != "0")
+                      SizedBox(height: 17),
+                    if (widget.category?.categoryPk == "0")
+                      AnimatedOpacity(
+                        opacity: selectedTitle != "balance-correction".tr() &&
+                                selectedTitle !=
+                                    "balance-correction"
+                                        .tr()
+                                        .capitalizeFirstofEach
+                            ? 1
+                            : 0,
+                        duration: Duration(milliseconds: 500),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 5),
+                          child: TextFont(
+                            text: "balance-correction".tr(),
+                            fontSize: 15,
+                            textColor: getColor(context, "textLight"),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildColorSelector(BuildContext context) {
     List<Color>? subcategoryColorList;
     if (appStateSettings["subcategoryColorFollowsMain"] == true &&
         mainCategoryColorForSubcategory != null) {
       subcategoryColorList =
           generateSubCategoryColors(mainCategoryColorForSubcategory!);
     }
-    Widget balanceCorrectionCategorySettings = Padding(
+    return Container(
+      height: 65,
+      child: SelectColor(
+        key: ValueKey("subcategory-color-" +
+            (parentMainCategoryPk ?? "none") +
+            "-" +
+            (mainCategoryColorForSubcategory?.toString() ?? "default")),
+        horizontalList: true,
+        selectedColor: selectedColor,
+        setSelectedColor: setSelectedColor,
+        selectableColorsList: subcategoryColorList,
+        previewBuilder: (color) => IconPreview(
+          selectedImage: selectedImage,
+          selectedEmoji: selectedEmoji,
+          selectedColor: color,
+          switcherDuration: Duration.zero,
+          smallPreview: true,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBalanceCorrectionSettings(BuildContext context) {
+    return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 15),
       child: Column(
         children: [
@@ -344,7 +509,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
             child: Column(
               children: [
                 SettingsContainerDropdown(
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.swap_vert_outlined
                       : Icons.swap_vert_rounded,
                   enableBorderRadius: true,
@@ -390,15 +555,306 @@ class _AddCategoryPageState extends State<AddCategoryPage>
         ],
       ),
     );
+  }
+
+  Widget _buildMergeButton(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        top: 20,
+      ),
+      child: SettingsContainer(
+        isOutlined: true,
+        onTap: () async {
+          if (widget.category != null) {
+            if (isSubCategory) {
+              mergeSubcategoryPopup(context,
+                  subcategoryOriginal: widget.category!,
+                  routesToPopAfterDelete: widget.routesToPopAfterDelete);
+            } else {
+              mergeCategoryPopup(
+                context,
+                categoryOriginal: widget.category!,
+                routesToPopAfterDelete: widget.routesToPopAfterDelete,
+              );
+            }
+          }
+        },
+        title: isSubCategory ? "merge-subcategory".tr() : "merge-category".tr(),
+        icon: UserSettings.outlinedIcons
+            ? Icons.merge_outlined
+            : Icons.merge_rounded,
+        iconScale: 1,
+        isWideOutlined: true,
+      ),
+    );
+  }
+
+  Widget _buildMakeMainCategoryButton(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        top: 10,
+      ),
+      child: SettingsContainer(
+        isOutlined: true,
+        onTap: () async {
+          makeMainCategoryPopup(context,
+              subcategoryOriginal: widget.category!,
+              routesToPopAfterDelete: widget.routesToPopAfterDelete);
+        },
+        title: "make-main-category".tr(),
+        icon: UserSettings.outlinedIcons
+            ? Icons.inbox_outlined
+            : Icons.inbox_rounded,
+        iconScale: 1,
+        isWideOutlined: true,
+      ),
+    );
+  }
+
+  Widget _buildSubcategories(BuildContext context) {
+    return StreamBuilder<List<TransactionCategory>>(
+      stream: database
+          .watchAllSubCategoriesOfMainCategory(widget.category!.categoryPk),
+      builder: (context, snapshot) {
+        List<TransactionCategory> subCategories = snapshot.data ?? [];
+        if (subCategories.length <= 0 &&
+            widget.routesToPopAfterDelete !=
+                RoutesToPopAfterDelete.PreventDelete)
+          return _buildMakeSubcategoryButton(context);
+        return SliverReorderableList(
+          onReorderStart: (index) {
+            HapticFeedback.heavyImpact();
+            setState(() {
+              dragDownToDismissEnabled = false;
+              currentReorder = index;
+            });
+          },
+          onReorderEnd: (_) {
+            setState(() {
+              dragDownToDismissEnabled = true;
+              currentReorder = -1;
+            });
+          },
+          itemBuilder: (context, index) {
+            return _buildSubcategoryEntry(context, subCategories, index);
+          },
+          itemCount: subCategories.length,
+          onReorder: (_intPrevious, _intNew) async {
+            TransactionCategory oldCategory = subCategories[_intPrevious];
+
+            if (_intNew > _intPrevious) {
+              await database.moveCategory(
+                oldCategory.categoryPk,
+                _intNew - 1,
+                oldCategory.order,
+                mainCategoryPk: oldCategory.mainCategoryPk,
+              );
+            } else {
+              await database.moveCategory(
+                oldCategory.categoryPk,
+                _intNew,
+                oldCategory.order,
+                mainCategoryPk: oldCategory.mainCategoryPk,
+              );
+            }
+            return true;
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMakeSubcategoryButton(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: 20,
+          end: 20,
+          top: 10,
+          bottom: 8,
+        ),
+        child: SettingsContainer(
+          isOutlined: true,
+          onTap: () async {
+            if (widget.category != null)
+              makeSubCategoryPopup(
+                context,
+                categoryOriginal: widget.category!,
+                routesToPopAfterDelete: widget.routesToPopAfterDelete,
+              );
+          },
+          title: "make-subcategory".tr(),
+          icon: UserSettings.outlinedIcons
+              ? Icons.move_to_inbox_outlined
+              : Icons.move_to_inbox_rounded,
+          iconScale: 1,
+          isWideOutlined: true,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubcategoryEntry(BuildContext context,
+      List<TransactionCategory> subCategories, int index) {
+    TransactionCategory category = subCategories[index];
+    return Padding(
+      key: ValueKey(category.categoryPk),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+      child: EditRowEntry(
+        index: index,
+        canReorder: subCategories.length != 1,
+        currentReorder: currentReorder != -1 && currentReorder != index,
+        padding: EdgeInsetsDirectional.symmetric(
+          vertical: 7,
+          horizontal: getPlatform() == PlatformOS.isIOS ? 17 : 7,
+        ),
+        canDelete: widget.routesToPopAfterDelete !=
+            RoutesToPopAfterDelete.PreventDelete,
+        content: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(width: 3),
+            CategoryIcon(
+              categoryPk: category.categoryPk,
+              size: 25,
+              margin: EdgeInsetsDirectional.zero,
+              sizePadding: 20,
+              borderRadius: 1000,
+              category: category,
+              onLongPress: null,
+              onTap: null,
+              canEditByLongPress: false,
+            ),
+            SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFont(
+                    text: category.name
+                    // +
+                    //     " - " +
+                    //     category.order.toString()
+                    ,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  StreamBuilder<List<int?>>(
+                    stream: database.watchTotalCountOfTransactionsInSubCategory(
+                        category.categoryPk),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData && snapshot.data != null) {
+                        return TextFont(
+                          textAlign: TextAlign.start,
+                          text: snapshot.data![0].toString() +
+                              " " +
+                              (snapshot.data![0] == 1
+                                  ? "transaction".tr().toLowerCase()
+                                  : "transactions".tr().toLowerCase()),
+                          fontSize: 14,
+                          textColor:
+                              getColor(context, "black").withOpacity(0.65),
+                        );
+                      } else {
+                        return TextFont(
+                          textAlign: TextAlign.start,
+                          text: "/ transactions",
+                          fontSize: 14,
+                          textColor:
+                              getColor(context, "black").withOpacity(0.65),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        onDelete: () async {
+          return (await deleteCategoryPopup(
+                context,
+                category: category,
+                routesToPopAfterDelete: RoutesToPopAfterDelete.None,
+              )) ==
+              DeletePopupAction.Delete;
+        },
+        openPage: AddCategoryPage(
+          category: category,
+          routesToPopAfterDelete: widget.routesToPopAfterDelete,
+          mainCategoryPkWhenSubCategory: widget.category!.categoryPk,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAssociatedTitles(BuildContext context) {
+    return StreamBuilder<List<TransactionAssociatedTitle>>(
+        stream: database.watchAllAssociatedTitlesInCategory(
+          widget.category == null ? "-1" : widget.category!.categoryPk,
+          limit: 30,
+        ),
+        builder: (context, snapshot) {
+          // print(snapshot.data);
+          if (snapshot.hasData && (snapshot.data ?? []).length > 0) {
+            return Column(
+              children: [
+                for (int i = 0; i < snapshot.data!.length; i++)
+                  Builder(builder: (context) {
+                    TransactionAssociatedTitle associatedTitle =
+                        snapshot.data![i];
+                    return Padding(
+                      padding:
+                          const EdgeInsetsDirectional.symmetric(horizontal: 15),
+                      child: AssociatedTitleContainer(
+                        title: associatedTitle,
+                        setTitle: (text) async {
+                          await database.createOrUpdateAssociatedTitle(
+                            TransactionAssociatedTitle(
+                              associatedTitlePk:
+                                  associatedTitle.associatedTitlePk,
+                              categoryFk: widget.category == null
+                                  ? "-1"
+                                  : widget.category!.categoryPk,
+                              isExactMatch: associatedTitle.isExactMatch,
+                              title: text.trim(),
+                              dateCreated: DateTime.now(),
+                              dateTimeModified: null,
+                              order: associatedTitle.order,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }),
+              ],
+            );
+          }
+          return SizedBox();
+        });
+  }
+
+  // Asks first when there are changes that are not saved
+  Future<void> _closePage() async {
+    if (widget.category != null) {
+      discardChangesPopup(context,
+          previousObject: widget.category!,
+          currentObject: await createTransactionCategory());
+    } else {
+      showDiscardChangesPopupIfNotEditing();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        if (widget.category != null) {
-          discardChangesPopup(context,
-              previousObject: widget.category!,
-              currentObject: await createTransactionCategory());
-        } else {
-          showDiscardChangesPopupIfNotEditing();
-        }
+        await _closePage();
         return false;
       },
       child: PageFramework(
@@ -435,24 +891,8 @@ class _AddCategoryPageState extends State<AddCategoryPage>
         title: widget.category == null
             ? "add-category".tr()
             : "edit-category".tr(),
-        onBackButton: () async {
-          if (widget.category != null) {
-            discardChangesPopup(context,
-                previousObject: widget.category!,
-                currentObject: await createTransactionCategory());
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
-        onDragDownToDismiss: () async {
-          if (widget.category != null) {
-            discardChangesPopup(context,
-                previousObject: widget.category!,
-                currentObject: await createTransactionCategory());
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
+        onBackButton: _closePage,
+        onDragDownToDismiss: _closePage,
         actions: [
           widget.category != null &&
                   widget.routesToPopAfterDelete !=
@@ -467,64 +907,13 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                       routesToPopAfterDelete: widget.routesToPopAfterDelete,
                     );
                   },
-                  icon: Icon(appStateSettings["outlinedIcons"]
+                  icon: Icon(UserSettings.outlinedIcons
                       ? Icons.delete_outlined
                       : Icons.delete_rounded),
                 )
               : SizedBox.shrink()
         ],
-        staticOverlay: Align(
-          alignment: AlignmentDirectional.bottomCenter,
-          child: selectedTitle == "" || selectedTitle == null
-              ? SaveBottomButton(
-                  label: "set-name".tr(),
-                  onTap: () async {
-                    FocusScope.of(context).unfocus();
-                    Future.delayed(Duration(milliseconds: 100), () {
-                      _titleFocusNode.requestFocus();
-                    });
-                  },
-                  disabled: false,
-                )
-              : canSelectIfSubCategoryOrMainCategory() &&
-                      mainCategoryPkForSubcategoryWhenCreating == null &&
-                      isMainCategoryWhenCreating == false
-                  ? SaveBottomButton(
-                      label: "select-main-category".tr(),
-                      onTap: () async {
-                        openBottomSheet(
-                          context,
-                          PopupFramework(
-                            title: "select-category".tr(),
-                            subtitle:
-                                "select-the-main-category-for-this-subcategory"
-                                    .tr(),
-                            child: SelectCategory(
-                              setSelectedCategory:
-                                  (TransactionCategory category) {
-                                mainCategoryPkForSubcategoryWhenCreating =
-                                    category.categoryPk;
-                              },
-                              next: () async {
-                                await addCategory();
-                              },
-                              addButton: false,
-                            ),
-                          ),
-                        );
-                      },
-                      disabled: !(canAddCategory ?? false),
-                    )
-                  : SaveBottomButton(
-                      label: widget.category == null
-                          ? "add-category".tr()
-                          : "save-changes".tr(),
-                      onTap: () async {
-                        await addCategory();
-                      },
-                      disabled: !(canAddCategory ?? false),
-                    ),
-        ),
+        staticOverlay: _buildSaveButton(context),
         slivers: [
           SliverToBoxAdapter(
             child: Column(
@@ -542,185 +931,22 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                       hasBorderRadius: true,
                     ),
                   ),
-                Row(
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    Tappable(
-                      onTap: () {
-                        openBottomSheet(
-                          context,
-                          PopupFramework(
-                            title: "select-icon".tr(),
-                            child: SelectCategoryImage(
-                              setSelectedImage: setSelectedImage,
-                              setSelectedEmoji: setSelectedEmoji,
-                              selectedImage: "assets/categories/" +
-                                  selectedImage.toString(),
-                              setSelectedTitle: (String? titleRecommendation) {
-                                if (titleRecommendation != null &&
-                                    (userAttemptedToChangeTitle == false ||
-                                        selectedTitle == "" ||
-                                        selectedTitle == null))
-                                  setSelectedTitle(
-                                      titleRecommendation.capitalizeFirstofEach,
-                                      modifyControllerValue: true);
-                              },
-                            ),
-                          ),
-                          showScrollbar: true,
-                        );
-                      },
-                      color: Colors.transparent,
-                      child: IconPreview(
-                        selectedImage: selectedImage,
-                        selectedEmoji: selectedEmoji,
-                        selectedColor: selectedColor,
-                      ),
-                    ),
-                    Expanded(
-                      child: IntrinsicWidth(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 20),
-                          child: Builder(builder: (context) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TextInput(
-                                  autoFocus: kIsWeb && getIsFullScreen(context),
-                                  focusNode: _titleFocusNode,
-                                  labelText: "name-placeholder".tr(),
-                                  bubbly: false,
-                                  controller: _titleController,
-                                  onChanged: (text) {
-                                    setSelectedTitle(text,
-                                        userAttemptedToChangeTitlePassed: true);
-                                  },
-                                  padding: EdgeInsetsDirectional.zero,
-                                  fontSize: getIsFullScreen(context) ? 34 : 27,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                if (widget.category?.categoryPk != "0")
-                                  SizedBox(height: 17),
-                                if (widget.category?.categoryPk == "0")
-                                  AnimatedOpacity(
-                                    opacity: selectedTitle !=
-                                                "balance-correction".tr() &&
-                                            selectedTitle !=
-                                                "balance-correction"
-                                                    .tr()
-                                                    .capitalizeFirstofEach
-                                        ? 1
-                                        : 0,
-                                    duration: Duration(milliseconds: 500),
-                                    child: Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                          start: 5),
-                                      child: TextFont(
-                                        text: "balance-correction".tr(),
-                                        fontSize: 15,
-                                        textColor:
-                                            getColor(context, "textLight"),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          }),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  height: 65,
-                  child: SelectColor(
-                    key: ValueKey("subcategory-color-" +
-                        (parentMainCategoryPk ?? "none") +
-                        "-" +
-                        (mainCategoryColorForSubcategory?.toString() ??
-                            "default")),
-                    horizontalList: true,
-                    selectedColor: selectedColor,
-                    setSelectedColor: setSelectedColor,
-                    selectableColorsList: subcategoryColorList,
-                    previewBuilder: (color) => IconPreview(
-                      selectedImage: selectedImage,
-                      selectedEmoji: selectedEmoji,
-                      selectedColor: color,
-                      switcherDuration: Duration.zero,
-                      smallPreview: true,
-                    ),
-                  ),
-                ),
+                _buildIconAndTitle(context),
+                _buildColorSelector(context),
                 if (widget.category?.categoryPk == "0")
-                  balanceCorrectionCategorySettings,
+                  _buildBalanceCorrectionSettings(context),
                 widget.category?.categoryPk == "0" ||
                         widgetCategory == null ||
                         widget.routesToPopAfterDelete ==
                             RoutesToPopAfterDelete.PreventDelete
                     ? SizedBox.shrink()
-                    : Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: 20,
-                          end: 20,
-                          top: 20,
-                        ),
-                        child: SettingsContainer(
-                          isOutlined: true,
-                          onTap: () async {
-                            if (widget.category != null) {
-                              if (isSubCategory) {
-                                mergeSubcategoryPopup(context,
-                                    subcategoryOriginal: widget.category!,
-                                    routesToPopAfterDelete:
-                                        widget.routesToPopAfterDelete);
-                              } else {
-                                mergeCategoryPopup(
-                                  context,
-                                  categoryOriginal: widget.category!,
-                                  routesToPopAfterDelete:
-                                      widget.routesToPopAfterDelete,
-                                );
-                              }
-                            }
-                          },
-                          title: isSubCategory
-                              ? "merge-subcategory".tr()
-                              : "merge-category".tr(),
-                          icon: appStateSettings["outlinedIcons"]
-                              ? Icons.merge_outlined
-                              : Icons.merge_rounded,
-                          iconScale: 1,
-                          isWideOutlined: true,
-                        ),
-                      ),
+                    : _buildMergeButton(context),
                 widgetCategory == null ||
                         widget.routesToPopAfterDelete ==
                             RoutesToPopAfterDelete.PreventDelete ||
                         isSubCategory == false
                     ? SizedBox.shrink()
-                    : Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: 20,
-                          end: 20,
-                          top: 10,
-                        ),
-                        child: SettingsContainer(
-                          isOutlined: true,
-                          onTap: () async {
-                            makeMainCategoryPopup(context,
-                                subcategoryOriginal: widget.category!,
-                                routesToPopAfterDelete:
-                                    widget.routesToPopAfterDelete);
-                          },
-                          title: "make-main-category".tr(),
-                          icon: appStateSettings["outlinedIcons"]
-                              ? Icons.inbox_outlined
-                              : Icons.inbox_rounded,
-                          iconScale: 1,
-                          isWideOutlined: true,
-                        ),
-                      ),
+                    : _buildMakeMainCategoryButton(context),
                 widget.category?.categoryPk == "0" || widgetCategory == null
                     ? SizedBox.shrink()
                     : SizedBox(height: 20),
@@ -764,185 +990,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                   widgetCategory == null ||
                   isSubCategory) ==
               false)
-            StreamBuilder<List<TransactionCategory>>(
-              stream: database.watchAllSubCategoriesOfMainCategory(
-                  widget.category!.categoryPk),
-              builder: (context, snapshot) {
-                List<TransactionCategory> subCategories = snapshot.data ?? [];
-                if (subCategories.length <= 0 &&
-                    widget.routesToPopAfterDelete !=
-                        RoutesToPopAfterDelete.PreventDelete)
-                  return SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: 20,
-                        end: 20,
-                        top: 10,
-                        bottom: 8,
-                      ),
-                      child: SettingsContainer(
-                        isOutlined: true,
-                        onTap: () async {
-                          if (widget.category != null)
-                            makeSubCategoryPopup(
-                              context,
-                              categoryOriginal: widget.category!,
-                              routesToPopAfterDelete:
-                                  widget.routesToPopAfterDelete,
-                            );
-                        },
-                        title: "make-subcategory".tr(),
-                        icon: appStateSettings["outlinedIcons"]
-                            ? Icons.move_to_inbox_outlined
-                            : Icons.move_to_inbox_rounded,
-                        iconScale: 1,
-                        isWideOutlined: true,
-                      ),
-                    ),
-                  );
-                return SliverReorderableList(
-                  onReorderStart: (index) {
-                    HapticFeedback.heavyImpact();
-                    setState(() {
-                      dragDownToDismissEnabled = false;
-                      currentReorder = index;
-                    });
-                  },
-                  onReorderEnd: (_) {
-                    setState(() {
-                      dragDownToDismissEnabled = true;
-                      currentReorder = -1;
-                    });
-                  },
-                  itemBuilder: (context, index) {
-                    TransactionCategory category = subCategories[index];
-                    return Padding(
-                      key: ValueKey(category.categoryPk),
-                      padding:
-                          const EdgeInsetsDirectional.symmetric(horizontal: 4),
-                      child: EditRowEntry(
-                        index: index,
-                        canReorder: subCategories.length != 1,
-                        currentReorder:
-                            currentReorder != -1 && currentReorder != index,
-                        padding: EdgeInsetsDirectional.symmetric(
-                          vertical: 7,
-                          horizontal:
-                              getPlatform() == PlatformOS.isIOS ? 17 : 7,
-                        ),
-                        canDelete: widget.routesToPopAfterDelete !=
-                            RoutesToPopAfterDelete.PreventDelete,
-                        content: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(width: 3),
-                            CategoryIcon(
-                              categoryPk: category.categoryPk,
-                              size: 25,
-                              margin: EdgeInsetsDirectional.zero,
-                              sizePadding: 20,
-                              borderRadius: 1000,
-                              category: category,
-                              onLongPress: null,
-                              onTap: null,
-                              canEditByLongPress: false,
-                            ),
-                            SizedBox(width: 15),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  TextFont(
-                                    text: category.name
-                                    // +
-                                    //     " - " +
-                                    //     category.order.toString()
-                                    ,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                  StreamBuilder<List<int?>>(
-                                    stream: database
-                                        .watchTotalCountOfTransactionsInSubCategory(
-                                            category.categoryPk),
-                                    builder: (context, snapshot) {
-                                      if (snapshot.hasData &&
-                                          snapshot.data != null) {
-                                        return TextFont(
-                                          textAlign: TextAlign.start,
-                                          text: snapshot.data![0].toString() +
-                                              " " +
-                                              (snapshot.data![0] == 1
-                                                  ? "transaction"
-                                                      .tr()
-                                                      .toLowerCase()
-                                                  : "transactions"
-                                                      .tr()
-                                                      .toLowerCase()),
-                                          fontSize: 14,
-                                          textColor: getColor(context, "black")
-                                              .withOpacity(0.65),
-                                        );
-                                      } else {
-                                        return TextFont(
-                                          textAlign: TextAlign.start,
-                                          text: "/ transactions",
-                                          fontSize: 14,
-                                          textColor: getColor(context, "black")
-                                              .withOpacity(0.65),
-                                        );
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        onDelete: () async {
-                          return (await deleteCategoryPopup(
-                                context,
-                                category: category,
-                                routesToPopAfterDelete:
-                                    RoutesToPopAfterDelete.None,
-                              )) ==
-                              DeletePopupAction.Delete;
-                        },
-                        openPage: AddCategoryPage(
-                          category: category,
-                          routesToPopAfterDelete: widget.routesToPopAfterDelete,
-                          mainCategoryPkWhenSubCategory:
-                              widget.category!.categoryPk,
-                        ),
-                      ),
-                    );
-                  },
-                  itemCount: subCategories.length,
-                  onReorder: (_intPrevious, _intNew) async {
-                    TransactionCategory oldCategory =
-                        subCategories[_intPrevious];
-
-                    if (_intNew > _intPrevious) {
-                      await database.moveCategory(
-                        oldCategory.categoryPk,
-                        _intNew - 1,
-                        oldCategory.order,
-                        mainCategoryPk: oldCategory.mainCategoryPk,
-                      );
-                    } else {
-                      await database.moveCategory(
-                        oldCategory.categoryPk,
-                        _intNew,
-                        oldCategory.order,
-                        mainCategoryPk: oldCategory.mainCategoryPk,
-                      );
-                    }
-                    return true;
-                  },
-                );
-              },
-            ),
+            _buildSubcategories(context),
           SliverToBoxAdapter(
             child: Column(
               mainAxisSize: MainAxisSize.max,
@@ -1024,56 +1072,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                       ),
                     ],
                   ),
-                if (widget.category != null)
-                  StreamBuilder<List<TransactionAssociatedTitle>>(
-                      stream: database.watchAllAssociatedTitlesInCategory(
-                        widget.category == null
-                            ? "-1"
-                            : widget.category!.categoryPk,
-                        limit: 30,
-                      ),
-                      builder: (context, snapshot) {
-                        // print(snapshot.data);
-                        if (snapshot.hasData &&
-                            (snapshot.data ?? []).length > 0) {
-                          return Column(
-                            children: [
-                              for (int i = 0; i < snapshot.data!.length; i++)
-                                Builder(builder: (context) {
-                                  TransactionAssociatedTitle associatedTitle =
-                                      snapshot.data![i];
-                                  return Padding(
-                                    padding:
-                                        const EdgeInsetsDirectional.symmetric(
-                                            horizontal: 15),
-                                    child: AssociatedTitleContainer(
-                                      title: associatedTitle,
-                                      setTitle: (text) async {
-                                        await database
-                                            .createOrUpdateAssociatedTitle(
-                                          TransactionAssociatedTitle(
-                                            associatedTitlePk: associatedTitle
-                                                .associatedTitlePk,
-                                            categoryFk: widget.category == null
-                                                ? "-1"
-                                                : widget.category!.categoryPk,
-                                            isExactMatch:
-                                                associatedTitle.isExactMatch,
-                                            title: text.trim(),
-                                            dateCreated: DateTime.now(),
-                                            dateTimeModified: null,
-                                            order: associatedTitle.order,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  );
-                                }),
-                            ],
-                          );
-                        }
-                        return SizedBox();
-                      }),
+                if (widget.category != null) _buildAssociatedTitles(context),
                 SizedBox(height: 80),
               ],
             ),
@@ -1141,7 +1140,7 @@ class AssociatedTitleContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String titleName = title.title;
-    Color backgroundColor = appStateSettings["materialYou"]
+    Color backgroundColor = UserSettings.materialYou
         ? dynamicPastel(
             context, Theme.of(context).colorScheme.secondaryContainer,
             amountLight: 0, amountDark: 0.6)
@@ -1197,7 +1196,7 @@ class AssociatedTitleContainer extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(14),
                 child: Icon(
-                  appStateSettings["outlinedIcons"]
+                  UserSettings.outlinedIcons
                       ? Icons.close_outlined
                       : Icons.close_rounded,
                   size: 25,
@@ -1230,8 +1229,8 @@ class AssociatedTitleContainer extends StatelessWidget {
 //             ButtonIcon(
 //               onTap: onTap,
 //               icon: selectedIncome
-//                   ? appStateSettings["outlinedIcons"] ? Icons.exit_to_app_outlined : Icons.exit_to_app_rounded
-//                   : appStateSettings["outlinedIcons"] ? Icons.logout_outlined : Icons.logout_rounded,
+//                   ? UserSettings.outlinedIcons ? Icons.exit_to_app_outlined : Icons.exit_to_app_rounded
+//                   : UserSettings.outlinedIcons ? Icons.logout_outlined : Icons.logout_rounded,
 //               size: 41,
 //             ),
 //             SizedBox(width: 15),
@@ -1276,7 +1275,7 @@ class SelectIsSubcategory extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "main-category".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.category_outlined
                       : Icons.category_rounded,
                   onTap: () {
@@ -1298,11 +1297,11 @@ class SelectIsSubcategory extends StatelessWidget {
                   padding:
                       EdgeInsetsDirectional.only(start: 20, end: 12, top: 15),
                   text: "subcategory".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.move_to_inbox_outlined
                       : Icons.move_to_inbox_rounded,
                   infoButton: IconButtonScaled(
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.info_outlined
                         : Icons.info_outline_rounded,
                     iconSize: 16,

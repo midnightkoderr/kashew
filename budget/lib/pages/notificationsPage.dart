@@ -50,7 +50,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             child: StatusBox(
               title: "notifications-disabled".tr(),
               description: "notifications-disabled-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.warning_outlined
                   : Icons.warning_rounded,
               color: Theme.of(context).colorScheme.error,

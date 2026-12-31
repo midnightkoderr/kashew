@@ -160,7 +160,7 @@ class _WalletPickerPeriodCycleState extends State<WalletPickerPeriodCycle> {
                         start: 20, end: 15, top: 15, bottom: 15),
                     showToggleSwitch: true,
                     text: "all-accounts".tr(),
-                    iconData: appStateSettings["outlinedIcons"]
+                    iconData: UserSettings.outlinedIcons
                         ? Icons.account_balance_wallet_outlined
                         : Icons.account_balance_wallet_rounded,
                     onTap: () {

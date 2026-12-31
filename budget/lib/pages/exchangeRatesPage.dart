@@ -127,7 +127,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
               description: "exchange-rate-notice-description".tr() +
                   "\n\n" +
                   "select-an-entry-to-set-custom-exchange-rate".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.info_outlined
                   : Icons.info_outline_rounded,
               onCancel: () {
@@ -137,7 +137,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
             );
           },
           icon: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.info_outlined
                 : Icons.info_outline_rounded,
           ),
@@ -156,7 +156,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
                 Expanded(
                   child: TextInput(
                     labelText: "search-currencies-placeholder".tr(),
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.search_outlined
                         : Icons.search_rounded,
                     onChanged: (value) {
@@ -178,7 +178,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
                         title: "add-currency".tr(),
                         child: SelectText(
                           buttonLabel: "add-currency".tr(),
-                          icon: appStateSettings["outlinedIcons"]
+                          icon: UserSettings.outlinedIcons
                               ? Icons.account_balance_wallet_outlined
                               : Icons.account_balance_wallet_rounded,
                           setSelectedText: (_) {},
@@ -192,7 +192,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
                       ),
                     );
                   },
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.add_outlined
                       : Icons.add_rounded,
                 ),
@@ -337,7 +337,7 @@ class _ExchangeRatesState extends State<ExchangeRates> {
                                           deleteCustomCurrency(key);
                                         },
                                         icon: Icon(
-                                          appStateSettings["outlinedIcons"]
+                                          UserSettings.outlinedIcons
                                               ? Icons.delete_outlined
                                               : Icons.delete_rounded,
                                         ),
@@ -469,7 +469,7 @@ class MissingExchangeRatesBox extends StatelessWidget {
       description: "missing-exchange-rate-description".tr(namedArgs: {
         "currency": currencies.map((currency) => currency.allCaps).join(", ")
       }),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.currency_exchange_outlined
           : Icons.currency_exchange_rounded,
       color: Theme.of(context).colorScheme.error,

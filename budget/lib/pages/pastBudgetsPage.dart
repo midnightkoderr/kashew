@@ -264,7 +264,7 @@ class __PastBudgetsPageContentState extends State<_PastBudgetsPageContent> {
         Theme.of(context).brightness == Brightness.dark &&
                 appStateSettings["forceFullDarkBackground"]
             ? Colors.black
-            : appStateSettings["materialYou"]
+            : UserSettings.materialYou
                 ? dynamicPastel(context, Theme.of(context).colorScheme.primary,
                     amount: 0.92)
                 : Theme.of(context).colorScheme.background;
@@ -298,7 +298,7 @@ class __PastBudgetsPageContentState extends State<_PastBudgetsPageContent> {
           },
           padding: EdgeInsetsDirectional.all(15 - 8),
           icon: SelectedIconForIconButton(
-            iconData: appStateSettings["outlinedIcons"]
+            iconData: UserSettings.outlinedIcons
                 ? Icons.category_outlined
                 : Icons.category_rounded,
             isSelected: selectedCategoryFks.length > 0,
@@ -317,7 +317,7 @@ class __PastBudgetsPageContentState extends State<_PastBudgetsPageContent> {
             );
           },
           icon: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.edit_outlined
                 : Icons.edit_rounded,
             color: Theme.of(context).colorScheme.onSecondaryContainer,
@@ -725,7 +725,7 @@ class LoadMorePeriodsButton extends StatelessWidget {
           child: IconButton(
             color: Theme.of(context).colorScheme.primary,
             icon: Icon(
-              appStateSettings["outlinedIcons"]
+              UserSettings.outlinedIcons
                   ? Icons.history_outlined
                   : Icons.history_rounded,
               size: 22,
@@ -795,7 +795,7 @@ class _PastBudgetContainerListState extends State<PastBudgetContainerList> {
                           duration: Duration(milliseconds: 200),
                           decoration: BoxDecoration(
                             boxShadow: getPlatform() == PlatformOS.isIOS ||
-                                    appStateSettings["materialYou"]
+                                    UserSettings.materialYou
                                 ? []
                                 : touchedBudgetIndex == null ||
                                         widget.amountLoaded -
@@ -867,7 +867,7 @@ class _PastBudgetContainerListState extends State<PastBudgetContainerList> {
                           child: Container(
                             decoration: BoxDecoration(
                               boxShadow: getPlatform() == PlatformOS.isIOS ||
-                                      appStateSettings["materialYou"]
+                                      UserSettings.materialYou
                                   ? []
                                   : boxShadowCheck(boxShadowGeneral(context)),
                             ),
@@ -1184,7 +1184,7 @@ class PastBudgetContainer extends StatelessWidget {
         borderRadius: getPlatform() == PlatformOS.isIOS ? 0 : 18,
         closedColor: getPlatform() == PlatformOS.isIOS
             ? backgroundColor
-            : appStateSettings["materialYou"]
+            : UserSettings.materialYou
                 ? dynamicPastel(
                     context,
                     Theme.of(context).colorScheme.secondaryContainer,
@@ -1209,7 +1209,7 @@ class PastBudgetContainer extends StatelessWidget {
             child: widget,
             color: getPlatform() == PlatformOS.isIOS
                 ? backgroundColor
-                : appStateSettings["materialYou"]
+                : UserSettings.materialYou
                     ? dynamicPastel(
                         context,
                         Theme.of(context).colorScheme.secondaryContainer,

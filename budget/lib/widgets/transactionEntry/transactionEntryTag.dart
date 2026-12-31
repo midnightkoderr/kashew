@@ -539,15 +539,15 @@ class SharedBudgetLabel extends StatelessWidget {
                     duration: Duration(milliseconds: 5000),
                     child: Icon(
                       transaction.sharedStatus == SharedStatus.waiting
-                          ? appStateSettings["outlinedIcons"]
+                          ? UserSettings.outlinedIcons
                               ? Icons.sync_outlined
                               : Icons.sync_rounded
                           : transaction.transactionOwnerEmail !=
                                   appStateSettings["currentUserEmail"]
-                              ? appStateSettings["outlinedIcons"]
+                              ? UserSettings.outlinedIcons
                                   ? Icons.arrow_circle_down_outlined
                                   : Icons.arrow_circle_down_rounded
-                              : appStateSettings["outlinedIcons"]
+                              : UserSettings.outlinedIcons
                                   ? Icons.arrow_circle_up_outlined
                                   : Icons.arrow_circle_up_rounded,
                       size: 14,
@@ -560,10 +560,10 @@ class SharedBudgetLabel extends StatelessWidget {
                   child: Icon(
                     transaction.transactionOwnerEmail !=
                             appStateSettings["currentUserEmail"]
-                        ? appStateSettings["outlinedIcons"]
+                        ? UserSettings.outlinedIcons
                             ? Icons.arrow_circle_down_outlined
                             : Icons.arrow_circle_down_rounded
-                        : appStateSettings["outlinedIcons"]
+                        : UserSettings.outlinedIcons
                             ? Icons.arrow_circle_up_outlined
                             : Icons.arrow_circle_up_rounded,
                     size: 14,

@@ -76,7 +76,7 @@ class _EditHomePageState extends State<EditHomePage> {
       setState(() {
         editHomePageItems = {
           "wallets": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.account_balance_wallet_outlined
                 : Icons.account_balance_wallet_rounded,
             name: "accounts".tr(),
@@ -97,7 +97,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "walletsList": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.format_list_bulleted_outlined
                 : Icons.format_list_bulleted_rounded,
             name: "accounts-list".tr(),
@@ -117,7 +117,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "budgets": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.donut_small_outlined
                 : MoreIcons.chart_pie,
             name: "budgets".tr(),
@@ -136,7 +136,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "objectives": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.savings_outlined
                 : Icons.savings_rounded,
             name: "goals".tr(),
@@ -179,7 +179,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "objectiveLoans": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.av_timer_outlined
                 : Icons.av_timer_rounded,
             name: "long-term-loans".tr(),
@@ -200,7 +200,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "allSpendingSummary": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.swap_vert_outlined
                 : Icons.swap_vert_rounded,
             name: "income-and-expenses".tr(),
@@ -214,7 +214,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "netWorth": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.area_chart_outlined
                 : Icons.area_chart_rounded,
             name: "net-worth".tr(),
@@ -228,7 +228,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "spendingGraph": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.insights_outlined
                 : Icons.insights_rounded,
             name: "spending-graph".tr(),
@@ -360,7 +360,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "pieChart": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.pie_chart_outline
                 : Icons.pie_chart_rounded,
             name: "pie-chart".tr(),
@@ -374,7 +374,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "categorySpendingList": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.format_list_numbered_outlined
                 : Icons.format_list_numbered_rounded,
             name: "category-spending-list".tr(),
@@ -389,7 +389,7 @@ class _EditHomePageState extends State<EditHomePage> {
             },
           ),
           "heatMap": EditHomePageItem(
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.grid_on_outlined
                 : Icons.grid_on_rounded,
             name: "heat-map".tr(),
@@ -471,7 +471,7 @@ class _EditHomePageState extends State<EditHomePage> {
             ),
           SliverToBoxAdapter(
             child: HomePageEditRowEntryUsername(
-              iconData: appStateSettings["outlinedIcons"]
+              iconData: UserSettings.outlinedIcons
                   ? Icons.edit_outlined
                   : Icons.edit_rounded,
               initialValue: isHomeScreenSectionEnabled(
@@ -718,7 +718,7 @@ class _TransactionsListHomePageBottomSheetSettingsState
                 appStateSettings["futureTransactionDaysHomePage"].toString(),
             title: "future-transaction-days".tr(),
             description: "future-transaction-days-description".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Symbols.event_upcoming_sharp
                 : Symbols.event_upcoming_rounded,
           ),
@@ -789,7 +789,7 @@ Future openPieChartHomePageBottomSheetSettings(BuildContext context) async {
             child: SettingsContainerSwitch(
               title: "show-today-pie-chart".tr(),
               description: "show-today-pie-chart-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.today_outlined
                   : Icons.today_rounded,
               onSwitched: (value) {
@@ -865,7 +865,7 @@ Future openCategorySpendingListSettings(BuildContext context) async {
               title: "show-today-category-spending-list".tr(),
               description:
                   "show-today-category-spending-list-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.today_outlined
                   : Icons.today_rounded,
               onSwitched: (value) {
@@ -1055,7 +1055,7 @@ class _HomePageBannerSettingsState extends State<HomePageBannerSettings> {
           afterWidget:
               MoreChevron(color: Theme.of(context).colorScheme.secondary),
           enableBorderRadius: true,
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.edit_outlined
               : Icons.edit_rounded,
           title: "username".tr(),
@@ -1077,7 +1077,7 @@ class _HomePageBannerSettingsState extends State<HomePageBannerSettings> {
           child: SettingsContainerSwitch(
             enableBorderRadius: true,
             title: "greeting-message".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.waving_hand_outlined
                 : Icons.waving_hand_rounded,
             onSwitched: (value) {

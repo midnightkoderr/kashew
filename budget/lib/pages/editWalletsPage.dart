@@ -95,7 +95,7 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
               DropdownItemMenu(
                 id: "add-account",
                 label: "add-account".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.add_outlined
                     : Icons.add_rounded,
                 action: () {
@@ -110,7 +110,7 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
               DropdownItemMenu(
                 id: "settings",
                 label: "settings".tr(),
-                icon: appStateSettings["outlinedIcons"]
+                icon: UserSettings.outlinedIcons
                     ? Icons.more_vert_outlined
                     : Icons.more_vert_rounded,
                 action: () => openBottomSheet(
@@ -137,7 +137,7 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
                 },
                 child: TextInput(
                   labelText: "search-accounts-placeholder".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.search_outlined
                       : Icons.search_rounded,
                   onSubmitted: (value) {
@@ -243,7 +243,7 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
                                       .selectedWalletPk ==
                                   wallet.walletPk &&
                               appStateSettings["noDefaultAccount"] != true
-                          ? appStateSettings["outlinedIcons"]
+                          ? UserSettings.outlinedIcons
                               ? Icons.star_outlined
                               : Icons.star_rounded
                           : Icons.star_outline,
@@ -397,7 +397,7 @@ Future<DeletePopupAction?> deleteWalletPopup(
         context,
         title: "delete-all-transactions-question".tr(),
         description: "delete-account-merge-warning".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.warning_outlined
             : Icons.warning_rounded,
         onCancel: () {
@@ -456,7 +456,7 @@ void mergeWalletPopup(
       context,
       title: "merge-into".tr() + " " + selectedWalletResult.name + "?",
       description: "merge-into-description-accounts".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.merge_outlined
           : Icons.merge_rounded,
       onSubmit: () async {
@@ -491,7 +491,7 @@ void mergeWalletPopup(
         openSnackbar(
           SnackbarMessage(
             title: "merged-account".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.merge_outlined
                 : Icons.merge_rounded,
             description:
@@ -660,7 +660,7 @@ class _ShowAccountLabelSettingToggleState
           },
           initialValue:
               appStateSettings["showAccountLabelTagInTransactionEntry"],
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.label_outlined
               : Icons.label_rounded,
         ),
@@ -681,7 +681,7 @@ class TransactionEntryTagPositionSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsContainerDropdown(
       title: "transaction-entry-tag-position".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.sell_outlined
           : Icons.sell_rounded,
       initial: appStateSettings["transactionEntryTagPosition"].toString(),
@@ -712,7 +712,7 @@ class ShowWalletBalanceAfterTransactionSettingToggle extends StatelessWidget {
             updateGlobalState: false, pagesNeedingRefresh: [0, 1]);
       },
       initialValue: appStateSettings["showWalletBalanceAfterTransaction"],
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.account_balance_outlined
           : Icons.account_balance_rounded,
     );
@@ -734,7 +734,7 @@ class ShowCurrencyLabelSettingToggle extends StatelessWidget {
           updateSettings("showCurrencyLabel", value, updateGlobalState: true);
         },
         initialValue: appStateSettings["showCurrencyLabel"] == true,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Symbols.event_list_sharp
             : Symbols.event_list_rounded,
       ),
@@ -758,7 +758,7 @@ class ExchangeRateSettingPage extends StatelessWidget {
       },
       openPage: ExchangeRates(),
       title: "exchange-rates".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.account_balance_wallet_outlined
           : Icons.account_balance_wallet_rounded,
     );
@@ -773,7 +773,7 @@ class PrimaryCurrencySetting extends StatelessWidget {
     VoidCallback changeCurrencyPopup = () => openPopup(
           context,
           title: "change-currency".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.card_membership_outlined
               : Icons.card_membership_rounded,
           description: "change-currency-description".tr(),
@@ -784,7 +784,7 @@ class PrimaryCurrencySetting extends StatelessWidget {
         );
     return SettingsContainerOpenPage(
       title: "primary-currency".tr().capitalizeFirst,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.card_membership_outlined
           : Icons.card_membership_rounded,
       afterWidget: Tappable(

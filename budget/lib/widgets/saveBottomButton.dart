@@ -133,7 +133,7 @@ class _MinimizeKeyboardFABOverlayState extends State<MinimizeKeyboardFABOverlay>
             },
             borderRadius: 15,
             fabSize: 50,
-            iconData: appStateSettings["outlinedIcons"]
+            iconData: UserSettings.outlinedIcons
                 ? Icons.check_outlined
                 : Icons.check_rounded,
           ),

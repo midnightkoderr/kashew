@@ -542,7 +542,7 @@ class SubCategoriesContainer extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: (appStateSettings["materialYou"]
+                color: (UserSettings.materialYou
                     ? Theme.of(context).colorScheme.secondary.withOpacity(0.5)
                     : getColor(context, "lightDarkAccentHeavy")),
                 width: 2,

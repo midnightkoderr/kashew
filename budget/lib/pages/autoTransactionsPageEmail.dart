@@ -478,7 +478,7 @@ class ScannerTemplateEntry extends StatelessWidget {
                         );
                       }
                     },
-                    icon: appStateSettings["outlinedIcons"]
+                    icon: UserSettings.outlinedIcons
                         ? Icons.delete_outlined
                         : Icons.delete_rounded,
                   )

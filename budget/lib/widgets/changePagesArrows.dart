@@ -26,7 +26,7 @@ class ChangePagesArrows extends StatelessWidget {
                   child: IconButton(
                       padding: EdgeInsetsDirectional.all(15),
                       icon: Icon(
-                        appStateSettings["outlinedIcons"]
+                        UserSettings.outlinedIcons
                             ? Icons.arrow_left_outlined
                             : Icons.arrow_left_rounded,
                         size: 30,
@@ -43,7 +43,7 @@ class ChangePagesArrows extends StatelessWidget {
                   child: IconButton(
                       padding: EdgeInsetsDirectional.all(15),
                       icon: Icon(
-                        appStateSettings["outlinedIcons"]
+                        UserSettings.outlinedIcons
                             ? Icons.arrow_right_outlined
                             : Icons.arrow_right_rounded,
                         size: 30,

@@ -122,7 +122,7 @@ class _IncomeExpenseTabSelectorState extends State<IncomeExpenseTabSelector>
           : BorderRadiusDirectional.zero,
       child: Material(
         color: widget.unselectedColor == null
-            ? appStateSettings["materialYou"]
+            ? UserSettings.materialYou
                 ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
                 : Theme.of(context).brightness == Brightness.dark
                     ? getColor(context, "lightDarkAccentHeavyLight")
@@ -139,7 +139,7 @@ class _IncomeExpenseTabSelectorState extends State<IncomeExpenseTabSelector>
           indicator: BoxDecoration(
             color: widget.color != null
                 ? widget.color
-                : (appStateSettings["materialYou"]
+                : (UserSettings.materialYou
                     ? Theme.of(context).colorScheme.primary.withOpacity(0.25)
                     : Theme.of(context).brightness == Brightness.dark
                         ? getColor(context, "black").withOpacity(0.15)
@@ -198,7 +198,7 @@ class _IncomeExpenseTabSelectorState extends State<IncomeExpenseTabSelector>
                   label: "refund".tr(),
                   isIncome: true,
                   customIcon: Icon(
-                    appStateSettings["outlinedIcons"]
+                    UserSettings.outlinedIcons
                         ? Icons.undo_outlined
                         : Icons.undo_rounded,
                     size: 19,

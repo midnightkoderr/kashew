@@ -137,10 +137,10 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
     openSnackbar(SnackbarMessage(
       title: success ? "backup-created".tr() : "backup-failed".tr(),
       icon: success
-          ? (appStateSettings["outlinedIcons"]
+          ? (UserSettings.outlinedIcons
               ? Icons.check_circle_outline
               : Icons.check_circle_rounded)
-          : (appStateSettings["outlinedIcons"]
+          : (UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded),
     ));
@@ -155,7 +155,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
         openSnackbar(SnackbarMessage(
           title: "receipt-photos-restored"
               .tr(namedArgs: {"count": result.restored.toString()}),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.receipt_long_outlined
               : Icons.receipt_long_rounded,
         ));
@@ -171,7 +171,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
   void showPhotosNotRestored() {
     openSnackbar(SnackbarMessage(
       title: "receipt-photos-restore-failed".tr(),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.warning_outlined
           : Icons.warning_rounded,
     ));
@@ -274,7 +274,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           key: ValueKey("auto-backup-switch-" + switchReset.toString()),
           title: "auto-backup".tr(),
           description: "auto-backup-description".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.backup_outlined
               : Icons.backup_rounded,
           initialValue: enabled,
@@ -296,7 +296,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           SettingsContainer(
             title: "backup-folder".tr(),
             description: folder ?? "backup-folder-not-set".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.folder_outlined
                 : Icons.folder_rounded,
             onTap: () async {
@@ -305,7 +305,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           ),
           SettingsContainerDropdown(
             title: "backup-frequency".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.schedule_outlined
                 : Icons.schedule_rounded,
             initial: days >= 7 ? "weekly" : "daily",
@@ -340,7 +340,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
                             formatMillis(status!["nextBackupMillis"] as int?)),
             descriptionColor:
                 lastFailed ? Theme.of(context).colorScheme.error : null,
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.save_outlined
                 : Icons.save_rounded,
             onTap: folder == null
@@ -353,7 +353,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
             SettingsContainer(
               title: "restore-receipt-photos".tr(),
               description: "restore-receipt-photos-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.receipt_long_outlined
                   : Icons.receipt_long_rounded,
               onTap: restorePhotos,
@@ -362,7 +362,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
             SettingsContainer(
               title: "allow-background".tr(),
               description: "allow-background-description".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.battery_alert_outlined
                   : Icons.battery_alert_rounded,
               onTap: () async {
@@ -376,7 +376,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           title: "receipt-photos".tr(),
           description: ("receipt-storage-" + receiptStorage + "-description")
               .tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.receipt_outlined
               : Icons.receipt_rounded,
           initial: receiptStorage,
@@ -388,7 +388,7 @@ class _AutoBackupSettingState extends State<AutoBackupSetting>
           key: ValueKey("backup-password-switch-" + switchReset.toString()),
           title: "backup-password".tr(),
           description: "backup-password-description".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.key_outlined
               : Icons.key_rounded,
           initialValue: status!["encrypted"] == true,

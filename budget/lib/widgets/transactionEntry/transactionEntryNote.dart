@@ -56,7 +56,7 @@ class TransactionEntryNote extends StatelessWidget {
             child: Padding(
               padding: padding,
               child: Icon(
-                appStateSettings["outlinedIcons"]
+                UserSettings.outlinedIcons
                     ? Icons.sticky_note_2_outlined
                     : Icons.sticky_note_2_rounded,
                 size: 22,

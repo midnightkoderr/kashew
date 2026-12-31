@@ -54,7 +54,7 @@ class _AboutPageState extends State<AboutPage> {
           child: SettingsContainer(
             title: "source-code".tr(),
             description: "view-source-code-description".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.code_outlined
                 : Icons.code_rounded,
             onTap: () {
@@ -67,7 +67,7 @@ class _AboutPageState extends State<AboutPage> {
           child: SettingsContainer(
             title: "app-is-open-source".tr(namedArgs: {"app": "app-name".tr()}),
             description: "based-on-original-project".tr(),
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.open_in_new_outlined
                 : Icons.open_in_new_rounded,
             onTap: () {
@@ -79,7 +79,7 @@ class _AboutPageState extends State<AboutPage> {
           child: SettingsContainer(
             title: "view-licenses-and-legalese".tr(),
             description: "GPL-3.0",
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.account_balance_outlined
                 : Icons.account_balance_rounded,
             onTap: () {

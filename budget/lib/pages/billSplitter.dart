@@ -168,7 +168,7 @@ class _BillSplitterState extends State<BillSplitter> {
       openSnackbar(
         SnackbarMessage(
           title: "duplicate-name-warning".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
           description: "duplicate-name-warning-description".tr(),
@@ -230,7 +230,7 @@ class _BillSplitterState extends State<BillSplitter> {
               context,
               title: "bill-splitter".tr(),
               description: "bill-splitter-info".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.info_outlined
                   : Icons.info_outline_rounded,
               onCancel: () {
@@ -240,7 +240,7 @@ class _BillSplitterState extends State<BillSplitter> {
             );
           },
           icon: Icon(
-            appStateSettings["outlinedIcons"]
+            UserSettings.outlinedIcons
                 ? Icons.info_outlined
                 : Icons.info_outline_rounded,
           ),
@@ -372,7 +372,7 @@ class _BillSplitterState extends State<BillSplitter> {
                       child: SettingsContainer(
                         isOutlinedColumn: true,
                         title: "clear-bill".tr(),
-                        icon: appStateSettings["outlinedIcons"]
+                        icon: UserSettings.outlinedIcons
                             ? Symbols.scan_delete_sharp
                             : Symbols.scan_delete_rounded,
                         isOutlined: true,
@@ -389,7 +389,7 @@ class _BillSplitterState extends State<BillSplitter> {
                 child: SettingsContainerOpenPage(
                   isOutlinedColumn: true,
                   title: "names".tr(),
-                  icon: appStateSettings["outlinedIcons"]
+                  icon: UserSettings.outlinedIcons
                       ? Icons.people_outlined
                       : Icons.people_rounded,
                   isOutlined: true,
@@ -410,7 +410,7 @@ class _BillSplitterState extends State<BillSplitter> {
                     child: SettingsContainerOpenPage(
                       isOutlinedColumn: true,
                       title: "summary".tr(),
-                      icon: appStateSettings["outlinedIcons"]
+                      icon: UserSettings.outlinedIcons
                           ? Icons.summarize_outlined
                           : Icons.summarize_rounded,
                       isOutlined: true,
@@ -810,7 +810,7 @@ class BillSplitterItemEntry extends StatelessWidget {
                     ),
                     padding: EdgeInsetsDirectional.all(5),
                     child: Icon(
-                      appStateSettings["outlinedIcons"]
+                      UserSettings.outlinedIcons
                           ? Icons.delete_outlined
                           : Icons.delete_rounded,
                       color: Theme.of(context).colorScheme.onError,
@@ -1208,7 +1208,7 @@ void openAddPersonPopup({
         popContext: false,
         setSelectedText: (_) {},
         placeholder: "name-placeholder".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.people_outlined
             : Icons.people_rounded,
         nextWithInput: (text) async {
@@ -1593,7 +1593,7 @@ Future<bool> generateLoanTransactionsFromBillSummary(
 
   openSnackbar(
     SnackbarMessage(
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.done_outlined
           : Icons.done_rounded,
       title: "success-generate-loans".tr(),
@@ -1686,7 +1686,7 @@ class _SummaryPersonRowEntryState extends State<SummaryPersonRowEntry> {
                               isExpanded = !isExpanded;
                             });
                           },
-                          icon: Icon(appStateSettings["outlinedIcons"]
+                          icon: Icon(UserSettings.outlinedIcons
                               ? Icons.arrow_drop_down_outlined
                               : Icons.arrow_drop_down_rounded),
                         ),

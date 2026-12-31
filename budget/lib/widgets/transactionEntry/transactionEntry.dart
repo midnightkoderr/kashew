@@ -698,7 +698,7 @@ class TransactionEntry extends StatelessWidget {
               return ValueListenableBuilder(
                 valueListenable: recentlyAddedTransactionInfo,
                 builder: (context, _, __) {
-                  Color selectedColor = appStateSettings["materialYou"]
+                  Color selectedColor = UserSettings.materialYou
                       ? categoryTintColor == null
                           ? Theme.of(context)
                               .colorScheme
@@ -741,7 +741,7 @@ class TransactionEntry extends StatelessWidget {
                           isAnimating: triggerAnimation,
                           flashDuration: Duration(milliseconds: 500),
                           backgroundColor: selectedColor.withOpacity(
-                            appStateSettings["materialYou"]
+                            UserSettings.materialYou
                                 ? categoryTintColor == null
                                     ? 0.4
                                     : 0.1

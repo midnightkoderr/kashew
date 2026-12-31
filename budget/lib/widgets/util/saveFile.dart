@@ -47,7 +47,7 @@ Future<bool> saveFile({
       openSnackbar(SnackbarMessage(
         title: successMessage,
         description: fileName,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.download_done_outlined
             : Icons.download_done_rounded,
       ));
@@ -56,7 +56,7 @@ Future<bool> saveFile({
       openSnackbar(SnackbarMessage(
         title: errorMessage,
         description: e.toString(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.warning_outlined
             : Icons.warning_rounded,
       ));
@@ -72,7 +72,7 @@ Future<bool> saveFile({
       openSnackbar(SnackbarMessage(
         title: successMessage,
         description: savedPath,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.download_done_outlined
             : Icons.download_done_rounded,
         timeout: Duration(milliseconds: 5000),
@@ -128,7 +128,7 @@ Future<bool> saveFile({
       openSnackbar(SnackbarMessage(
         title: successMessage.tr(),
         description: fileName,
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.download_done_outlined
             : Icons.download_done_rounded,
         timeout: Duration(milliseconds: 5000),
@@ -138,7 +138,7 @@ Future<bool> saveFile({
       openSnackbar(SnackbarMessage(
         title: errorMessage.tr(),
         description: e.toString(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.warning_outlined
             : Icons.warning_rounded,
       ));
@@ -164,7 +164,7 @@ Future<bool> saveFile({
     openSnackbar(SnackbarMessage(
       title: successMessage.tr(),
       description: filePath,
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.download_done_outlined
           : Icons.download_done_rounded,
       timeout: Duration(milliseconds: 5000),
@@ -179,7 +179,7 @@ Future<bool> saveFile({
         openSnackbar(SnackbarMessage(
           title: errorMessage.tr(),
           description: "no-folder-selected".tr(),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.warning_outlined
               : Icons.warning_rounded,
         ));

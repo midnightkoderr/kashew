@@ -118,7 +118,7 @@ class BudgetContainer extends StatelessWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
-                                          appStateSettings["outlinedIcons"]
+                                          UserSettings.outlinedIcons
                                               ? Icons.check_circle_outlined
                                               : Icons.check_circle_rounded,
                                           size: 16,
@@ -252,7 +252,7 @@ class BudgetContainer extends StatelessWidget {
                                           budgetPk: budget.budgetPk),
                                     );
                                   },
-                                  icon: appStateSettings["outlinedIcons"]
+                                  icon: UserSettings.outlinedIcons
                                       ? Icons.history_outlined
                                       : Icons.history_rounded,
                                   color: dynamicPastel(
@@ -361,7 +361,7 @@ class BudgetContainer extends StatelessWidget {
           defaultColor: Theme.of(context).colorScheme.primary),
       brightness: determineBrightnessTheme(context),
     );
-    Color backgroundColor = appStateSettings["materialYou"]
+    Color backgroundColor = UserSettings.materialYou
         ? budget.colour == null
             ? appStateSettings["accentSystemColor"] == true &&
                     appStateSettings["materialYou"] &&
@@ -375,7 +375,7 @@ class BudgetContainer extends StatelessWidget {
                 : dynamicPastel(
                     context, HexColor(appStateSettings["accentColor"]),
                     amountDark: 0.8,
-                    amountLight: appStateSettings["batterySaver"] ? 0.8 : 0.92)
+                    amountLight: UserSettings.batterySaver ? 0.8 : 0.92)
             : dynamicPastel(
                 context,
                 budgetColorScheme.secondaryContainer,
@@ -750,7 +750,7 @@ class BudgetProgress extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadiusDirectional.circular(50),
                         color: backgroundColor ??
-                            (appStateSettings["materialYou"]
+                            (UserSettings.materialYou
                                 ? large
                                     ? dynamicPastel(context, color,
                                         amountLight: 0.9, amountDark: 0.8)
@@ -770,12 +770,12 @@ class BudgetProgress extends StatelessWidget {
                       Opacity(
                         opacity:
                             Theme.of(context).brightness == Brightness.light
-                                ? appStateSettings["materialYou"]
+                                ? UserSettings.materialYou
                                     ? large
                                         ? 0.4
                                         : 0.3
                                     : 0.2
-                                : appStateSettings["materialYou"]
+                                : UserSettings.materialYou
                                     ? large
                                         ? 0.1
                                         : 0.13

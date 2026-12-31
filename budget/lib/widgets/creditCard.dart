@@ -140,7 +140,7 @@ class CreditCardSummary extends StatelessWidget {
             SizedBox(height: 10),
             Button(
               label: "pay-bill".tr(),
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.credit_score_outlined
                   : Icons.credit_score_rounded,
               expandedLayout: true,
@@ -190,7 +190,7 @@ class CreditCardBalanceRow extends StatelessWidget {
                   .tr()
                   .replaceAll("{}", _cardMoney(allWallets, card, overLimit))
               : getCardAvailableText(allWallets, card, balance),
-          icon: appStateSettings["outlinedIcons"]
+          icon: UserSettings.outlinedIcons
               ? Icons.account_balance_wallet_outlined
               : Icons.account_balance_wallet_rounded,
         );
@@ -258,7 +258,7 @@ Future<void> warnIfOverCreditLimit(
           "amount-over-limit"
               .tr()
               .replaceAll("{}", _cardMoney(allWallets, card, overLimit)),
-      icon: appStateSettings["outlinedIcons"]
+      icon: UserSettings.outlinedIcons
           ? Icons.warning_outlined
           : Icons.warning_rounded,
     ),
@@ -292,7 +292,7 @@ Future<TransactionWallet?> askWhichCardWasPaid(BuildContext context) async {
   if (card == null) return null;
   dynamic result = await openPopup(
     context,
-    icon: appStateSettings["outlinedIcons"]
+    icon: UserSettings.outlinedIcons
         ? Icons.credit_score_outlined
         : Icons.credit_score_rounded,
     title: "change-to-bill-payment-question".tr(),

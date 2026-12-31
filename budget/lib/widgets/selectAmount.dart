@@ -872,7 +872,7 @@ class _SelectAmountState extends State<SelectAmount> {
                                     setSelectedWallet(result);
                                   }
                                 },
-                                iconData: appStateSettings["outlinedIcons"]
+                                iconData: UserSettings.outlinedIcons
                                     ? Icons.expand_more_outlined
                                     : Icons.expand_more_rounded,
                               )
@@ -1061,7 +1061,7 @@ class NumberPadAmount extends StatelessWidget {
                 children: [
                   if (extraWidgetAboveNumbers != null)
                     Container(
-                      color: appStateSettings["materialYou"]
+                      color: UserSettings.materialYou
                           ? Theme.of(context).colorScheme.secondaryContainer
                           : Theme.of(context).brightness == Brightness.light
                               ? getColor(context, "lightDarkAccentHeavy")
@@ -1250,7 +1250,7 @@ class CalculatorButton extends StatelessWidget {
   final double? height;
   @override
   Widget build(BuildContext context) {
-    Color buttonColor = appStateSettings["materialYou"]
+    Color buttonColor = UserSettings.materialYou
         ? Theme.of(context).colorScheme.secondaryContainer
         : Theme.of(context).brightness == Brightness.light
             ? getColor(context, "lightDarkAccentHeavy")
@@ -1277,7 +1277,7 @@ class CalculatorButton extends StatelessWidget {
                   height: height,
                   child: Center(
                     child: label == "<"
-                        ? Icon(appStateSettings["outlinedIcons"]
+                        ? Icon(UserSettings.outlinedIcons
                             ? Icons.backspace_outlined
                             : Icons.backspace_rounded)
                         : TextFont(

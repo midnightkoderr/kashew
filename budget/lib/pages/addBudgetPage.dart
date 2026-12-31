@@ -448,7 +448,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
       openPopup(
         context,
         title: "balance-correction-selected".tr(),
-        icon: appStateSettings["outlinedIcons"]
+        icon: UserSettings.outlinedIcons
             ? Icons.bar_chart_outlined
             : Icons.bar_chart_rounded,
         description: "balance-correction-selected-info".tr(),
@@ -499,128 +499,491 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
 
   GlobalKey<_BudgetDetailsState> _budgetDetailsStateKey = GlobalKey();
 
-  @override
-  Widget build(BuildContext context) {
+  // Shared budgets and those with only added transactions have no filters
+  bool get _choosesTransactions =>
+      !selectedAddedTransactionsOnly &&
+      ((widget.budget != null &&
+              widget.budget!.sharedKey == null &&
+              widget.budget!.addedTransactionsOnly == false) ||
+          widget.budget == null);
+
+  Widget _buildMenu(BuildContext context) {
+    return CustomPopupMenuButton(
+      showButtons: true,
+      keepOutFirst: true,
+      items: [
+        if (widget.budget != null &&
+            mapRecurrence(selectedRecurrence) == BudgetReoccurence.custom &&
+            canAddBudget == true)
+          DropdownItemMenu(
+            id: "duplicate-budget",
+            label: "duplicate-budget".tr(),
+            icon: UserSettings.outlinedIcons
+                ? Icons.copy_outlined
+                : Icons.copy_rounded,
+            action: () async {
+              Budget savedBudget = await createBudget();
+              duplicateBudgetPopup(
+                context,
+                budget: savedBudget,
+              );
+            },
+          ),
+        if (widget.budget != null &&
+            widget.routesToPopAfterDelete !=
+                RoutesToPopAfterDelete.PreventDelete)
+          DropdownItemMenu(
+            id: "delete-budget",
+            label: "delete-budget".tr(),
+            icon: UserSettings.outlinedIcons
+                ? Icons.delete_outlined
+                : Icons.delete_rounded,
+            action: () {
+              deleteBudgetPopup(
+                context,
+                budget: widget.budget!,
+                routesToPopAfterDelete: widget.routesToPopAfterDelete,
+              );
+            },
+          ),
+
+        // DropdownItemMenu(
+        //   id: "pin-to-home",
+        //   label: selectedPin
+        //       ? "pinned-to-homepage".tr()
+        //       : "unpinned-to-homepage".tr(),
+        //   icon: selectedPin
+        //       ? Icons.push_pin_rounded
+        //       : Icons.push_pin_outlined,
+        //   action: () {
+        //     setSelectedPin();
+        //   },
+        // ),
+      ],
+    );
+  }
+
+  Widget _buildSaveButton(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.bottomCenter,
+      child: selectedTitle == "" || selectedTitle == null
+          ? SaveBottomButton(
+              label: "set-name".tr(),
+              onTap: () async {
+                FocusScope.of(context).unfocus();
+                Future.delayed(Duration(milliseconds: 100), () {
+                  _titleFocusNode.requestFocus();
+                });
+              },
+              disabled: false,
+            )
+          : selectedAmount == 0 || selectedAmount == null
+              ? SaveBottomButton(
+                  label: "set-amount".tr(),
+                  onTap: () async {
+                    _budgetDetailsStateKey.currentState?.selectAmount(context);
+                  },
+                  disabled: false,
+                )
+              : SaveBottomButton(
+                  label: widget.budget == null
+                      ? "add-budget".tr()
+                      : "save-changes".tr(),
+                  onTap: () async {
+                    await addBudget();
+                  },
+                  disabled: !(canAddBudget ?? false),
+                ),
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
     double? budgetAmount = widget.budget == null
         ? null
         : budgetAmountToPrimaryCurrency(
             Provider.of<AllWallets>(context, listen: true), widget.budget!);
+    return BudgetDetails(
+      showCurrentPeriod: true,
+      key: _budgetDetailsStateKey,
+      determineBottomButton: () {
+        determineBottomButton();
+      },
+      setSelectedAmount: setSelectedAmount,
+      initialSelectedAmount: selectedAmount,
+      setSelectedPeriodLength: (length) {
+        print("LENGTh");
+        print(selectedPeriodLength);
+        print(length);
+        setState(() {
+          selectedPeriodLength = length;
+        });
+      },
+      initialSelectedPeriodLength: selectedPeriodLength,
+      setSelectedRecurrence: (recurrence) {
+        setState(() {
+          selectedRecurrence = recurrence;
+        });
+      },
+      initialSelectedRecurrence: selectedRecurrence,
+      setSelectedStartDate: (date) {
+        setState(() {
+          selectedStartDate = date;
+        });
+      },
+      initialSelectedStartDate: selectedStartDate,
+      setSelectedEndDate: (date) {
+        setState(() {
+          selectedEndDate = date;
+        });
+      },
+      initialSelectedEndDate: selectedEndDate,
+      afterAmountEnteredDismissed: (amountEntered) {
+        if (widget.budget != null &&
+            amountEntered != null &&
+            budgetAmount != null) {
+          amountEntered = amountRatioToPrimaryCurrencyGivenPk(
+                  Provider.of<AllWallets>(context, listen: false),
+                  selectedWalletPk) *
+              amountEntered;
+          if (budgetAmount < amountEntered &&
+              increaseBudgetWarningShown == false) {
+            increaseBudgetWarningShown = true;
+            openPopup(
+              context,
+              title: "increase-budget-warning".tr(),
+              description: "increase-budget-warning-description".tr(),
+              icon: UserSettings.outlinedIcons
+                  ? Icons.warning_outlined
+                  : Icons.warning_rounded,
+              onSubmitLabel: "ok".tr(),
+              onSubmit: () {
+                popRoute(context);
+              },
+            );
+          }
+        }
+      },
+      setSelectedWalletPk: setSelectedWalletPk,
+      initialSelectedWalletPk: selectedWalletPk,
+    );
+  }
 
+  Widget _buildLimitsButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: 24,
+        end: 24,
+        bottom: 15,
+      ),
+      child: SettingsContainer(
+        isOutlined: true,
+        onTap: () async {
+          Budget budget = await createBudget();
+          pushRoute(
+            context,
+            StreamBuilder<Budget>(
+              stream: database.getBudget(widget.budget!.budgetPk),
+              builder: (context, snapshot) {
+                if (snapshot.data == null) return SizedBox.shrink();
+                return EditBudgetLimitsPage(
+                  budget: budget,
+                  currentIsAbsoluteSpendingLimit:
+                      snapshot.data!.isAbsoluteSpendingLimit,
+                );
+              },
+            ),
+          );
+        },
+        title: selectedIncome
+            ? "set-saving-goals".tr()
+            : "set-spending-goals".tr(),
+        icon: UserSettings.outlinedIcons
+            ? Icons.fact_check_outlined
+            : Icons.fact_check_rounded,
+        iconScale: 1,
+        isWideOutlined: true,
+      ),
+    );
+  }
+
+  Widget _buildCarryOverSwitch(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 24, end: 24, bottom: 15),
+      child: SettingsContainerSwitch(
+        title: "carry-over-unspent".tr(),
+        description: "carry-over-unspent-description".tr(),
+        initialValue: BudgetCarryOver.isEnabled(widget.budget!),
+        onSwitched: (value) {
+          BudgetCarryOver.setEnabled(widget.budget!, value);
+        },
+        enableBorderRadius: true,
+        icon: UserSettings.outlinedIcons
+            ? Icons.savings_outlined
+            : Icons.savings_rounded,
+      ),
+    );
+  }
+
+  Widget _buildTypeSelector(BuildContext context) {
+    return SliverStickyLabelDivider(
+      info: "budget-type".tr(),
+      sliver: ColumnSliver(
+        children: [
+          SizedBox(height: 5),
+          SelectChips(
+            allowMultipleSelected: false,
+            extraWidgetBefore: Transform.scale(
+              scale: 1.3,
+              child: IconButton(
+                padding: EdgeInsetsDirectional.zero,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  UserSettings.outlinedIcons
+                      ? Icons.info_outlined
+                      : Icons.info_outline_rounded,
+                  size: 19,
+                ),
+                onPressed: openBudgetTypeInfo,
+              ),
+            ),
+            onLongPress: (_) {
+              openBudgetTypeInfo();
+            },
+            wrapped: true,
+            items: <String>[
+              "Added Only",
+              "All Transactions",
+            ],
+            getLabel: (String item) {
+              if (item == "All Transactions")
+                return "all-transactions".tr();
+              else if (item == "Added Only") return "added-only".tr();
+              return item;
+            },
+            onSelected: (String item) {
+              setSelectedBudgetType(item);
+            },
+            getSelected: (String item) {
+              if (selectedAddedTransactionsOnly == true &&
+                  item == "Added Only") {
+                return true;
+              } else if (selectedAddedTransactionsOnly == false &&
+                  item == "All Transactions") {
+                return true;
+              }
+              return false;
+            },
+          ),
+          SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+
+  String _transactionFilterLabel(BudgetTransactionFilters filter) {
+    switch (filter) {
+      case BudgetTransactionFilters.defaultBudgetTransactionFilters:
+        return "default".tr();
+      case BudgetTransactionFilters.includeIncome:
+        return selectedIncome ? "include-expense".tr() : "include-income".tr();
+      case BudgetTransactionFilters.addedToOtherBudget:
+        return "added-to-other-budgets".tr();
+      case BudgetTransactionFilters.addedToObjective:
+        return "added-to-goal".tr();
+      case BudgetTransactionFilters.sharedToOtherBudget:
+        return "shared-to-other-budgets".tr();
+      case BudgetTransactionFilters.includeDebtAndCredit:
+        return "include-debt-and-credit".tr();
+      case BudgetTransactionFilters.includeBalanceCorrection:
+        return "balance-correction".tr();
+    }
+  }
+
+  Widget _buildTransactionsToInclude(BuildContext context) {
+    return SliverStickyLabelDivider(
+      info: "transactions-to-include".tr(),
+      visible: _choosesTransactions,
+      sliver: SliverToBoxAdapter(
+        child: FutureBuilder<TransactionCategory?>(
+            future: database.getCategory("0").$2,
+            builder: (context, snapshot) {
+              return AnimatedExpanded(
+                expand: !selectedAddedTransactionsOnly,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 5),
+                    SelectChips(
+                      extraWidgetBefore: Transform.scale(
+                        scale: 1.3,
+                        child: IconButton(
+                          padding: EdgeInsetsDirectional.zero,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            UserSettings.outlinedIcons
+                                ? Icons.info_outlined
+                                : Icons.info_outline_rounded,
+                            size: 19,
+                          ),
+                          onPressed: openTransactionsToIncludeInfo,
+                        ),
+                      ),
+                      onLongPress: (_) {
+                        openTransactionsToIncludeInfo();
+                      },
+                      items: [
+                        BudgetTransactionFilters
+                            .defaultBudgetTransactionFilters,
+                        BudgetTransactionFilters.includeIncome,
+                        BudgetTransactionFilters.includeDebtAndCredit,
+                        BudgetTransactionFilters.addedToOtherBudget,
+                        BudgetTransactionFilters.addedToObjective,
+                        if (snapshot.hasData)
+                          BudgetTransactionFilters.includeBalanceCorrection,
+                      ],
+                      getLabel: (dynamic item) => _transactionFilterLabel(item),
+                      onSelected: (dynamic item) {
+                        if (item ==
+                            BudgetTransactionFilters
+                                .defaultBudgetTransactionFilters) {
+                          if (selectedBudgetTransactionFilters.contains(
+                              BudgetTransactionFilters
+                                  .defaultBudgetTransactionFilters)) {
+                            selectedBudgetTransactionFilters = [];
+                          } else {
+                            selectedBudgetTransactionFilters = [
+                              BudgetTransactionFilters
+                                  .defaultBudgetTransactionFilters
+                            ];
+                          }
+                        } else {
+                          if (selectedBudgetTransactionFilters.contains(
+                              BudgetTransactionFilters
+                                  .defaultBudgetTransactionFilters)) {
+                            selectedBudgetTransactionFilters = [];
+                          }
+                          if (selectedBudgetTransactionFilters.contains(item)) {
+                            selectedBudgetTransactionFilters.remove(item);
+                          } else {
+                            selectedBudgetTransactionFilters.add(item);
+                          }
+                        }
+
+                        setState(() {});
+                        determineBottomButton();
+                      },
+                      getSelected: (dynamic item) {
+                        if (selectedBudgetTransactionFilters.contains(
+                            BudgetTransactionFilters
+                                .defaultBudgetTransactionFilters))
+                          return isFilterSelectedWithDefaults(
+                              selectedBudgetTransactionFilters, item);
+                        return selectedBudgetTransactionFilters.contains(item);
+                      },
+                    ),
+                    SizedBox(height: 10),
+                  ],
+                ),
+              );
+            }),
+      ),
+    );
+  }
+
+  Widget _buildCategories(BuildContext context) {
+    return SliverStickyLabelDivider(
+      info: "select-categories".tr(),
+      extraInfo: getSelectedCategoriesText(selectedCategoryPks),
+      visible: _choosesTransactions,
+      sliver: SliverToBoxAdapter(
+        child: AnimatedOpacity(
+          duration: Duration(milliseconds: 500),
+          opacity: (selectedCategoryPksExclude == null ||
+                  selectedCategoryPksExclude?.isEmpty == true)
+              ? 1
+              : 0.3,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: 5),
+            child: AnimatedExpanded(
+              expand: !selectedAddedTransactionsOnly,
+              child: SelectCategory(
+                horizontalList: true,
+                selectedCategories: selectedCategoryPks,
+                setSelectedCategories: (categories) {
+                  checkPopupBalanceCorrectionSelectedWarning(
+                      context, categories);
+                  setSelectedCategories(categories);
+                },
+                showSelectedAllCategoriesIfNoneSelected: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExcludedCategories(BuildContext context) {
+    return SliverStickyLabelDivider(
+      info: "select-exclude-categories".tr(),
+      extraInfo: getSelectedCategoriesText(selectedCategoryPksExclude,
+          defaultText: "no-categories".tr()),
+      visible: _choosesTransactions,
+      sliver: SliverToBoxAdapter(
+        child: AnimatedOpacity(
+          duration: Duration(milliseconds: 500),
+          opacity: (selectedCategoryPks == null ||
+                  selectedCategoryPks?.isEmpty == true)
+              ? 1
+              : 0.3,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: 5),
+            child: AnimatedExpanded(
+              expand: !selectedAddedTransactionsOnly,
+              child: SelectCategory(
+                horizontalList: true,
+                selectedCategories: selectedCategoryPksExclude,
+                setSelectedCategories: (categories) {
+                  checkPopupBalanceCorrectionSelectedWarning(
+                      context, categories);
+                  setSelectedCategoriesExclude(categories);
+                },
+                showSelectedAllCategoriesIfNoneSelected: false,
+                fadeOutWhenSelected: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Asks first when there are changes that are not saved
+  Future<void> _closePage() async {
+    if (widget.budget != null) {
+      discardChangesPopupIfBudgetPassed();
+    } else {
+      showDiscardChangesPopupIfNotEditing();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        if (widget.budget != null) {
-          discardChangesPopupIfBudgetPassed();
-        } else {
-          showDiscardChangesPopupIfNotEditing();
-        }
+        await _closePage();
         return false;
       },
       child: PageFramework(
         resizeToAvoidBottomInset: true,
         dragDownToDismiss: true,
         title: widget.budget == null ? "add-budget".tr() : "edit-budget".tr(),
-        onBackButton: () async {
-          if (widget.budget != null) {
-            discardChangesPopupIfBudgetPassed();
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
-        onDragDownToDismiss: () async {
-          if (widget.budget != null) {
-            discardChangesPopupIfBudgetPassed();
-          } else {
-            showDiscardChangesPopupIfNotEditing();
-          }
-        },
+        onBackButton: _closePage,
+        onDragDownToDismiss: _closePage,
         actions: [
-          CustomPopupMenuButton(
-            showButtons: true,
-            keepOutFirst: true,
-            items: [
-              if (widget.budget != null &&
-                  mapRecurrence(selectedRecurrence) ==
-                      BudgetReoccurence.custom &&
-                  canAddBudget == true)
-                DropdownItemMenu(
-                  id: "duplicate-budget",
-                  label: "duplicate-budget".tr(),
-                  icon: appStateSettings["outlinedIcons"]
-                      ? Icons.copy_outlined
-                      : Icons.copy_rounded,
-                  action: () async {
-                    Budget savedBudget = await createBudget();
-                    duplicateBudgetPopup(
-                      context,
-                      budget: savedBudget,
-                    );
-                  },
-                ),
-              if (widget.budget != null &&
-                  widget.routesToPopAfterDelete !=
-                      RoutesToPopAfterDelete.PreventDelete)
-                DropdownItemMenu(
-                  id: "delete-budget",
-                  label: "delete-budget".tr(),
-                  icon: appStateSettings["outlinedIcons"]
-                      ? Icons.delete_outlined
-                      : Icons.delete_rounded,
-                  action: () {
-                    deleteBudgetPopup(
-                      context,
-                      budget: widget.budget!,
-                      routesToPopAfterDelete: widget.routesToPopAfterDelete,
-                    );
-                  },
-                ),
-
-              // DropdownItemMenu(
-              //   id: "pin-to-home",
-              //   label: selectedPin
-              //       ? "pinned-to-homepage".tr()
-              //       : "unpinned-to-homepage".tr(),
-              //   icon: selectedPin
-              //       ? Icons.push_pin_rounded
-              //       : Icons.push_pin_outlined,
-              //   action: () {
-              //     setSelectedPin();
-              //   },
-              // ),
-            ],
-          ),
+          _buildMenu(context),
         ],
-        staticOverlay: Align(
-          alignment: AlignmentDirectional.bottomCenter,
-          child: selectedTitle == "" || selectedTitle == null
-              ? SaveBottomButton(
-                  label: "set-name".tr(),
-                  onTap: () async {
-                    FocusScope.of(context).unfocus();
-                    Future.delayed(Duration(milliseconds: 100), () {
-                      _titleFocusNode.requestFocus();
-                    });
-                  },
-                  disabled: false,
-                )
-              : selectedAmount == 0 || selectedAmount == null
-                  ? SaveBottomButton(
-                      label: "set-amount".tr(),
-                      onTap: () async {
-                        _budgetDetailsStateKey.currentState
-                            ?.selectAmount(context);
-                      },
-                      disabled: false,
-                    )
-                  : SaveBottomButton(
-                      label: widget.budget == null
-                          ? "add-budget".tr()
-                          : "save-changes".tr(),
-                      onTap: () async {
-                        await addBudget();
-                      },
-                      disabled: !(canAddBudget ?? false),
-                    ),
-        ),
+        staticOverlay: _buildSaveButton(context),
         slivers: [
           ColumnSliver(
             centered: true,
@@ -658,70 +1021,7 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
                   ),
                 ),
               ),
-              BudgetDetails(
-                showCurrentPeriod: true,
-                key: _budgetDetailsStateKey,
-                determineBottomButton: () {
-                  determineBottomButton();
-                },
-                setSelectedAmount: setSelectedAmount,
-                initialSelectedAmount: selectedAmount,
-                setSelectedPeriodLength: (length) {
-                  print("LENGTh");
-                  print(selectedPeriodLength);
-                  print(length);
-                  setState(() {
-                    selectedPeriodLength = length;
-                  });
-                },
-                initialSelectedPeriodLength: selectedPeriodLength,
-                setSelectedRecurrence: (recurrence) {
-                  setState(() {
-                    selectedRecurrence = recurrence;
-                  });
-                },
-                initialSelectedRecurrence: selectedRecurrence,
-                setSelectedStartDate: (date) {
-                  setState(() {
-                    selectedStartDate = date;
-                  });
-                },
-                initialSelectedStartDate: selectedStartDate,
-                setSelectedEndDate: (date) {
-                  setState(() {
-                    selectedEndDate = date;
-                  });
-                },
-                initialSelectedEndDate: selectedEndDate,
-                afterAmountEnteredDismissed: (amountEntered) {
-                  if (widget.budget != null &&
-                      amountEntered != null &&
-                      budgetAmount != null) {
-                    amountEntered = amountRatioToPrimaryCurrencyGivenPk(
-                            Provider.of<AllWallets>(context, listen: false),
-                            selectedWalletPk) *
-                        amountEntered;
-                    if (budgetAmount < amountEntered &&
-                        increaseBudgetWarningShown == false) {
-                      increaseBudgetWarningShown = true;
-                      openPopup(
-                        context,
-                        title: "increase-budget-warning".tr(),
-                        description: "increase-budget-warning-description".tr(),
-                        icon: appStateSettings["outlinedIcons"]
-                            ? Icons.warning_outlined
-                            : Icons.warning_rounded,
-                        onSubmitLabel: "ok".tr(),
-                        onSubmit: () {
-                          popRoute(context);
-                        },
-                      );
-                    }
-                  }
-                },
-                setSelectedWalletPk: setSelectedWalletPk,
-                initialSelectedWalletPk: selectedWalletPk,
-              ),
+              _buildDetails(context),
               SizedBox(height: 10),
             ],
           ),
@@ -769,63 +1069,13 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
           SliverToBoxAdapter(
             child: widget.budget == null
                 ? SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 24,
-                      end: 24,
-                      bottom: 15,
-                    ),
-                    child: SettingsContainer(
-                      isOutlined: true,
-                      onTap: () async {
-                        Budget budget = await createBudget();
-                        pushRoute(
-                          context,
-                          StreamBuilder<Budget>(
-                            stream: database.getBudget(widget.budget!.budgetPk),
-                            builder: (context, snapshot) {
-                              if (snapshot.data == null)
-                                return SizedBox.shrink();
-                              return EditBudgetLimitsPage(
-                                budget: budget,
-                                currentIsAbsoluteSpendingLimit:
-                                    snapshot.data!.isAbsoluteSpendingLimit,
-                              );
-                            },
-                          ),
-                        );
-                      },
-                      title: selectedIncome
-                          ? "set-saving-goals".tr()
-                          : "set-spending-goals".tr(),
-                      icon: appStateSettings["outlinedIcons"]
-                          ? Icons.fact_check_outlined
-                          : Icons.fact_check_rounded,
-                      iconScale: 1,
-                      isWideOutlined: true,
-                    ),
-                  ),
+                : _buildLimitsButton(context),
           ),
           if (widget.budget != null &&
               selectedIncome == false &&
               BudgetCarryOver.canCarryOver(widget.budget!))
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                    start: 24, end: 24, bottom: 15),
-                child: SettingsContainerSwitch(
-                  title: "carry-over-unspent".tr(),
-                  description: "carry-over-unspent-description".tr(),
-                  initialValue: BudgetCarryOver.isEnabled(widget.budget!),
-                  onSwitched: (value) {
-                    BudgetCarryOver.setEnabled(widget.budget!, value);
-                  },
-                  enableBorderRadius: true,
-                  icon: appStateSettings["outlinedIcons"]
-                      ? Icons.savings_outlined
-                      : Icons.savings_rounded,
-                ),
-              ),
+              child: _buildCarryOverSwitch(context),
             ),
           SliverToBoxAdapter(
             child: Container(
@@ -844,190 +1094,8 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
 
           widget.budget != null
               ? SliverToBoxAdapter(child: SizedBox.shrink())
-              : SliverStickyLabelDivider(
-                  info: "budget-type".tr(),
-                  sliver: ColumnSliver(
-                    children: [
-                      SizedBox(height: 5),
-                      SelectChips(
-                        allowMultipleSelected: false,
-                        extraWidgetBefore: Transform.scale(
-                          scale: 1.3,
-                          child: IconButton(
-                            padding: EdgeInsetsDirectional.zero,
-                            visualDensity: VisualDensity.compact,
-                            icon: Icon(
-                              appStateSettings["outlinedIcons"]
-                                  ? Icons.info_outlined
-                                  : Icons.info_outline_rounded,
-                              size: 19,
-                            ),
-                            onPressed: openBudgetTypeInfo,
-                          ),
-                        ),
-                        onLongPress: (_) {
-                          openBudgetTypeInfo();
-                        },
-                        wrapped: true,
-                        items: <String>[
-                          "Added Only",
-                          "All Transactions",
-                        ],
-                        getLabel: (String item) {
-                          if (item == "All Transactions")
-                            return "all-transactions".tr();
-                          else if (item == "Added Only")
-                            return "added-only".tr();
-                          return item;
-                        },
-                        onSelected: (String item) {
-                          setSelectedBudgetType(item);
-                        },
-                        getSelected: (String item) {
-                          if (selectedAddedTransactionsOnly == true &&
-                              item == "Added Only") {
-                            return true;
-                          } else if (selectedAddedTransactionsOnly == false &&
-                              item == "All Transactions") {
-                            return true;
-                          }
-                          return false;
-                        },
-                      ),
-                      SizedBox(height: 10),
-                    ],
-                  ),
-                ),
-          SliverStickyLabelDivider(
-            info: "transactions-to-include".tr(),
-            visible:
-                !selectedAddedTransactionsOnly &&
-                    ((widget.budget != null &&
-                            widget.budget!.sharedKey == null &&
-                            widget.budget!.addedTransactionsOnly == false) ||
-                        widget.budget == null),
-            sliver: SliverToBoxAdapter(
-              child: FutureBuilder<TransactionCategory?>(
-                  future: database.getCategory("0").$2,
-                  builder: (context, snapshot) {
-                    return AnimatedExpanded(
-                      expand: !selectedAddedTransactionsOnly,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 5),
-                          SelectChips(
-                            extraWidgetBefore: Transform.scale(
-                              scale: 1.3,
-                              child: IconButton(
-                                padding: EdgeInsetsDirectional.zero,
-                                visualDensity: VisualDensity.compact,
-                                icon: Icon(
-                                  appStateSettings["outlinedIcons"]
-                                      ? Icons.info_outlined
-                                      : Icons.info_outline_rounded,
-                                  size: 19,
-                                ),
-                                onPressed: openTransactionsToIncludeInfo,
-                              ),
-                            ),
-                            onLongPress: (_) {
-                              openTransactionsToIncludeInfo();
-                            },
-                            items: [
-                              BudgetTransactionFilters
-                                  .defaultBudgetTransactionFilters,
-                              BudgetTransactionFilters.includeIncome,
-                              BudgetTransactionFilters.includeDebtAndCredit,
-                              BudgetTransactionFilters.addedToOtherBudget,
-                              BudgetTransactionFilters.addedToObjective,
-                              if (snapshot.hasData)
-                                BudgetTransactionFilters
-                                    .includeBalanceCorrection,
-                            ],
-                            getLabel: (dynamic item) {
-                              return item ==
-                                      BudgetTransactionFilters
-                                          .defaultBudgetTransactionFilters
-                                  ? "default".tr()
-                                  : item ==
-                                          BudgetTransactionFilters.includeIncome
-                                      ? selectedIncome
-                                          ? "include-expense".tr()
-                                          : "include-income".tr()
-                                      : item ==
-                                              BudgetTransactionFilters
-                                                  .addedToOtherBudget
-                                          ? "added-to-other-budgets".tr()
-                                          : item ==
-                                                  BudgetTransactionFilters
-                                                      .addedToObjective
-                                              ? "added-to-goal".tr()
-                                              : item ==
-                                                      BudgetTransactionFilters
-                                                          .sharedToOtherBudget
-                                                  ? "shared-to-other-budgets"
-                                                      .tr()
-                                                  : item ==
-                                                          BudgetTransactionFilters
-                                                              .includeDebtAndCredit
-                                                      ? "include-debt-and-credit"
-                                                          .tr()
-                                                      : item ==
-                                                              BudgetTransactionFilters
-                                                                  .includeBalanceCorrection
-                                                          ? "balance-correction"
-                                                              .tr()
-                                                          : "";
-                            },
-                            onSelected: (dynamic item) {
-                              if (item ==
-                                  BudgetTransactionFilters
-                                      .defaultBudgetTransactionFilters) {
-                                if (selectedBudgetTransactionFilters.contains(
-                                    BudgetTransactionFilters
-                                        .defaultBudgetTransactionFilters)) {
-                                  selectedBudgetTransactionFilters = [];
-                                } else {
-                                  selectedBudgetTransactionFilters = [
-                                    BudgetTransactionFilters
-                                        .defaultBudgetTransactionFilters
-                                  ];
-                                }
-                              } else {
-                                if (selectedBudgetTransactionFilters.contains(
-                                    BudgetTransactionFilters
-                                        .defaultBudgetTransactionFilters)) {
-                                  selectedBudgetTransactionFilters = [];
-                                }
-                                if (selectedBudgetTransactionFilters
-                                    .contains(item)) {
-                                  selectedBudgetTransactionFilters.remove(item);
-                                } else {
-                                  selectedBudgetTransactionFilters.add(item);
-                                }
-                              }
-
-                              setState(() {});
-                              determineBottomButton();
-                            },
-                            getSelected: (dynamic item) {
-                              if (selectedBudgetTransactionFilters.contains(
-                                  BudgetTransactionFilters
-                                      .defaultBudgetTransactionFilters))
-                                return isFilterSelectedWithDefaults(
-                                    selectedBudgetTransactionFilters, item);
-                              return selectedBudgetTransactionFilters
-                                  .contains(item);
-                            },
-                          ),
-                          SizedBox(height: 10),
-                        ],
-                      ),
-                    );
-                  }),
-            ),
-          ),
+              : _buildTypeSelector(context),
+          _buildTransactionsToInclude(context),
           if (widget.budget != null && widget.budget!.addedTransactionsOnly)
             SliverToBoxAdapter(
               child: Row(
@@ -1050,16 +1118,10 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
             ),
           SliverStickyLabelDivider(
             info: "select-accounts".tr(),
-            visible:
-                !selectedAddedTransactionsOnly &&
-                    ((widget.budget != null &&
-                            widget.budget!.sharedKey == null &&
-                            widget.budget!.addedTransactionsOnly == false) ||
-                        widget.budget == null),
+            visible: _choosesTransactions,
             sliver: SliverToBoxAdapter(
                 child: WalletChipSelector(
-              expand:
-                  !selectedAddedTransactionsOnly,
+              expand: !selectedAddedTransactionsOnly,
               onSelected: (selected) {
                 selectedWalletFks = selected;
                 setState(() {});
@@ -1068,78 +1130,8 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
               initiallySelectedWalletFks: selectedWalletFks,
             )),
           ),
-          SliverStickyLabelDivider(
-            info: "select-categories".tr(),
-            extraInfo: getSelectedCategoriesText(selectedCategoryPks),
-            visible:
-                !selectedAddedTransactionsOnly &&
-                    ((widget.budget != null &&
-                            widget.budget!.sharedKey == null &&
-                            widget.budget!.addedTransactionsOnly == false) ||
-                        widget.budget == null),
-            sliver: SliverToBoxAdapter(
-              child: AnimatedOpacity(
-                duration: Duration(milliseconds: 500),
-                opacity: (selectedCategoryPksExclude == null ||
-                        selectedCategoryPksExclude?.isEmpty == true)
-                    ? 1
-                    : 0.3,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 5),
-                  child: AnimatedExpanded(
-                    expand: !selectedAddedTransactionsOnly,
-                    child: SelectCategory(
-                      horizontalList: true,
-                      selectedCategories: selectedCategoryPks,
-                      setSelectedCategories: (categories) {
-                        checkPopupBalanceCorrectionSelectedWarning(
-                            context, categories);
-                        setSelectedCategories(categories);
-                      },
-                      showSelectedAllCategoriesIfNoneSelected: true,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SliverStickyLabelDivider(
-            info: "select-exclude-categories".tr(),
-            extraInfo: getSelectedCategoriesText(selectedCategoryPksExclude,
-                defaultText: "no-categories".tr()),
-            visible:
-                !selectedAddedTransactionsOnly &&
-                    ((widget.budget != null &&
-                            widget.budget!.sharedKey == null &&
-                            widget.budget!.addedTransactionsOnly == false) ||
-                        widget.budget == null),
-            sliver: SliverToBoxAdapter(
-              child: AnimatedOpacity(
-                duration: Duration(milliseconds: 500),
-                opacity: (selectedCategoryPks == null ||
-                        selectedCategoryPks?.isEmpty == true)
-                    ? 1
-                    : 0.3,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 5),
-                  child: AnimatedExpanded(
-                    expand: !selectedAddedTransactionsOnly,
-                    child: SelectCategory(
-                      horizontalList: true,
-                      selectedCategories: selectedCategoryPksExclude,
-                      setSelectedCategories: (categories) {
-                        checkPopupBalanceCorrectionSelectedWarning(
-                            context, categories);
-                        setSelectedCategoriesExclude(categories);
-                      },
-                      showSelectedAllCategoriesIfNoneSelected: false,
-                      fadeOutWhenSelected: true,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          _buildCategories(context),
+          _buildExcludedCategories(context),
         ],
         listWidgets: [
           SizedBox(height: 13),
@@ -1792,7 +1784,7 @@ class SelectBudgetIncomeTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "savings-budget".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.savings_outlined
                       : Icons.savings_rounded,
                   onTap: () {
@@ -1822,7 +1814,7 @@ class SelectBudgetIncomeTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "expense-budget".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.request_quote_outlined
                       : Icons.request_quote_rounded,
                   onTap: () async {
@@ -1875,7 +1867,7 @@ class SelectBudgetTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "added-only".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.folder_outlined
                       : Icons.folder_rounded,
                   onTap: () {
@@ -1915,7 +1907,7 @@ class SelectBudgetTypePopup extends StatelessWidget {
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "all-transactions".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.category_outlined
                       : Icons.category_rounded,
                   onTap: () async {
@@ -2031,7 +2023,7 @@ class _ViewBudgetTransactionFilterInfoState
                   padding: EdgeInsetsDirectional.symmetric(
                       horizontal: 20, vertical: 20),
                   text: "default".tr(),
-                  iconData: appStateSettings["outlinedIcons"]
+                  iconData: UserSettings.outlinedIcons
                       ? Icons.check_circle_outlined
                       : Icons.check_circle_rounded,
                   onTap: () {
@@ -2062,7 +2054,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "include-income-description-2".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.arrow_drop_up_outlined
                   : Icons.arrow_drop_up_rounded,
               onTap: onTap,
@@ -2081,7 +2073,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "include-expense-description-2".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.arrow_drop_down_outlined
                   : Icons.arrow_drop_down_rounded,
               onTap: onTap,
@@ -2097,7 +2089,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "include-debt-and-credit-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.archive_outlined
                 : Icons.archive_rounded,
             onTap: onTap,
@@ -2113,7 +2105,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "added-to-other-budgets-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.add_outlined
                 : Icons.add_rounded,
             onTap: onTap,
@@ -2128,7 +2120,7 @@ class _ViewBudgetTransactionFilterInfoState
                 "added-to-goal-description-1".tr(),
               ),
             ],
-            icon: appStateSettings["outlinedIcons"]
+            icon: UserSettings.outlinedIcons
                 ? Icons.savings_outlined
                 : Icons.savings_rounded,
             onTap: onTap,
@@ -2145,7 +2137,7 @@ class _ViewBudgetTransactionFilterInfoState
                   "balance-correction-description-1".tr(),
                 ),
               ],
-              icon: appStateSettings["outlinedIcons"]
+              icon: UserSettings.outlinedIcons
                   ? Icons.bar_chart_outlined
                   : Icons.bar_chart_rounded,
               onTap: onTap,
