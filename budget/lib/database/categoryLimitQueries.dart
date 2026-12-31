@@ -2,13 +2,6 @@ part of 'tables.dart';
 
 // The spending limits of categories in a budget.
 extension CategoryLimitQueries on FinanceDatabase {
-  Stream<List<CategoryBudgetLimit>> watchAllCategoryLimitsInBudget(
-      String budgetPk) {
-    return (select(categoryBudgetLimits)
-          ..where((t) => t.budgetFk.equals(budgetPk)))
-        .watch();
-  }
-
   Stream<List<CategoryWithTotal>> watchAllCategoryLimitsInBudgetWithCategory(
       String budgetPk) {
     final query = (select(categories));
@@ -53,21 +46,6 @@ extension CategoryLimitQueries on FinanceDatabase {
               evaluateIfNull(
                   t.categoryFk.equals(categoryPk ?? "0"), categoryPk, true)));
     return (query.watchSingleOrNull(), query.getSingleOrNull());
-  }
-
-  (Stream<CategoryBudgetLimit>, Future<CategoryBudgetLimit>)
-      getCategoryBudgetLimitInstance(String categoryLimitPk) {
-    final SimpleSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-        query = (select(categoryBudgetLimits)
-          ..where((t) => t.categoryLimitPk.equals(categoryLimitPk)));
-    return (query.watchSingle(), query.getSingle());
-  }
-
-  (Stream<List<CategoryBudgetLimit>>, Future<List<CategoryBudgetLimit>>)
-      getCategoryLimits() {
-    final SimpleSelectStatement<$CategoryBudgetLimitsTable, CategoryBudgetLimit>
-        query = (select(categoryBudgetLimits));
-    return (query.watch(), query.get());
   }
 
   Future<int> createOrUpdateCategoryLimit(CategoryBudgetLimit categoryLimit,

@@ -71,14 +71,6 @@ extension BudgetQueries on FinanceDatabase {
     return (query.watch(), query.get());
   }
 
-  Future<List<Budget>> getAllBudgetsAddedTransactionsOnly() {
-    return (select(budgets)
-          ..where((b) =>
-              (b.addedTransactionsOnly.equals(true) & b.sharedKey.isNull()))
-          ..orderBy([(c) => OrderingTerm.asc(c.order)]))
-        .get();
-  }
-
   Stream<Budget> getBudget(String budgetPk) {
     return (select(budgets)..where((b) => b.budgetPk.equals(budgetPk)))
         .watchSingle();
@@ -281,10 +273,6 @@ extension BudgetQueries on FinanceDatabase {
     await createDeleteLog(DeleteLogType.Budget, budget.budgetPk);
     return (delete(budgets)..where((b) => b.budgetPk.equals(budget.budgetPk)))
         .go();
-  }
-
-  Future forceDeleteBudgets(List<String> budgetPks) async {
-    return (delete(budgets)..where((t) => t.budgetPk.isIn(budgetPks))).go();
   }
 
   Future<List<Transaction>> getAllTransactionsBelongingToSharedBudget(

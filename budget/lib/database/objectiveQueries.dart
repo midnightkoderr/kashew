@@ -279,11 +279,6 @@ extension ObjectiveQueries on FinanceDatabase {
         .go();
   }
 
-  Future forceDeleteObjectives(List<String> objectivePks) async {
-    return (delete(objectives)..where((t) => t.objectivePk.isIn(objectivePks)))
-        .go();
-  }
-
   Future<List<Transaction>> getAllTransactionsBelongingToObjective(
       String objectivePk) {
     return (select(transactions)
