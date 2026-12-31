@@ -1323,5 +1323,22 @@
   "receipt-storage-app-description": "बैकअप फ़ोल्डर में सहेजी नहीं जातीं। ऐप हटाने पर खो जाएंगी",
   "receipt-storage-folder-description": "केवल बैकअप फ़ोल्डर में। वह फ़ोल्डर मिटाने पर खो जाएंगी",
   "receipt-storage-both-description": "ऐप में, और बैकअप फ़ोल्डर में एक प्रति",
-  "receipt-photo-not-in-folder": "रसीद की फ़ोटो बैकअप फ़ोल्डर में सहेजी नहीं जा सकीं। अभी वे ऐप में रहेंगी"
+  "receipt-photo-not-in-folder": "रसीद की फ़ोटो बैकअप फ़ोल्डर में सहेजी नहीं जा सकीं। अभी वे ऐप में रहेंगी",
+  "credit-card": "क्रेडिट कार्ड",
+  "credit-card-description": "बिल चुकाने तक खरीदारी उधार दिखेगी",
+  "credit-limit-description": "कोई सीमा नहीं हो तो 0 डालें",
+  "no-credit-limit": "कोई सीमा तय नहीं",
+  "already-owed": "पहले से बकाया",
+  "you-owe-amount": "बकाया {}",
+  "amount-in-credit": "{} अतिरिक्त जमा",
+  "amount-available": "{} उपलब्ध",
+  "amount-over-limit": "सीमा से {} अधिक",
+  "over-credit-limit": "क्रेडिट सीमा पार",
+  "pay-bill": "बिल चुकाएं",
+  "pay-bill-from": "किस खाते से चुकाएं?",
+  "card-bill-payment": "{} बिल भुगतान",
+  "change-to-bill-payment": "बिल भुगतान में बदलें",
+  "change-to-bill-payment-question": "बिल भुगतान में बदलें?",
+  "change-to-bill-payment-description": "यह खर्च में नहीं गिना जाएगा और {} के बकाया से घटा दिया जाएगा",
+  "which-card-was-paid": "किस कार्ड का बिल चुकाया?"
 }

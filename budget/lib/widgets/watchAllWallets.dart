@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:budget/database/tables.dart';
 import 'package:budget/struct/budgetCarryOver.dart';
+import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,11 @@ class WatchAllWallets extends StatelessWidget {
       child: StreamProvider<AllWallets>.value(
         initialData: AllWallets(list: [], indexedByPk: {}),
         value: database.watchAllWalletsIndexed(),
-        child: child,
+        child: StreamProvider<BorrowedTransactions>.value(
+          initialData: BorrowedTransactions({}),
+          value: database.watchBorrowedTransactions(),
+          child: child,
+        ),
       ),
     );
   }

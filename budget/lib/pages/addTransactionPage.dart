@@ -15,6 +15,8 @@ import 'package:budget/struct/receipts.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/upcomingTransactionsFunctions.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:budget/struct/cardBillPayment.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/categoryIcon.dart';
 import 'package:budget/widgets/dropdownSelect.dart';
@@ -633,6 +635,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         TransactionSpecialType.upcoming
       ].contains(createdTransaction.type)) {
         setUpcomingNotifications(context);
+      }
+
+      if (createdTransaction.paid && createdTransaction.amount < 0) {
+        await warnIfOverCreditLimit(
+            Provider.of<AllWallets>(context, listen: false),
+            createdTransaction.walletFk);
       }
 
       // recentlyAddedTransactionID.value =
@@ -1731,6 +1739,46 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                     textColor: Theme.of(context)
                         .colorScheme
                         .onSecondaryContainer,
+                  ),
+                ),
+              // A card bill that was saved as an expense counts what was
+              // bought with the card twice
+              if (widget.transaction != null &&
+                  selectedType == null &&
+                  canChangeToBillPayment(
+                      Provider.of<AllWallets>(context), widget.transaction!))
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 22,
+                    end: 22,
+                    bottom: 8,
+                    top: 5,
+                  ),
+                  child: Button(
+                    flexibleLayout: true,
+                    icon: appStateSettings["outlinedIcons"]
+                        ? Icons.credit_score_outlined
+                        : Icons.credit_score_rounded,
+                    label: "change-to-bill-payment".tr(),
+                    onTap: () async {
+                      AllWallets allWallets =
+                          Provider.of<AllWallets>(context, listen: false);
+                      TransactionWallet? card =
+                          await askWhichCardWasPaid(context);
+                      if (card == null) return;
+                      // Keep what was changed on this page
+                      if (await addTransaction() == false) return;
+                      Transaction saved = await database.getTransactionFromPk(
+                          widget.transaction!.transactionPk);
+                      // The changes can make it something else, like an income
+                      if (canChangeToBillPayment(allWallets, saved)) {
+                        await changeToBillPayment(allWallets, saved, card);
+                      }
+                      popRoute(context);
+                    },
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    textColor:
+                        Theme.of(context).colorScheme.onSecondaryContainer,
                   ),
                 ),
               AnimatedSizeSwitcher(

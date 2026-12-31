@@ -3,6 +3,7 @@ import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/homePage/homePageLineGraph.dart';
 import 'package:budget/pages/objectivesListPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
+import 'package:budget/struct/creditCards.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/shareBudget.dart';
@@ -23,7 +24,7 @@ import 'package:budget/pages/activityPage.dart';
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
 
-int schemaVersionGlobal = 46;
+int schemaVersionGlobal = 47;
 
 // To update and migrate the database, check the README
 
@@ -268,6 +269,10 @@ class Wallets extends Table {
       .nullable()
       .withDefault(const Constant(null))
       .map(const HomePageWidgetDisplayListInColumnConverter())();
+  // A credit card: spending makes the balance negative, which is what is owed
+  BoolColumn get isCredit => boolean().withDefault(const Constant(false))();
+  // In the currency of the account. null: no limit was entered
+  RealColumn get creditLimit => real().nullable()();
 
   @override
   Set<Column> get primaryKey => {walletPk};
@@ -1164,6 +1169,21 @@ class FinanceDatabase extends _$FinanceDatabase {
               } catch (e) {
                 print(
                     "Migration Error: Error creating column objectives.type " +
+                        e.toString());
+              }
+            },
+            from46To47: (m, schema) async {
+              try {
+                await m.addColumn(schema.wallets, schema.wallets.isCredit);
+              } catch (e) {
+                print("Migration Error: Error creating column wallets.isCredit " +
+                    e.toString());
+              }
+              try {
+                await m.addColumn(schema.wallets, schema.wallets.creditLimit);
+              } catch (e) {
+                print(
+                    "Migration Error: Error creating column wallets.creditLimit " +
                         e.toString());
               }
             },
@@ -2411,6 +2431,37 @@ class FinanceDatabase extends _$FinanceDatabase {
         indexedByPk: indexedByPk,
       );
     });
+  }
+
+  // The card purchases that are not paid back yet, see CreditCards.borrowed
+  Stream<BorrowedTransactions> watchBorrowedTransactions() {
+    final query = selectOnly(transactions)
+      ..addColumns([
+        transactions.transactionPk,
+        transactions.walletFk,
+        transactions.amount,
+        wallets.decimals,
+      ])
+      ..join([
+        innerJoin(wallets, wallets.walletPk.equalsExp(transactions.walletFk),
+            useColumns: false),
+      ])
+      ..where(wallets.isCredit.equals(true) & transactions.paid.equals(true))
+      ..orderBy([
+        OrderingTerm.desc(transactions.dateCreated),
+        OrderingTerm.desc(transactions.transactionPk),
+      ]);
+    return query.watch().map((rows) => BorrowedTransactions(
+          CreditCards.borrowed([
+            for (final row in rows)
+              CardEntry(
+                transactionPk: row.read(transactions.transactionPk)!,
+                walletPk: row.read(transactions.walletFk)!,
+                amount: row.read(transactions.amount)!,
+                decimals: row.read(wallets.decimals)!,
+              )
+          ]),
+        ));
   }
 
   Stream<List<TransactionWallet>> watchAllWallets(

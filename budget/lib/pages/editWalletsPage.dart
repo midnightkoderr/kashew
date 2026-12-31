@@ -6,6 +6,7 @@ import 'package:budget/pages/editAssociatedTitlesPage.dart';
 import 'package:budget/pages/editBudgetPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
+import 'package:budget/widgets/creditCard.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/dropdownSelect.dart';
 import 'package:budget/widgets/fab.dart';
@@ -276,13 +277,18 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
                           Container(height: 2),
                           TextFont(
                             textAlign: TextAlign.start,
-                            text: convertToMoney(
-                              Provider.of<AllWallets>(context),
-                              walletWithDetails.totalSpent ?? 0,
-                              currencyKey: wallet.currency,
-                              decimals: wallet.decimals,
-                              addCurrencyName: true,
-                            ).toString(),
+                            text: wallet.isCredit
+                                ? getCardBalanceText(
+                                    Provider.of<AllWallets>(context),
+                                    wallet,
+                                    walletWithDetails.totalSpent ?? 0)
+                                : convertToMoney(
+                                    Provider.of<AllWallets>(context),
+                                    walletWithDetails.totalSpent ?? 0,
+                                    currencyKey: wallet.currency,
+                                    decimals: wallet.decimals,
+                                    addCurrencyName: true,
+                                  ).toString(),
                             fontSize: 15,
                           ),
                           Row(
@@ -581,6 +587,12 @@ Future<TransactionWallet?> selectWalletPopup(
                       if (object is WalletWithDetails) {
                         wallet = object.wallet;
                         totalSpent = object.totalSpent ?? 0;
+                      }
+                      if (wallet != null && wallet.isCredit) {
+                        return getCardBalanceText(
+                            Provider.of<AllWallets>(context),
+                            wallet,
+                            totalSpent);
                       }
                       return convertToMoney(
                         Provider.of<AllWallets>(context),

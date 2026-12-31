@@ -67,6 +67,9 @@ class _AddWalletPageState extends State<AddWalletPage> {
   String selectedCurrency =
       getDevicesDefaultCurrencyCode(); //if no currency selected use empty string
   int selectedDecimals = 2;
+  late bool selectedIsCredit = widget.wallet?.isCredit ?? false;
+  // null: no limit
+  late double? selectedCreditLimit = widget.wallet?.creditLimit;
   FocusNode _titleFocusNode = FocusNode();
 
   void setSelectedTitle(String title) {
@@ -101,8 +104,11 @@ class _AddWalletPageState extends State<AddWalletPage> {
       if (rowId != null) {
         final TransactionWallet walletJustAdded =
             await database.getWalletFromRowId(rowId);
-        await correctWalletBalance(context, initialBalance, initialBalance,
-            walletJustAdded, DateTime.now(), "");
+        // For a credit card the amount that is owed is entered
+        double balance =
+            selectedIsCredit ? initialBalance.abs() * -1 : initialBalance;
+        await correctWalletBalance(
+            context, balance, balance, walletJustAdded, DateTime.now(), "");
       }
     }
 
@@ -131,7 +137,42 @@ class _AddWalletPageState extends State<AddWalletPage> {
       homePageWidgetDisplay: widget.wallet != null
           ? widget.wallet!.homePageWidgetDisplay
           : defaultWalletHomePageWidgetDisplay,
+      isCredit: selectedIsCredit,
+      creditLimit: selectedIsCredit ? selectedCreditLimit : null,
     );
+  }
+
+  void openCreditLimitPopup() async {
+    await openBottomSheet(
+      context,
+      fullSnap: true,
+      PopupFramework(
+        title: "credit-limit".tr(),
+        subtitle: "credit-limit-description".tr(),
+        hasPadding: false,
+        underTitleSpace: false,
+        child: SelectAmount(
+          enableWalletPicker: false,
+          padding: EdgeInsetsDirectional.symmetric(horizontal: 18),
+          onlyShowCurrencyIcon: true,
+          selectedWalletPk: appStateSettings["selectedWalletPk"],
+          amountPassed: (selectedCreditLimit ?? 0).toString(),
+          setSelectedAmount: (amount, _) {
+            setState(() {
+              selectedCreditLimit = amount.abs() == 0 ? null : amount.abs();
+            });
+          },
+          next: () async {
+            popRoute(context);
+          },
+          currencyKey: selectedCurrency,
+          nextLabel: "set-amount".tr(),
+          allowZero: true,
+          decimals: selectedDecimals == 2 ? null : selectedDecimals,
+        ),
+      ),
+    );
+    determineBottomButton();
   }
 
   void populateCurrencies() {
@@ -474,6 +515,54 @@ class _AddWalletPageState extends State<AddWalletPage> {
             child: SizedBox(height: 15),
           ),
           SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: 24,
+                end: 24,
+                bottom: 10,
+              ),
+              child: Column(
+                children: [
+                  SettingsContainerSwitch(
+                    title: "credit-card".tr(),
+                    description: "credit-card-description".tr(),
+                    initialValue: selectedIsCredit,
+                    onSwitched: (value) {
+                      setState(() {
+                        selectedIsCredit = value;
+                      });
+                      determineBottomButton();
+                    },
+                    enableBorderRadius: true,
+                    icon: appStateSettings["outlinedIcons"]
+                        ? Icons.credit_card_outlined
+                        : Icons.credit_card_rounded,
+                  ),
+                  AnimatedExpanded(
+                    expand: selectedIsCredit,
+                    child: SettingsContainer(
+                      title: "credit-limit".tr(),
+                      description: selectedCreditLimit == null
+                          ? "no-credit-limit".tr()
+                          : convertToMoney(
+                              alwaysShow: true,
+                              Provider.of<AllWallets>(context),
+                              selectedCreditLimit!,
+                              currencyKey: selectedCurrency,
+                              decimals: selectedDecimals,
+                            ),
+                      onTap: openCreditLimitPopup,
+                      enableBorderRadius: true,
+                      icon: appStateSettings["outlinedIcons"]
+                          ? Icons.speed_outlined
+                          : Icons.speed_rounded,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
             child: widget.wallet == null ||
                     widget.routesToPopAfterDelete ==
                         RoutesToPopAfterDelete.PreventDelete
@@ -624,7 +713,11 @@ class _AddWalletPageState extends State<AddWalletPage> {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(bottom: 14),
                       child: TextFont(
-                        text: "starting-at".tr() + " ",
+                        text: (selectedIsCredit
+                                ? "already-owed"
+                                : "starting-at")
+                            .tr() +
+                            " ",
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -887,7 +980,8 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                         });
                       },
                       enableBorderRadius: true,
-                      initialValue: totalWalletAmount < 0,
+                      initialValue: totalWalletAmount < 0 ||
+                          (widget.wallet.isCredit && totalWalletAmount == 0),
                       syncWithInitialValue: false,
                       runOnSwitchedInitially: true,
                       icon: appStateSettings["outlinedIcons"]
@@ -1059,6 +1153,7 @@ class TransferBalancePopup extends StatefulWidget {
     this.initialRepeat,
     this.initialRepeatEndDate,
     this.objectivePk,
+    this.payCard,
     super.key,
   });
   final TransactionWallet? wallet;
@@ -1073,6 +1168,8 @@ class TransferBalancePopup extends StatefulWidget {
   final DateTime? initialRepeatEndDate;
   // The money that arrives in the receiving account counts toward this goal
   final String? objectivePk;
+  // Pays the bill of this credit card. The account to pay from is asked for
+  final TransactionWallet? payCard;
 
   @override
   State<TransferBalancePopup> createState() => _TransferBalancePopupState();
@@ -1083,21 +1180,21 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   late double enteredAmount = widget.initialAmount ?? 0;
   late bool isNegative = widget.initialIsNegative ?? false;
   late TransactionWallet? walletFrom = widget.wallet;
-  TransactionWallet? walletTo;
+  late TransactionWallet? walletTo = widget.payCard;
   late TimeOfDay? selectedTime = widget.initialDate != null
       ? TimeOfDay(
           hour: widget.initialDate!.hour, minute: widget.initialDate!.minute)
       : null;
   late DateTime? selectedDateTime = widget.initialDate ?? null;
   late String selectedTitle = widget.initialTitle ?? "";
-  late TransactionWallet? walletForCurrency =
-      Provider.of<AllWallets>(context, listen: false)
+  late TransactionWallet? walletForCurrency = widget.payCard ??
+      (Provider.of<AllWallets>(context, listen: false)
                   .indexedByPk[appStateSettings["selectedWalletPk"]]
                   ?.currency ==
               widget.wallet?.currency
           ? widget.wallet
           : Provider.of<AllWallets>(context, listen: false)
-              .indexedByPk[appStateSettings["selectedWalletPk"]];
+              .indexedByPk[appStateSettings["selectedWalletPk"]]);
 
   // double transferFee = 0;
 
@@ -1161,7 +1258,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () async {
-      if (widget.wallet == null) {
+      if (widget.wallet == null && widget.payCard == null) {
         walletFrom = await database
             .getWalletInstance(appStateSettings["selectedWalletPk"]);
         setState(() {});
@@ -1222,11 +1319,19 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   Future<void> transferBalance() async {
     AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
 
-    // Convert the entered amount to the primary currency, then create transactions
-    if (walletForCurrency != null) {
-      enteredAmount = enteredAmount *
-          amountRatioToPrimaryCurrencyGivenPk(
-              allWallets, walletForCurrency!.walletPk);
+    if (this.walletFrom == null && widget.payCard != null) {
+      TransactionWallet? result = await selectWalletPopup(
+        context,
+        title: "pay-bill-from".tr(),
+        removeWalletPks: [widget.payCard!.walletPk],
+        allowEditWallet: widget.allowEditWallet,
+      );
+      if (result != null) {
+        setState(() {
+          this.walletFrom = result;
+        });
+      }
+      return;
     }
 
     TransactionWallet walletFrom = this.walletFrom ??
@@ -1259,6 +1364,13 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
       return;
     }
 
+    // Convert the entered amount to the primary currency, then create transactions
+    double primaryAmount = enteredAmount *
+        (walletForCurrency == null
+            ? 1
+            : amountRatioToPrimaryCurrencyGivenPk(
+                allWallets, walletForCurrency!.walletPk));
+
     String transferString = getWalletStringName(allWallets, walletFrom) +
         (isNegative ? " ← " : " → ") +
         getWalletStringName(allWallets, walletTo);
@@ -1268,9 +1380,9 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
     // Want these times to be the same so we know the pairing of balance corrections
     DateTime selectedDateTimeSetToNow = firstTransferDate;
 
-    double amountTo = enteredAmount *
+    double amountTo = primaryAmount *
         getAmountRatioWalletTransferTo(allWallets, walletTo!.walletPk);
-    double amountFrom = enteredAmount *
+    double amountFrom = primaryAmount *
         getAmountRatioWalletTransferFrom(allWallets, walletFrom.walletPk);
 
     // Only the half that receives money counts toward the goal, so the two
@@ -1386,7 +1498,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
       ],
     );
     return PopupFramework(
-      title: "transfer-balance".tr(),
+      title: widget.payCard != null ? "pay-bill".tr() : "transfer-balance".tr(),
       underTitleSpace: false,
       outsideExtraWidget: widget.showAllEditDetails
           ? null
@@ -1720,9 +1832,12 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               Expanded(
                 child: Button(
                   expandedLayout: true,
-                  label: walletTo == null
+                  label: walletTo == null ||
+                          (walletFrom == null && widget.payCard != null)
                       ? "select-account".tr()
-                      : "transfer-amount".tr(),
+                      : widget.payCard != null
+                          ? "pay-bill".tr()
+                          : "transfer-amount".tr(),
                   onTap: transferBalance,
                 ),
               ),
