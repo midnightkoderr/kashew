@@ -1,8 +1,9 @@
 name: Kashew
 
 # Runs when a change under budget/ is merged into main, or manually from the Actions tab.
-# - From main: publishes a GitHub Release and creates the tag v<version> from budget/pubspec.yaml.
-# - From any other branch: only uploads the APKs as a workflow artifact.
+# Publishes a GitHub Release and creates the tag v<version> from budget/pubspec.yaml.
+# Only main can use the "release" environment, which holds the signing secrets. For an APK of another
+# branch, open a pull request.
 on:
   push:
     branches: [main]
@@ -19,16 +20,13 @@ on:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
-    env:
-      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -81,7 +79,6 @@ jobs:
           echo "BUILD_NUMBER=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))" >> "${GITHUB_ENV}"
 
       - name: Check the version is new and has a changelog entry
-        if: github.ref == 'refs/heads/main'
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null 2>&1; then
             echo "::error::Version ${VERSION} is already released (tag v${VERSION} exists). Bump 'version:' in budget/pubspec.yaml."
@@ -93,6 +90,10 @@ jobs:
           fi
 
       - name: Build signed release APK (arm64-v8a)
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           cd budget
           flutter build apk --release --split-per-abi --target-platform android-arm64 \
@@ -102,10 +103,9 @@ jobs:
 
       - name: Verify APK signatures
         run: |
-          cd budget
-          for apk_file in build/app/outputs/flutter-apk/kashew-*.apk; do
-            echo "Verifying ${apk_file}"
-            jarsigner -verify -verbose -certs "${apk_file}" || echo "Warning: Verification failed for ${apk_file}, but continuing anyway"
+          APKSIGNER="$(ls "${ANDROID_HOME}"/build-tools/*/apksigner | sort -V | tail -1)"
+          for apk in budget/build/app/outputs/flutter-apk/kashew-*.apk; do
+            "${APKSIGNER}" verify --print-certs "${apk}"
           done
 
       - name: Upload Release APKs
@@ -122,7 +122,6 @@ jobs:
   # Separate from build, so re-running a failed release does not rebuild the APKs.
   release:
     needs: build
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

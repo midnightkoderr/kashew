@@ -107,7 +107,7 @@ These were made by ADAIBLOG in their fork of Cashew, and Kashew keeps them:
 
 The release is published by a separate job from the build, so if publishing fails, "Re-run failed jobs" repeats only the release and reuses the built APKs.
 
-Runs from any other branch only upload the APKs as a workflow artifact.
+The workflow only runs on `main`, because only `main` can use the signing key. For a test APK of another branch, open a pull request.
 
 ## Notes
 
